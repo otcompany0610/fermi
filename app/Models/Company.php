@@ -9,8 +9,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Filament\Models\Contracts\HasCurrentTenantLabel;
 
-class Company extends Model
+class Company extends Model implements HasCurrentTenantLabel
 {
     use HasFactory, HasUuids;
 
