@@ -1,0 +1,146 @@
+<?php
+
+namespace App\Filament\Resources\XmlResource\RelationManagers;
+
+use App\Http\Controllers\DgiiResponseController;
+use App\Models\DgiiResponse;
+use App\Repositories\DgiiResponseRepository;
+use DGII\API\Env;
+use DGII\API\Status;
+use Filament\Facades\Filament;
+use Filament\Infolists\Components\KeyValueEntry;
+use Filament\Notifications\Notification;
+use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Support\Enums\ActionSize;
+use Filament\Tables;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
+
+class DgiiResponsesRelationManager extends RelationManager
+{
+    protected static string $relationship = 'dgiiResponses';
+
+    public static function getModelLabel(): string
+    {
+        return __('Last DGII response');
+    }
+
+    public static function getTitle(Model $ownerRecord, string $pageClass): string
+    {
+        return __('Last DGII response');
+    }
+
+    public function table(Table $table): Table
+    {
+        return $table
+            ->recordTitleAttribute('id')
+            ->poll()
+            ->defaultSort('created_at', 'desc')
+            ->columns([
+                Tables\Columns\TextColumn::make('created_at')
+                    ->dateTime()
+                    ->sortable()
+                    ->translateLabel(),
+                Tables\Columns\TextColumn::make('id')
+                    ->label('ID'),
+                Tables\Columns\TextColumn::make('track_id'),
+                Tables\Columns\IconColumn::make('sequence_consumed')
+                    ->boolean()
+                    ->label(__('Sequence consumed')),
+                Tables\Columns\TextColumn::make('date_received')
+                    ->translateLabel()
+                    ->dateTime(),
+                Tables\Columns\TextColumn::make('env')
+                    ->label(__('DGII services environment'))
+                    ->badge()
+                    ->color(fn (Env $state): string => match ($state) {
+                        Env::testecf => 'success',
+                        Env::certecf => 'warning',
+                        Env::ecf => 'danger',
+                    }),
+                Tables\Columns\TextColumn::make('status')
+                    ->label(__('Last DGII response'))
+                    ->badge()
+                    ->color(fn (Status $state): string => match ($state) {
+                        Status::state1, Status::state2 => 'warning',
+                        Status::state3, Status::state4 => 'success',
+                        Status::state5 => 'danger',
+                    }),
+            ])
+            ->filters([
+                //
+            ])
+            ->headerActions([
+                Tables\Actions\Action::make('create_dgii_response')
+                    ->label(__('Send DGII'))
+                    ->requiresConfirmation()
+                    ->action(function () {
+                        app(DgiiResponseRepository::class)->createDgiiResponseFromXml($this->ownerRecord);
+
+                        Notification::make()
+                            ->title(__('Success'))// TODO:try filament
+                            ->success()
+                            ->send();
+                    }),
+            ])
+            ->actions([
+                Tables\Actions\ActionGroup::make([
+                    Tables\Actions\Action::make('response')
+                        ->translateLabel()
+                        ->icon('heroicon-m-chat-bubble-left-right')
+                        ->visible(function (DgiiResponse $record): bool {
+                            return ! empty($record->response);
+                        })
+                        ->infolist([
+                            KeyValueEntry::make('response_view')
+                                ->hiddenLabel(),
+                        ])
+                        ->modalSubmitAction(false)
+                        ->modalCancelAction(false),
+                    Tables\Actions\Action::make('send_dgii')
+                        ->label(__('Send DGII'))
+                        ->requiresConfirmation()
+                        ->icon('heroicon-m-paper-airplane')
+                        ->visible(function (DgiiResponse $record): bool {
+                            return empty($record->track_id) &&
+                                in_array($record->status, Status::pendingStatus());
+                        })
+                        ->action(function (DgiiResponse $record): void {
+                            app(DgiiResponseController::class)->sendDgii(Filament::getTenant()->id, $record->id);
+
+                            Notification::make()
+                                ->title(__('Success'))// TODO:try filament
+                                ->success()
+                                ->send();
+                        }),
+                    Tables\Actions\Action::make('validate_dgii')
+                        ->label(__('Validate DGII'))
+                        ->requiresConfirmation()
+                        ->icon('heroicon-m-paper-airplane')
+                        ->visible(function (DgiiResponse $record): bool {
+                            return ! empty($record->track_id) &&
+                                in_array($record->status, Status::pendingStatus());
+                        })
+                        ->action(function (DgiiResponse $record): void {
+                            app(DgiiResponseController::class)->validateDgii(Filament::getTenant()->id, $record->id);
+
+                            Notification::make()
+                                ->title(__('Success'))// TODO:try filament
+                                ->success()
+                                ->send();
+                        }),
+                    Tables\Actions\DeleteAction::make(),
+                ])
+                    ->label(__('Actions'))
+                    ->icon('heroicon-m-ellipsis-vertical')
+                    ->color('primary')
+                    ->size(ActionSize::Small)
+                    ->button(),
+            ])
+            ->bulkActions([
+                Tables\Actions\BulkActionGroup::make([
+                    Tables\Actions\DeleteBulkAction::make(),
+                ]),
+            ]);
+    }
+}

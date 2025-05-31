@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Models;
+
+use DGII\API\Env;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+
+class Company extends Model
+{
+    use HasFactory, HasUuids;
+
+    protected $fillable = [
+        'id','name', 'identification', 'corporate_name', 'address',
+        'dgii_env', 'auto_send_dgii',
+    ];
+
+    protected $casts = [
+        'dgii_env' => Env::class,
+        'auto_send_dgii' => 'boolean',
+    ];
+
+    public function cert(): HasOne
+    {
+        return $this->hasOne(Cert::class)->latestOfMany();
+    }
+
+    public function certs(): HasMany
+    {
+        return $this->hasMany(Cert::class);
+    }
+
+    public function users(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class);
+    }
+}

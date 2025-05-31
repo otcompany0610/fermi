@@ -1,0 +1,93 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\Invoice\SearchInvoicesRequest;
+use App\Http\Requests\Invoice\StoreInvoiceRequest;
+use App\Http\Resources\InvoiceResource;
+use App\Models\Invoice;
+use App\Repositories\InvoiceRepository;
+use Http\Discovery\Exception\NotFoundException;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Throwable;
+
+class InvoiceController extends Controller
+{
+    public function __construct(protected InvoiceRepository $repository) {}
+
+    /**
+     * Display a listing of the resource.
+     */
+    public function index(SearchInvoicesRequest $request, string $tenant)
+    {
+        $data = $request->validated();
+        $data['company_id'] = $tenant;
+
+        $records = $this->repository->search($data);
+
+        return InvoiceResource::collection($records);
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @throws Throwable
+     */
+    public function store(StoreInvoiceRequest $request, string $tenant)
+    {
+        $data = $request->validated();
+        $data['company_id'] = $tenant;
+
+        $record = DB::transaction(function () use ($data) {
+            $record = Invoice::create($data);
+
+            $record->lines()->createMany($data['lines']);
+
+            $record->load('lines');
+
+            $this->repository->creteXmlFromInvoice($record);
+
+            return $record;
+        });
+
+        return new InvoiceResource($record);
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(string $tenant, string $id)
+    {
+        $record = $this->repository->getById($id, ['lines']);
+
+        return new InvoiceResource($record);
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, string $tenant, string $id)
+    {
+        //
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(string $id)
+    {
+        //
+    }
+
+    public function searchBySequenceNumber(string $tenant, string $sequenceNumber)
+    {
+        $records = $this->repository->search(['sequence_number' => $sequenceNumber, 'company_id' => $tenant]);
+
+        if ($records->isEmpty()) {
+            throw new NotFoundException(__('Not Found'));
+        }
+
+        return new InvoiceResource($records->last());
+    }
+}

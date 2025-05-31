@@ -1,0 +1,66 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\XmlType;
+use App\Models\DgiiToken;
+use App\Models\Xml;
+use App\Repositories\XmlRepository;
+use DGII\API\DGIIClient;
+use DGII\API\Env;
+use Illuminate\Support\Str;
+use Throwable;
+
+class DGIIAuthService
+{
+    public function __construct(protected XmlRepository $xmlRepository) {}
+
+    public function createAccessToken(array $response, string $companyId): string
+    {
+        DgiiToken::create([
+            'token' => $response['token'],
+            'expires_at' => $response['expira'],
+            'issue_date' => $response['expedido'],
+            'company_id' => $companyId,
+        ]);
+
+        return $response['token'];
+    }
+
+    /**
+     * @throws Throwable
+     */
+    public function refreshAccessToken(Env $env, string $companyId): string
+    {
+        $xml = new Xml([
+            'company_id' => $companyId,
+            'type' => XmlType::generic,
+        ]);
+
+        $xmlContent = DGIIClient::getAuthSeedXML($env);
+        $filename = Str::random(10).'.xml';
+        $this->xmlRepository->signXML($xml, $xmlContent, $filename);
+
+        $xml->save();
+
+        $response = DGIIClient::sendAuthSeed($env, $xml?->signed_xml_path);
+
+        return $this->createAccessToken($response, $companyId);
+    }
+
+    /**
+     * @throws Throwable
+     */
+    public function getAccessToken(Env $env, string $companyId): string
+    {
+        $token = DgiiToken::where('expires_at', '>=', now())
+            ->where('company_id', $companyId)
+            ->value('token');
+
+        if (! $token) {
+            $token = $this->refreshAccessToken($env, $companyId);
+        }
+
+        return $token;
+    }
+}

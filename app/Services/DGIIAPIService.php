@@ -1,0 +1,74 @@
+<?php
+
+namespace App\Services;
+
+use DGII\API\DGIIClient;
+use DGII\API\Env;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
+use Throwable;
+
+class DGIIAPIService
+{
+    public function __construct(protected DGIIAuthService $auth) {}
+
+    /**
+     * @throws RequestException
+     * @throws Throwable
+     * @throws ConnectionException
+     */
+    public function sendECF(Env $env, string $companyId, string $xmlPath): array
+    {
+        $token = $this->auth->getAccessToken($env, $companyId);
+
+        return DGIIClient::send($env, $token, $xmlPath);
+    }
+
+    /**
+     * @throws RequestException
+     * @throws Throwable
+     * @throws ConnectionException
+     */
+    public function sendACECF(Env $env, string $companyId, string $xmlPath): array
+    {
+        $token = $this->auth->getAccessToken($env, $companyId);
+
+        return DGIIClient::sendACECF($env, $token, $xmlPath);
+    }
+
+    /**
+     * @throws RequestException
+     * @throws Throwable
+     * @throws ConnectionException
+     */
+    public function sendRFCE(Env $env, string $companyId, string $xmlPath): array
+    {
+        $token = $this->auth->getAccessToken($env, $companyId);
+
+        return DGIIClient::sendRFCE($env, $token, $xmlPath);
+    }
+
+    /**
+     * @throws RequestException
+     * @throws Throwable
+     * @throws ConnectionException
+     */
+    public function searchByTrackid(Env $env, string $companyId, string $trackId): array
+    {
+        $token = $this->auth->getAccessToken($env, $companyId);
+
+        return DGIIClient::searchByTrackid($env, $token, $trackId);
+    }
+
+    /**
+     * @throws RequestException
+     * @throws ConnectionException
+     * @throws Throwable
+     */
+    public function searchSequenceNumberInDGII(Env $env, string $companyId, string $identification, string $sequenceNumber): array
+    {
+        $token = $this->auth->getAccessToken($env, $companyId);
+
+        return DGIIClient::searchTrackIdList($env, $token, $identification, $sequenceNumber);
+    }
+}
