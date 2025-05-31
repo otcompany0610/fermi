@@ -38,4 +38,9 @@ class Company extends Model
     {
         return $this->belongsToMany(User::class);
     }
+
+        public function getCurrentTenantLabel(): string
+    {
+        return __('In use');
+    }
 }
