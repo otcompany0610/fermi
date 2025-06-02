@@ -2,7 +2,11 @@
 
 namespace App\Livewire\Tenancy;
 
+use App\Enums\XmlType;
+use App\Imports\TestSetAcecfImport;
+use App\Imports\TestSetImport;
 use App\Services\DGIIAPIService;
+use App\Services\FilamentService;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Section;
 use Filament\Forms\Components\TextInput;
@@ -12,6 +16,7 @@ use Filament\Forms\Form;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Livewire\Component;
+use Maatwebsite\Excel\Facades\Excel;
 use Throwable;
 
 class SearchSequenceNumberForm extends Component implements HasForms
@@ -48,16 +53,18 @@ class SearchSequenceNumberForm extends Component implements HasForms
     {
         $sequenceNumber = $this->form->getState()['sequence_number'];
 
-        $company = Filament::getTenant();
+        app(FilamentService::class)->showProcessNotification(function () use ($sequenceNumber) {
+            $company = Filament::getTenant();
 
-        $response = app(DGIIAPIService::class)->searchSequenceNumberInDGII(
-            $company->dgii_env,
-            $company->id,
-            $company->identification,
-            $sequenceNumber
-        ); // TODO: filament alert
+            $response = app(DGIIAPIService::class)->searchSequenceNumberInDGII(
+                $company->dgii_env,
+                $company->id,
+                $company->identification,
+                $sequenceNumber
+            );
 
-        $this->dispatch('trackid-list-fill', $response);
+            $this->dispatch('trackid-list-fill', $response);
+        });
 
         $this->form->fill([]);
     }

@@ -3,6 +3,7 @@
 namespace App\Livewire\Tenancy;
 
 use App\Services\DGIIAPIService;
+use App\Services\FilamentService;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Section;
 use Filament\Forms\Components\TextInput;
@@ -47,13 +48,15 @@ class SearchTrackidForm extends Component implements HasForms
     {
         $trackId = $this->form->getState()['track_id'];
 
-        $company = Filament::getTenant();
+        app(FilamentService::class)->showProcessNotification(function () use ($trackId) {
+            $company = Filament::getTenant();
 
-        $response = app(DGIIAPIService::class)->searchByTrackid($company->dgii_env, $company->id, $trackId); // TODO: filament alert
+            $response = app(DGIIAPIService::class)->searchByTrackid($company->dgii_env, $company->id, $trackId);
 
-        $this->dispatch('trackid-fill', $response);
+            $this->dispatch('trackid-fill', $response);
 
-        $this->form->fill([]);
+            $this->form->fill([]);
+        });
     }
 
     public function render()

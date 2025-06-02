@@ -7,7 +7,9 @@ use App\Filament\Resources\XmlResource;
 use App\Imports\TestSetAcecfImport;
 use App\Imports\TestSetImport;
 use App\Models\Xml;
+use App\Repositories\DgiiResponseRepository;
 use App\Repositories\XmlRepository;
+use App\Services\FilamentService;
 use Filament\Actions;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\FileUpload;
@@ -31,18 +33,18 @@ class ListXmls extends ListRecords
                 ->form([
                     FileUpload::make('xml')
                         ->required()
-                        // ->acceptedFileTypes(['application/xml'])//TODO: only XML
+                        // ->acceptedFileTypes(['application/xml']) TODO: only XML
                         ->label(__('XML'))
                         ->disk('local')
                         ->directory(function () {
                             return 'xmls/signer';
                         })
                         ->getUploadedFileNameForStorageUsing(function (TemporaryUploadedFile $file) {
-                            return (string) str($file->getClientOriginalName())->prepend(date('YmdHis').'-');
+                            return (string)str($file->getClientOriginalName())->prepend(date('YmdHis') . '-');
                         }),
                 ])
-                ->action(function (array $data): void {// TODO: add try cath filament sweet alert
-                    DB::transaction(function () use ($data) {
+                ->action(function (array $data): void {
+                    app(FilamentService::class)->showProcessNotification(function () use ($data) {
                         $record = new Xml([
                             'company_id' => Filament::getTenant()->id,
                         ]);
@@ -55,11 +57,6 @@ class ListXmls extends ListRecords
 
                         $record->save();
                     });
-
-                    Notification::make()
-                        ->title(__('Success'))
-                        ->success()
-                        ->send();
                 }),
             Actions\Action::make('test_set')
                 ->label(__('Import :name', ['name' => __('Test set')]))
@@ -73,7 +70,7 @@ class ListXmls extends ListRecords
                             return 'test-sets';
                         })
                         ->getUploadedFileNameForStorageUsing(function (TemporaryUploadedFile $file) {
-                            return (string) str($file->getClientOriginalName())->prepend(date('YmdHis').'-');
+                            return (string)str($file->getClientOriginalName())->prepend(date('YmdHis') . '-');
                         })
                         ->required(),
                     Select::make('type')
@@ -81,19 +78,16 @@ class ListXmls extends ListRecords
                         ->required()
                         ->options(XmlType::class),
                 ])
-                ->action(function (array $data): void {// TODO: add try cath filament sweet alert
-                    $import = match ((int) $data['type']) {
-                        XmlType::ecf->value => new TestSetImport(Filament::getTenant()->id)->onlySheets(0),
-                        XmlType::acecf->value => new TestSetAcecfImport(Filament::getTenant()->id),
-                        default => throw new \RuntimeException(__('Server Error')),
-                    };
+                ->action(function (array $data): void {
+                    app(FilamentService::class)->showProcessNotification(function () use ($data) {
+                        $import = match ((int)$data['type']) {
+                            XmlType::ecf->value => new TestSetImport(Filament::getTenant()->id)->onlySheets(0),
+                            XmlType::acecf->value => new TestSetAcecfImport(Filament::getTenant()->id),
+                            default => throw new \RuntimeException(__('Server Error')),
+                        };
 
-                    Excel::import($import, $data['test_set']);
-
-                    Notification::make()
-                        ->title(__('Success'))
-                        ->success()
-                        ->send();
+                        Excel::import($import, $data['test_set']);
+                    });
                 }),
         ];
     }

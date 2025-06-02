@@ -2,9 +2,11 @@
 
 namespace App\Filament\Resources\XmlResource\RelationManagers;
 
+use App\Enums\XmlType;
 use App\Http\Controllers\DgiiResponseController;
 use App\Models\DgiiResponse;
 use App\Repositories\DgiiResponseRepository;
+use App\Services\FilamentService;
 use DGII\API\Env;
 use DGII\API\Status;
 use Filament\Facades\Filament;
@@ -30,6 +32,11 @@ class DgiiResponsesRelationManager extends RelationManager
         return __('Last DGII response');
     }
 
+    public static function canViewForRecord(Model $ownerRecord, string $pageClass): bool
+    {
+        return $ownerRecord->type !== XmlType::generic;
+    }
+
     public function table(Table $table): Table
     {
         return $table
@@ -53,7 +60,7 @@ class DgiiResponsesRelationManager extends RelationManager
                 Tables\Columns\TextColumn::make('env')
                     ->label(__('DGII services environment'))
                     ->badge()
-                    ->color(fn (Env $state): string => match ($state) {
+                    ->color(fn(Env $state): string => match ($state) {
                         Env::testecf => 'success',
                         Env::certecf => 'warning',
                         Env::ecf => 'danger',
@@ -61,7 +68,7 @@ class DgiiResponsesRelationManager extends RelationManager
                 Tables\Columns\TextColumn::make('status')
                     ->label(__('Last DGII response'))
                     ->badge()
-                    ->color(fn (Status $state): string => match ($state) {
+                    ->color(fn(Status $state): string => match ($state) {
                         Status::state1, Status::state2 => 'warning',
                         Status::state3, Status::state4 => 'success',
                         Status::state5 => 'danger',
@@ -75,12 +82,9 @@ class DgiiResponsesRelationManager extends RelationManager
                     ->label(__('Send DGII'))
                     ->requiresConfirmation()
                     ->action(function () {
-                        app(DgiiResponseRepository::class)->createDgiiResponseFromXml($this->ownerRecord);
-
-                        Notification::make()
-                            ->title(__('Success'))// TODO:try filament
-                            ->success()
-                            ->send();
+                        app(FilamentService::class)->showProcessNotification(function () {
+                            app(DgiiResponseRepository::class)->createDgiiResponseFromXml($this->ownerRecord);
+                        });
                     }),
             ])
             ->actions([
@@ -89,7 +93,7 @@ class DgiiResponsesRelationManager extends RelationManager
                         ->translateLabel()
                         ->icon('heroicon-m-chat-bubble-left-right')
                         ->visible(function (DgiiResponse $record): bool {
-                            return ! empty($record->response);
+                            return !empty($record->response);
                         })
                         ->infolist([
                             KeyValueEntry::make('response_view')
@@ -106,28 +110,22 @@ class DgiiResponsesRelationManager extends RelationManager
                                 in_array($record->status, Status::pendingStatus());
                         })
                         ->action(function (DgiiResponse $record): void {
-                            app(DgiiResponseController::class)->sendDgii(Filament::getTenant()->id, $record->id);
-
-                            Notification::make()
-                                ->title(__('Success'))// TODO:try filament
-                                ->success()
-                                ->send();
+                            app(FilamentService::class)->showProcessNotification(function () use ($record) {
+                                app(DgiiResponseController::class)->sendDgii(Filament::getTenant()->id, $record->id);
+                            });
                         }),
                     Tables\Actions\Action::make('validate_dgii')
                         ->label(__('Validate DGII'))
                         ->requiresConfirmation()
                         ->icon('heroicon-m-paper-airplane')
                         ->visible(function (DgiiResponse $record): bool {
-                            return ! empty($record->track_id) &&
+                            return !empty($record->track_id) &&
                                 in_array($record->status, Status::pendingStatus());
                         })
                         ->action(function (DgiiResponse $record): void {
-                            app(DgiiResponseController::class)->validateDgii(Filament::getTenant()->id, $record->id);
-
-                            Notification::make()
-                                ->title(__('Success'))// TODO:try filament
-                                ->success()
-                                ->send();
+                            app(FilamentService::class)->showProcessNotification(function () use ($record) {
+                                app(DgiiResponseController::class)->validateDgii(Filament::getTenant()->id, $record->id);
+                            });
                         }),
                     Tables\Actions\DeleteAction::make(),
                 ])
