@@ -7,6 +7,7 @@ use App\Enums\ModificationCode;
 use App\Enums\PaymentType;
 use App\Enums\TaxType;
 use App\Observers\InvoiceObserver;
+use App\Services\InvoiceService;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -68,36 +69,71 @@ class Invoice extends Model
 
     public function totalAmountTaxed1(): Attribute
     {
-        return new Attribute(get: fn () => $this->lines()->where('tax_type', TaxType::itbis18)->sum('amount_taxed'));
+        return new Attribute(get: fn() => $this->lines()->where('tax_type', TaxType::itbis18)->sum('amount_taxed'));
     }
 
     public function totalAmountTaxed2(): Attribute
     {
-        return new Attribute(get: fn () => $this->lines()->where('tax_type', TaxType::itbis16)->sum('amount_taxed'));
+        return new Attribute(get: fn() => $this->lines()->where('tax_type', TaxType::itbis16)->sum('amount_taxed'));
     }
 
     public function totalAmountTaxed3(): Attribute
     {
-        return new Attribute(get: fn () => $this->lines()->where('tax_type', TaxType::itbis0)->sum('amount_taxed'));
+        return new Attribute(get: fn() => $this->lines()->where('tax_type', TaxType::itbis0)->sum('amount_taxed'));
     }
 
     public function totalExempt(): Attribute
     {
-        return new Attribute(get: fn () => $this->lines()->where('tax_type', TaxType::exempt)->sum('amount_taxed'));
+        return new Attribute(get: fn() => $this->lines()->where('tax_type', TaxType::exempt)->sum('amount_taxed'));
     }
 
     public function totalTaxes1(): Attribute
     {
-        return new Attribute(get: fn () => $this->lines()->where('tax_type', TaxType::itbis18)->sum('taxes'));
+        return new Attribute(get: fn() => $this->lines()->where('tax_type', TaxType::itbis18)->sum('taxes'));
     }
 
     public function totalTaxes2(): Attribute
     {
-        return new Attribute(get: fn () => $this->lines()->where('tax_type', TaxType::itbis16)->sum('taxes'));
+        return new Attribute(get: fn() => $this->lines()->where('tax_type', TaxType::itbis16)->sum('taxes'));
     }
 
     public function totalTaxes3(): Attribute
     {
-        return new Attribute(get: fn () => $this->lines()->where('tax_type', TaxType::itbis0)->sum('taxes'));
+        return new Attribute(get: fn() => $this->lines()->where('tax_type', TaxType::itbis0)->sum('taxes'));
+    }
+
+    public function dgiiSequenceConsumed(): Attribute
+    {
+        return new Attribute(get: fn() => $this->xml->dgiiResponse->sequence_consumed);
+    }
+
+    public function dgiiDateReceived(): Attribute
+    {
+        return new Attribute(get: fn() => $this->xml->dgiiResponse->date_received);
+    }
+
+    public function dgiiStatus(): Attribute
+    {
+        return new Attribute(get: fn() => $this->xml->dgiiResponse->status->value);
+    }
+
+    public function dgiiMessage(): Attribute
+    {
+        return new Attribute(get: fn() => $this->xml->dgiiResponse->message);
+    }
+
+    public function signatureDate(): Attribute
+    {
+        return new Attribute(get: fn() => $this->xml->signature_date);
+    }
+
+    public function securityCode(): Attribute
+    {
+        return new Attribute(get: fn() => $this->xml->security_code);
+    }
+
+    public function dgiiQrUrl(): Attribute
+    {
+        return new Attribute(get: fn() => app(InvoiceService::class)->getDGIIQRLink($this));
     }
 }

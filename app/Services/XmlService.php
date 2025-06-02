@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\XmlType;
+use App\Models\Xml;
 use Carbon\Carbon;
 use Http\Discovery\Exception\NotFoundException;
 use Illuminate\Support\Str;
@@ -15,7 +16,7 @@ class XmlService
      */
     public function generateECFXML(array $data): string
     {
-        $tipoECF = (int) ($data['IdDoc']['TipoeCF'] ?? 0);
+        $tipoECF = (int)($data['IdDoc']['TipoeCF'] ?? 0);
 
         $views = [
             31 => 'ecf_31',
@@ -30,32 +31,32 @@ class XmlService
             47 => 'ecf_47',
         ];
 
-        if (! isset($views[$tipoECF])) {
+        if (!isset($views[$tipoECF])) {
             throw new NotFoundException(__('Not Found'));
         }
 
-        return view('xml.ecf.'.$views[$tipoECF], $data)->render();
+        return view('xml.ecf.' . $views[$tipoECF], $data)->render();
     }
 
     public function getNameFromDGIIXML(string $dgiiXml): string
     {
-        if (! $this->isValidXml($dgiiXml)) {
+        if (!$this->isValidXml($dgiiXml)) {
             throw new NotFoundException(__('Not Acceptable'));
         }
 
         $xml = simplexml_load_string($dgiiXml);
 
-        if (! empty(optional($xml->DetalleAprobacionComercial)->RNCComprador)) {
-            $buyerIdentification = (string) $xml->DetalleAprobacionComercial->RNCComprador;
-            $sequenceNumber = (string) $xml->DetalleAprobacionComercial->eNCF;
+        if (!empty(optional($xml->DetalleAprobacionComercial)->RNCComprador)) {
+            $buyerIdentification = (string)$xml->DetalleAprobacionComercial->RNCComprador;
+            $sequenceNumber = (string)$xml->DetalleAprobacionComercial->eNCF;
 
-            return Str::replace('-', '', $buyerIdentification.$sequenceNumber);
+            return Str::replace('-', '', $buyerIdentification . $sequenceNumber);
         }
 
-        $senderIdentification = (string) optional($xml->Encabezado->Emisor)->RNCEmisor;
-        $sequenceNumber = (string) optional($xml->Encabezado->IdDoc)->eNCF;
+        $senderIdentification = (string)optional($xml->Encabezado->Emisor)->RNCEmisor;
+        $sequenceNumber = (string)optional($xml->Encabezado->IdDoc)->eNCF;
 
-        return Str::replace('-', '', $senderIdentification.$sequenceNumber);
+        return Str::replace('-', '', $senderIdentification . $sequenceNumber);
     }
 
     public function isValidXml(string $xml): bool
@@ -64,7 +65,7 @@ class XmlService
             return false;
         }
 
-        if (! str_starts_with(trim($xml), '<?xml') && ! str_starts_with(trim($xml), '<')) {
+        if (!str_starts_with(trim($xml), '<?xml') && !str_starts_with(trim($xml), '<')) {
             return false;
         }
 
@@ -85,18 +86,18 @@ class XmlService
 
     public function getSequenceNumberFromDGIIXML(string $dgiiXml): ?string
     {
-        if (! $this->isValidXml($dgiiXml)) {
+        if (!$this->isValidXml($dgiiXml)) {
             throw new NotFoundException(__('Not Acceptable'));
         }
 
         $xml = simplexml_load_string($dgiiXml);
 
-        if (! empty($xml?->Encabezado?->IdDoc)) {
-            return (string) $xml?->Encabezado?->IdDoc?->eNCF;
+        if (!empty($xml?->Encabezado?->IdDoc)) {
+            return (string)$xml?->Encabezado?->IdDoc?->eNCF;
         }
 
-        if (! empty($xml?->DetalleAprobacionComercial)) {
-            return (string) $xml?->DetalleAprobacionComercial?->eNCF;
+        if (!empty($xml?->DetalleAprobacionComercial)) {
+            return (string)$xml?->DetalleAprobacionComercial?->eNCF;
         }
 
         return null;
@@ -104,18 +105,18 @@ class XmlService
 
     public function getSecurityCodeFromSignedDGIIXML(string $dgiiXml): string
     {
-        if (! $this->isValidXml($dgiiXml)) {
+        if (!$this->isValidXml($dgiiXml)) {
             throw new NotFoundException(__('Not Acceptable'));
         }
 
         $xml = simplexml_load_string($dgiiXml);
 
-        if (! empty($xml?->Encabezado?->CodigoSeguridadeCF)) {
-            return (string) $xml?->Encabezado?->CodigoSeguridadeCF;
+        if (!empty($xml?->Encabezado?->CodigoSeguridadeCF)) {
+            return (string)$xml?->Encabezado?->CodigoSeguridadeCF;
         }
 
-        if (! empty($xml?->Signature?->SignatureValue)) {
-            return substr((string) $xml?->Signature?->SignatureValue, 0, 6);
+        if (!empty($xml?->Signature?->SignatureValue)) {
+            return substr((string)$xml?->Signature?->SignatureValue, 0, 6);
         }
 
         throw new NotFoundException(__('Not Found'));
@@ -123,14 +124,14 @@ class XmlService
 
     public function getSignatureDateFromSignedDGIIXML(string $dgiiXml): Carbon|string
     {
-        if (! $this->isValidXml($dgiiXml)) {
+        if (!$this->isValidXml($dgiiXml)) {
             throw new NotFoundException(__('Not Acceptable'));
         }
 
         $xml = simplexml_load_string($dgiiXml);
 
-        if (! empty($xml?->FechaHoraFirma)) {
-            return (string) $xml?->FechaHoraFirma;
+        if (!empty($xml?->FechaHoraFirma)) {
+            return (string)$xml?->FechaHoraFirma;
         }
 
         return Carbon::now();
@@ -138,14 +139,14 @@ class XmlService
 
     public function getTotalFromDGIIXML(string $dgiiXml): string
     {
-        if (! $this->isValidXml($dgiiXml)) {
+        if (!$this->isValidXml($dgiiXml)) {
             throw new NotFoundException(__('Not Acceptable'));
         }
 
         $xml = simplexml_load_string($dgiiXml);
 
-        if (! empty($xml?->Encabezado?->Totales)) {
-            return (string) $xml?->Encabezado?->Totales?->MontoTotal;
+        if (!empty($xml?->Encabezado?->Totales)) {
+            return (string)$xml?->Encabezado?->Totales?->MontoTotal;
         }
 
         throw new NotFoundException(__('Not Found'));
@@ -170,7 +171,7 @@ class XmlService
 
     public function isECFXML(string $xml): bool
     {
-        if (! $this->isValidXml($xml)) {
+        if (!$this->isValidXml($xml)) {
             return false;
         }
 

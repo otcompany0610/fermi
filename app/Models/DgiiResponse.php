@@ -23,6 +23,8 @@ class DgiiResponse extends Model
         'response' => 'array',
         'status' => Status::class,
         'env' => Env::class,
+        'sequence_consumed' => 'boolean',
+        'date_received' => 'datetime'
     ];
 
     public function xml(): BelongsTo
@@ -32,16 +34,37 @@ class DgiiResponse extends Model
 
     protected function responseView(): Attribute
     {
-        if (! is_array($this->response)) {
-            $this->response = [$this->response];
-        }
-
-        $response = array_filter($this->response, static function ($value) {
-            return $value !== null && $value !== [];
-        });
-
         return new Attribute(
-            get: fn () => Arr::dot($response)
+            get: function () {
+                if (empty($this?->response)) {
+                    return [''];
+                }
+
+                if (!is_array($this->response)) {
+                    $this->response = [$this->response];
+                }
+
+                $response = array_filter($this->response, static function ($value) {
+                    return $value !== null && $value !== [];
+                });
+
+                return Arr::dot($response);
+            }
+        );
+    }
+
+    protected function message(): Attribute
+    {
+        return new Attribute(
+            get: function () {
+                if (empty($this?->response['mensajes']) && empty($this?->response['mensaje'])) {
+                    return '';
+                }
+
+                $array = $this?->response['mensaje'] ?? $this?->response['mensajes'];
+
+                return implode(' ', array_column($array, 'valor'));
+            }
         );
     }
 }

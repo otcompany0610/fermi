@@ -10,7 +10,9 @@ use Throwable;
 
 class DGIIAPIService
 {
-    public function __construct(protected DGIIAuthService $auth) {}
+    public function __construct(protected DGIIAuthService $auth)
+    {
+    }
 
     /**
      * @throws RequestException
@@ -70,5 +72,15 @@ class DGIIAPIService
         $token = $this->auth->getAccessToken($env, $companyId);
 
         return DGIIClient::searchTrackIdList($env, $token, $identification, $sequenceNumber);
+    }
+
+    public function getQRLink(Env $env, string $senderIdentification, string $sequenceNumber, string $total, string $securityCode, string $date, string $signatureDate, ?string $buyerIdentification = null): string
+    {
+        return DGIIClient::getQRLink($env, $senderIdentification, $sequenceNumber, $total, $securityCode, $date, $signatureDate, $buyerIdentification);
+    }
+
+    public function getRFCEQRLink(Env $env, string $senderIdentification, string $sequenceNumber, string $total, string $securityCode): string
+    {
+        return DGIIClient::getRFCEQRLink($env, $senderIdentification, $sequenceNumber, $total, $securityCode);
     }
 }
