@@ -9,6 +9,8 @@ use App\Enums\TaxType;
 use App\Filament\Resources\Components\Filters\CreatedAtFilter;
 use App\Filament\Resources\InvoiceResource\Pages;
 use App\Models\Invoice;
+use DGII\API\Env;
+use DGII\API\Status;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -268,15 +270,28 @@ class InvoiceResource extends Resource
                 Tables\Columns\TextColumn::make('buyer_identification')
                     ->searchable()
                     ->translateLabel(),
-                Tables\Columns\TextColumn::make('dgii_env')
-                    ->label(__('DGII services environment'))
-                    ->badge(),
-                Tables\Columns\TextColumn::make('dgii_status')
-                    ->label(__('Last DGII response'))
-                    ->badge(),
                 Tables\Columns\TextColumn::make('total_amount')
                     ->translateLabel()
                     ->default('0.00'),
+                Tables\Columns\TextColumn::make('xml.dgiiResponse.env')
+                    ->label(__('DGII services environment'))
+                    ->badge()
+                    ->color(fn(Env $state): string => match ($state) {
+                        Env::testecf => 'success',
+                        Env::certecf => 'warning',
+                        Env::ecf => 'danger',
+                    }),
+                Tables\Columns\TextColumn::make('xml.dgiiResponse.status')
+                    ->label(__('Last DGII response'))
+                    ->badge()
+                    ->color(fn(Status $state): string => match ($state) {
+                        Status::state1, Status::state2 => 'warning',
+                        Status::state3, Status::state4 => 'success',
+                        Status::state5 => 'danger',
+                    }),
+                Tables\Columns\IconColumn::make('xml.dgiiResponse.sequence_consumed')
+                    ->label(__('Sequence consumed'))
+                    ->boolean(),
             ])
             ->filters([
                 CreatedAtFilter::make(),

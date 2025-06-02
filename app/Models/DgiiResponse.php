@@ -23,7 +23,6 @@ class DgiiResponse extends Model
         'response' => 'array',
         'status' => Status::class,
         'env' => Env::class,
-        'sequence_consumed' => 'boolean',
         'date_received' => 'datetime'
     ];
 

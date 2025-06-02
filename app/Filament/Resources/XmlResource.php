@@ -62,7 +62,7 @@ class XmlResource extends Resource
                 Tables\Columns\TextColumn::make('dgiiResponse.env')
                     ->label(__('DGII services environment'))
                     ->badge()
-                    ->color(fn (Env $state): string => match ($state) {
+                    ->color(fn(Env $state): string => match ($state) {
                         Env::testecf => 'success',
                         Env::certecf => 'warning',
                         Env::ecf => 'danger',
@@ -70,11 +70,14 @@ class XmlResource extends Resource
                 Tables\Columns\TextColumn::make('dgiiResponse.status')
                     ->label(__('Last DGII response'))
                     ->badge()
-                    ->color(fn (Status $state): string => match ($state) {
+                    ->color(fn(Status $state): string => match ($state) {
                         Status::state1, Status::state2 => 'warning',
                         Status::state3, Status::state4 => 'success',
                         Status::state5 => 'danger',
                     }),
+                Tables\Columns\IconColumn::make('dgiiResponse.sequence_consumed')
+                    ->label(__('Sequence consumed'))
+                    ->boolean(),
             ])
             ->filters([
                 CreatedAtFilter::make(),
@@ -127,13 +130,13 @@ class XmlResource extends Resource
                     ->trueLabel(__('With Response'))
                     ->falseLabel(__('Without Response'))
                     ->queries(
-                        true: fn ($query) => $query->whereHas('dgiiResponse', function ($q) {
+                        true: fn($query) => $query->whereHas('dgiiResponse', function ($q) {
                             $q->whereNotNull('response');
                         }),
-                        false: fn ($query) => $query->whereHas('dgiiResponse', function ($q) {
+                        false: fn($query) => $query->whereHas('dgiiResponse', function ($q) {
                             $q->whereNull('response');
                         }),
-                        blank: fn ($query) => $query,
+                        blank: fn($query) => $query,
                     ),
             ], layout: FiltersLayout::AboveContentCollapsible)
             ->filtersFormColumns(4)

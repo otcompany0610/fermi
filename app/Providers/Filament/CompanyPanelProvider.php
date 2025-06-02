@@ -68,6 +68,7 @@ class CompanyPanelProvider extends PanelProvider
             ->databaseNotifications()
             ->databaseNotificationsPolling('30s')
             ->maxContentWidth(MaxWidth::Full)
+            ->topNavigation()
             ->spa()
             ->tenant(Company::class, ownershipRelationship: 'companies')
             ->tenantRegistration(RegisterCompany::class)
@@ -75,7 +76,7 @@ class CompanyPanelProvider extends PanelProvider
             ->userMenuItems([
                 MenuItem::make()
                     ->label(__('Admin panel'))
-                    ->url(fn (): string => route('filament.admin.pages.dashboard'))
+                    ->url(fn(): string => route('filament.admin.pages.dashboard'))
                     ->icon('heroicon-o-cog-6-tooth'),
             ]);
     }
