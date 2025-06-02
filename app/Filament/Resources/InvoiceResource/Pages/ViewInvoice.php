@@ -16,6 +16,23 @@ class ViewInvoice extends ViewRecord
     {
         return [
             Actions\EditAction::make(),
+            Actions\Action::make('download_pdf')
+                ->color('gray')
+                ->label(__('Download :name', ['name' => __('PDF')]))
+                ->url(fn($record): string => route('filament.company.resources.invoices.download', [
+                    'tenant' => $record->company_id,
+                    'id' => $record->id,
+                ]))
+                ->openUrlInNewTab(),
+            Actions\Action::make('xml')
+                ->color('gray')
+                ->label(__('Go to page :page', ['page' => __('XML')]))
+                ->visible(fn($record) => $record?->xml)
+                ->url(fn($record): string => route('filament.company.resources.xmls.edit', [
+                    'tenant' => $record->company_id,
+                    'record' => $record->xml,
+                ]))
+                ->openUrlInNewTab(),
         ];
     }
 
@@ -99,13 +116,13 @@ class ViewInvoice extends ViewRecord
                                     ->translateLabel(),
                                 Infolists\Components\TextEntry::make('payment_deadline')
                                     ->translateLabel()
-                                    ->visible(fn ($record): bool => $record->payment_deadline != null)
+                                    ->visible(fn($record): bool => $record->payment_deadline != null)
                                     ->date(),
                             ])
                             ->columns(2),
 
                         Infolists\Components\Section::make(__('It affects'))
-                            ->visible(fn ($record): bool => $record->modification_code != null)
+                            ->visible(fn($record): bool => $record->modification_code != null)
                             ->schema([
                                 Infolists\Components\TextEntry::make('modification_code')
                                     ->translateLabel(),

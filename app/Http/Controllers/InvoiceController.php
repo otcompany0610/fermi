@@ -11,10 +11,14 @@ use Http\Discovery\Exception\NotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Throwable;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class InvoiceController extends Controller
 {
-    public function __construct(protected InvoiceRepository $repository) {}
+    public function __construct(protected InvoiceRepository $repository)
+    {
+    }
 
     /**
      * Display a listing of the resource.
@@ -89,5 +93,23 @@ class InvoiceController extends Controller
         }
 
         return new InvoiceResource($records->last());
+    }
+
+    public function download(string $tenant, string $id)
+    {
+        $record = $this->repository->getById($id);
+
+        $qr = base64_encode(QrCode::format('svg')
+            ->size(80)
+            ->generate($record?->dgii_qr_url));
+
+        $pdf = Pdf::loadView('invoice.pdf', [
+            'qr' => $qr,
+            'invoice' => $record,
+        ]);
+
+        $pdf->setPaper('A4');
+
+        return $pdf->download("{$record->sequence_number}.pdf");
     }
 }

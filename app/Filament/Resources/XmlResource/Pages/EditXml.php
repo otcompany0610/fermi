@@ -28,7 +28,7 @@ class EditXml extends EditRecord
                 ->color('gray')
                 ->icon('heroicon-m-document-arrow-down')
                 ->label(__('Download :name', ['name' => __('XML')]))
-                ->url(fn($record): string => route('company.xmls.download', [
+                ->url(fn($record): string => route('filament.company.resources.xmls.download', [
                     'tenant' => $record->company_id,
                     'id' => $record->id,
                 ]))
@@ -38,7 +38,7 @@ class EditXml extends EditRecord
                 ->icon('heroicon-m-document-arrow-down')
                 ->label(__('Download :name', ['name' => __('XML') . ' ' . __('Source')]))
                 ->visible(fn($record) => $record->integral_signed_xml_path)
-                ->url(fn($record): string => route('company.xmls.download-source', [
+                ->url(fn($record): string => route('filament.company.resources.xmls.download-source', [
                     'tenant' => $record->company_id,
                     'id' => $record->id,
                 ]))

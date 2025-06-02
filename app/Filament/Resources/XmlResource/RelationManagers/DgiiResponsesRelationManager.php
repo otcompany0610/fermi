@@ -32,11 +32,6 @@ class DgiiResponsesRelationManager extends RelationManager
         return __('Last DGII response');
     }
 
-    public static function canViewForRecord(Model $ownerRecord, string $pageClass): bool
-    {
-        return $ownerRecord->type !== XmlType::generic;
-    }
-
     public function table(Table $table): Table
     {
         return $table
@@ -80,6 +75,9 @@ class DgiiResponsesRelationManager extends RelationManager
             ->headerActions([
                 Tables\Actions\Action::make('create_dgii_response')
                     ->label(__('Send DGII'))
+                    ->visible(function (): bool {
+                        return $this->ownerRecord->type !== XmlType::generic;
+                    })
                     ->requiresConfirmation()
                     ->action(function () {
                         app(FilamentService::class)->showProcessNotification(function () {
