@@ -34,7 +34,7 @@ class CertificationController extends Controller
         $xml->signed_xml_path = 'xmls/'.Str::uuid().'/'.$filename;
         \Storage::put($xml->signed_xml_path, $xmlContent);
 
-        $xml->save();
+        $xml->saveQuietly();
 
         return response()->streamDownload(function () use ($xmlContent) {
             echo $xmlContent;
@@ -58,7 +58,7 @@ class CertificationController extends Controller
         $xml->signed_xml_path = 'xmls/'.Str::uuid().'/'.$filename;
         \Storage::put($xml->signed_xml_path, $file->getContent());
 
-        $xml->save();
+        $xml->saveQuietly();
 
         $response = DGIIClient::sendAuthSeed($xml->company->dgii_env, $xml->signed_xml_path);
 
@@ -84,7 +84,7 @@ class CertificationController extends Controller
         $xml->signed_xml_path = 'xmls/'.Str::uuid().'/'.$filename;
         \Storage::put($xml->signed_xml_path, $xmlContent);
 
-        $xml->save();
+        $xml->saveQuietly();
 
         $token = $request->bearerToken();
         DGIIClient::send($xml->company->dgii_env, $token, $xml->signed_xml_path);
@@ -109,7 +109,7 @@ class CertificationController extends Controller
         $xmlContent = $this->xmlService->generateDGIIXML($record->type, $xmlData);
         $signedXML = $this->xmlRepository->signXML($record, $xmlContent, Str::random(10));
 
-        $record->save();
+        $record->saveQuietly();
 
         return response()->streamDownload(function () use ($signedXML) {
             echo $signedXML;
@@ -134,7 +134,7 @@ class CertificationController extends Controller
         $xml->signed_xml_path = 'xmls/'.Str::uuid().'/'.$filename;
         \Storage::put($xml->signed_xml_path, $xmlContent);
 
-        $xml->save();
+        $xml->saveQuietly();
 
         $token = $request->bearerToken();
         DGIIClient::sendACECF($xml->company->dgii_env, $token, $xml->signed_xml_path);

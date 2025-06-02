@@ -8,11 +8,13 @@ use App\Repositories\DgiiResponseRepository;
 
 class XmlObserver
 {
-    public function __construct(protected DgiiResponseRepository $dgiiResponseRepository) {}
+    public function __construct(protected DgiiResponseRepository $dgiiResponseRepository)
+    {
+    }
 
     public function creating(Xml $xml): void
     {
-        if (! $xml->type) {
+        if (!$xml->type) {
             $xml->type = XmlType::generic;
         }
     }
@@ -22,7 +24,7 @@ class XmlObserver
      */
     public function created(Xml $xml): void
     {
-        if ($xml->type != XmlType::generic) {
+        if ($xml->type !== XmlType::generic) {
             $this->dgiiResponseRepository->createDgiiResponseFromXml($xml);
         }
     }

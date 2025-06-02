@@ -8,12 +8,15 @@ use App\Models\Xml;
 use App\Repositories\XmlRepository;
 use DGII\API\DGIIClient;
 use DGII\API\Env;
+use DGII\API\Status;
 use Illuminate\Support\Str;
 use Throwable;
 
 class DGIIAuthService
 {
-    public function __construct(protected XmlRepository $xmlRepository) {}
+    public function __construct(protected XmlRepository $xmlRepository)
+    {
+    }
 
     public function createAccessToken(array $response, string $companyId): string
     {
@@ -38,12 +41,19 @@ class DGIIAuthService
         ]);
 
         $xmlContent = DGIIClient::getAuthSeedXML($env);
-        $filename = Str::random(10).'.xml';
+        $filename = Str::random(10) . '.xml';
         $this->xmlRepository->signXML($xml, $xmlContent, $filename);
 
-        $xml->save();
+        $xml->saveQuietly();
 
         $response = DGIIClient::sendAuthSeed($env, $xml?->signed_xml_path);
+
+        $xml->dgiiResponse()->create([
+            'response' => $response,
+            'env' => $env,
+            'status' => Status::state3,
+            'date_received' => now(),
+        ]);
 
         return $this->createAccessToken($response, $companyId);
     }
@@ -57,7 +67,7 @@ class DGIIAuthService
             ->where('company_id', $companyId)
             ->value('token');
 
-        if (! $token) {
+        if (!$token) {
             $token = $this->refreshAccessToken($env, $companyId);
         }
 
