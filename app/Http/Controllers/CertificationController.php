@@ -7,6 +7,7 @@ use App\Models\Xml;
 use App\Repositories\XmlRepository;
 use App\Services\XmlService;
 use DGII\API\DGIIClient;
+use DGII\API\Status;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Request;
@@ -15,7 +16,9 @@ use Throwable;
 
 class CertificationController extends Controller
 {
-    public function __construct(protected XmlRepository $xmlRepository, protected XmlService $xmlService) {}
+    public function __construct(protected XmlRepository $xmlRepository, protected XmlService $xmlService)
+    {
+    }
 
     /**
      * @throws RequestException
@@ -31,10 +34,17 @@ class CertificationController extends Controller
 
         $xmlContent = DGIIClient::getAuthSeedXML($xml->company->dgii_env);
         $filename = 'semilla.xml';
-        $xml->signed_xml_path = 'xmls/'.Str::uuid().'/'.$filename;
+        $xml->signed_xml_path = 'xmls/' . Str::uuid() . '/' . $filename;
         \Storage::put($xml->signed_xml_path, $xmlContent);
 
         $xml->saveQuietly();
+
+        $xml->dgiiResponse()->create([
+            'response' => ['xml' => $xmlContent],
+            'env' => $xml->company->dgii_env,
+            'status' => Status::state3,
+            'date_received' => now(),
+        ]);
 
         return response()->streamDownload(function () use ($xmlContent) {
             echo $xmlContent;
@@ -55,12 +65,19 @@ class CertificationController extends Controller
         $file = $request->file('xml');
 
         $filename = $file->getClientOriginalName();
-        $xml->signed_xml_path = 'xmls/'.Str::uuid().'/'.$filename;
+        $xml->signed_xml_path = 'xmls/' . Str::uuid() . '/' . $filename;
         \Storage::put($xml->signed_xml_path, $file->getContent());
 
         $xml->saveQuietly();
 
         $response = DGIIClient::sendAuthSeed($xml->company->dgii_env, $xml->signed_xml_path);
+
+        $xml->dgiiResponse()->create([
+            'response' => $response,
+            'env' => $xml->company->dgii_env,
+            'status' => Status::state3,
+            'date_received' => now(),
+        ]);
 
         return response()->json($response);
     }
@@ -81,13 +98,27 @@ class CertificationController extends Controller
 
         $filename = $file->getClientOriginalName();
         $xmlContent = $file->getContent();
-        $xml->signed_xml_path = 'xmls/'.Str::uuid().'/'.$filename;
+        $xml->signed_xml_path = 'xmls/' . Str::uuid() . '/' . $filename;
         \Storage::put($xml->signed_xml_path, $xmlContent);
 
         $xml->saveQuietly();
 
-        $token = $request->bearerToken();
-        DGIIClient::send($xml->company->dgii_env, $token, $xml->signed_xml_path);
+        try {
+            $token = $request->bearerToken();
+            $response = DGIIClient::send($xml->company->dgii_env, $token, $xml->signed_xml_path);
+
+            $xml->dgiiResponse()->create([
+                'response' => $response,
+                'env' => $xml->company->dgii_env,
+                'status' => Status::state3,
+                'date_received' => now(),
+            ]);
+
+            $status = 0;
+        } catch (\Exception $exception) {
+            $status = 1;
+            $error = $exception->getMessage();
+        }
 
         /**
          * Return ACECF
@@ -100,11 +131,15 @@ class CertificationController extends Controller
         ]);
 
         $xmlData = [
-            'RNCEmisor' => (string) $xmlObject->Encabezado->Emisor->RNCEmisor,
-            'RNCComprador' => (string) $xmlObject->Encabezado->Comprador->RNCComprador,
-            'eNCF' => (string) $xmlObject?->Encabezado?->IdDoc?->eNCF,
-            'Estado' => 0,
+            'RNCEmisor' => (string)$xmlObject->Encabezado->Emisor->RNCEmisor,
+            'RNCComprador' => (string)$xmlObject->Encabezado->Comprador->RNCComprador,
+            'eNCF' => (string)$xmlObject?->Encabezado?->IdDoc?->eNCF,
+            'Estado' => $status,
         ];
+
+        if(!empty($error)) {
+            $xmlData['DetalleMotivoRechazo'] = $error;
+        }
 
         $xmlContent = $this->xmlService->generateDGIIXML($record->type, $xmlData);
         $signedXML = $this->xmlRepository->signXML($record, $xmlContent, Str::random(10));
@@ -130,16 +165,23 @@ class CertificationController extends Controller
         $file = $request->file('xml');
         $xmlContent = $file->getContent();
 
-        $filename = date('YmdHmi').'-'.$file->getClientOriginalName();
-        $xml->signed_xml_path = 'xmls/'.Str::uuid().'/'.$filename;
+        $filename = date('YmdHmi') . '-' . $file->getClientOriginalName();
+        $xml->signed_xml_path = 'xmls/' . Str::uuid() . '/' . $filename;
         \Storage::put($xml->signed_xml_path, $xmlContent);
 
         $xml->saveQuietly();
 
         try {
             $token = $request->bearerToken();
-            DGIIClient::sendACECF($xml->company->dgii_env, $token, $xml->signed_xml_path);
-        }catch (\Exception $exception){
+            $response = DGIIClient::sendACECF($xml->company->dgii_env, $token, $xml->signed_xml_path);
+
+            $xml->dgiiResponse()->create([
+                'response' => $response,
+                'env' => $xml->company->dgii_env,
+                'status' => Status::state3,
+                'date_received' => now(),
+            ]);
+        } catch (\Exception $exception) {
 
         }
 
