@@ -24,6 +24,15 @@ class EditXml extends EditRecord
     {
         return [
             Actions\DeleteAction::make(),
+            Actions\Action::make('download_xml')
+                ->color('gray')
+                ->icon('heroicon-m-document-arrow-down')
+                ->label(__('Download :name', ['name' => __('XML')]))
+                ->url(fn ($record): string => route('company.xmls.download', [
+                    'tenant' => $record->company_id,
+                    'id' => $record->id,
+                ]))
+                ->openUrlInNewTab()
         ];
     }
 

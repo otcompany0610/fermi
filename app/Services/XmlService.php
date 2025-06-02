@@ -12,7 +12,7 @@ use Throwable;
 class XmlService
 {
     /**
-     * @throws \Throwable
+     * @throws Throwable
      */
     public function generateECFXML(array $data): string
     {
@@ -77,7 +77,7 @@ class XmlService
             libxml_clear_errors();
 
             return $parsedXml !== false;
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             libxml_clear_errors();
 
             return false;
@@ -160,7 +160,7 @@ class XmlService
     }
 
     /**
-     * @throws \Throwable
+     * @throws Throwable
      */
     public function createRFCEXMLFromDGIIData(array $data, string $securityCode): string
     {

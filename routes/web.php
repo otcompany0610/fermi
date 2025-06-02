@@ -1,9 +1,15 @@
 <?php
 
+use Filament\Http\Middleware\Authenticate;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return redirect('/company');
-
-    // return view('welcome');
 });
+
+Route::middleware([Filament\Http\Middleware\Authenticate::class])
+    ->prefix('company/{tenant}')
+    ->name('company.')
+    ->group(function () {
+        Route::get('xmls/{id}/download', [\App\Http\Controllers\XmlController::class, 'download'])->name('xmls.download');
+    });

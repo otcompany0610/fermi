@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Resources\Components\Filters\CreatedAtFilter;
 use App\Filament\Resources\XmlResource\Pages;
 use App\Filament\Resources\XmlResource\RelationManagers;
 use App\Models\Xml;
@@ -76,24 +77,7 @@ class XmlResource extends Resource
                     }),
             ])
             ->filters([
-                Filter::make('created_at')
-                    ->form([
-                        DatePicker::make('created_from')
-                            ->translateLabel(),
-                        DatePicker::make('created_until')
-                            ->translateLabel(),
-                    ])
-                    ->query(function (Builder $query, array $data): Builder {
-                        return $query
-                            ->when(
-                                $data['created_from'] ?? null,
-                                fn (Builder $query, $date): Builder => $query->whereDate('created_at', '>=', $date),
-                            )
-                            ->when(
-                                $data['created_until'] ?? null,
-                                fn (Builder $query, $date): Builder => $query->whereDate('created_at', '<=', $date),
-                            );
-                    }),
+                CreatedAtFilter::make(),
 
                 SelectFilter::make('dgii_env')
                     ->label(__('DGII services environment'))

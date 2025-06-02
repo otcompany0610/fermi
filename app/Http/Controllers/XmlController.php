@@ -19,7 +19,9 @@ use Throwable;
 
 class XmlController extends Controller
 {
-    public function __construct(protected XmlRepository $repository, protected XmlService $service, protected SignerService $signerService) {}
+    public function __construct(protected XmlRepository $repository, protected XmlService $service, protected SignerService $signerService)
+    {
+    }
 
     /**
      * Display a listing of the resource.
@@ -98,7 +100,7 @@ class XmlController extends Controller
         $record = new Xml($data);
 
         $file = $request->file('xml');
-        $filename = date('YmdHmi').'-'.$file->getClientOriginalName();
+        $filename = date('YmdHmi') . '-' . $file->getClientOriginalName();
         $xmlContent = $file->getContent();
         $signedXml = $this->repository->signXML($record, $xmlContent, $filename);
 
@@ -125,5 +127,20 @@ class XmlController extends Controller
         Excel::import($import, Storage::path($path));
 
         return response()->noContent();
+    }
+
+    public function download(string $tenant, string $id)
+    {
+        $record = Xml::findOrFail($id);
+
+        $fileName = basename($record->signed_xml_path);
+
+        if (!Storage::exists($record->signed_xml_path)) {
+            abort(404);
+        }
+
+        return Storage::download($record->signed_xml_path, $fileName, [
+            'Content-Type' => 'application/xml',
+        ]);
     }
 }
