@@ -124,7 +124,7 @@ class CertificationController extends Controller
     {
         $xml = new Xml([
             'company_id' => $tenant,
-            'type' => XmlType::arecf,
+            'type' => XmlType::acecf,
         ]);
 
         $file = $request->file('xml');
@@ -136,8 +136,12 @@ class CertificationController extends Controller
 
         $xml->saveQuietly();
 
-        $token = $request->bearerToken();
-        DGIIClient::sendACECF($xml->company->dgii_env, $token, $xml->signed_xml_path);
+        try {
+            $token = $request->bearerToken();
+            DGIIClient::sendACECF($xml->company->dgii_env, $token, $xml->signed_xml_path);
+        }catch (\Exception $exception){
+
+        }
 
         return response()->noContent(200);
     }
