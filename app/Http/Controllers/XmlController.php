@@ -143,4 +143,19 @@ class XmlController extends Controller
             'Content-Type' => 'application/xml',
         ]);
     }
+
+    public function downloadSource(string $tenant, string $id)
+    {
+        $record = Xml::findOrFail($id);
+
+        $fileName = basename($record->integral_signed_xml_path);
+
+        if (!Storage::exists($record->integral_signed_xml_path)) {
+            abort(404);
+        }
+
+        return Storage::download($record->integral_signed_xml_path, $fileName, [
+            'Content-Type' => 'application/xml',
+        ]);
+    }
 }

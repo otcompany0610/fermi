@@ -1,5 +1,6 @@
 <?php
 
+use Http\Discovery\Exception\NotFoundException;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -35,7 +36,7 @@ return Application::configure(basePath: dirname(__DIR__))
             return response()->json(['message' => __('Service Unavailable')], 503);
         });
 
-        $exceptions->render(function (NotFoundHttpException $e, Request $request) {
+        $exceptions->render(function (NotFoundException $e, Request $request) {
             return response()->json(['message' => $e->getMessage()], 404);
         });
     })->create();
