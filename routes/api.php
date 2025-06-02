@@ -23,7 +23,9 @@ Route::middleware([EnsureTenantIsValid::class])
                 ->name('invoices.searchBySequenceNumber');
             Route::get('invoices', [\App\Http\Controllers\InvoiceController::class, 'index'])->name('invoices.index');
             Route::get('invoices/{id}', [\App\Http\Controllers\InvoiceController::class, 'show'])->name('invoices.show');
-            Route::post('invoices', [\App\Http\Controllers\InvoiceController::class, 'store'])->name('invoices.store');
+            Route::post('invoices', [\App\Http\Controllers\InvoiceController::class, 'store'])
+                ->name('invoices.store')
+                ->middleware('throttle:invoices.store');
 
             Route::put('dgii-responses/{id}/send-dgii', [\App\Http\Controllers\DgiiResponseController::class, 'sendDgii'])
                 ->name('dgii-responses.sendDgii');
