@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Enums\InvoiceLineType;
+use App\Enums\InvoiceType;
 use App\Enums\ModificationCode;
 use App\Enums\PaymentType;
 use App\Enums\TaxType;
@@ -16,6 +17,7 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Enums\FiltersLayout;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class InvoiceResource extends Resource
@@ -187,7 +189,7 @@ class InvoiceResource extends Resource
                                             ->grid(3)
                                             ->columnSpanFull()
                                             ->defaultItems(0)
-                                            ->required(fn (Forms\Get $get): bool => $get('total_surcharges') != null),
+                                            ->required(fn(Forms\Get $get): bool => $get('total_surcharges') != null),
                                     ])
                                     ->columnSpan([
                                         'md' => 4,
@@ -205,7 +207,7 @@ class InvoiceResource extends Resource
                                             ->grid(3)
                                             ->columnSpanFull()
                                             ->defaultItems(0)
-                                            ->required(fn (Forms\Get $get): bool => $get('total_discounts') != null),
+                                            ->required(fn(Forms\Get $get): bool => $get('total_discounts') != null),
                                     ])
                                     ->columnSpan([
                                         'md' => 4,
@@ -214,11 +216,11 @@ class InvoiceResource extends Resource
                                 Forms\Components\TextInput::make('total_surcharges')
                                     ->translateLabel()
                                     ->numeric()
-                                    ->required(fn (Forms\Get $get): bool => $get('surcharges_table') != null),
+                                    ->required(fn(Forms\Get $get): bool => $get('surcharges_table') != null),
                                 Forms\Components\TextInput::make('total_discounts')
                                     ->translateLabel()
                                     ->numeric()
-                                    ->required(fn (Forms\Get $get): bool => $get('discounts_table') != null),
+                                    ->required(fn(Forms\Get $get): bool => $get('discounts_table') != null),
                                 Forms\Components\TextInput::make('itbis_amount_retained')
                                     ->translateLabel()
                                     ->numeric(),
@@ -295,6 +297,18 @@ class InvoiceResource extends Resource
             ])
             ->filters([
                 CreatedAtFilter::make(),
+
+                SelectFilter::make('type')
+                    ->translateLabel()
+                    ->options(function () {
+                        $options = [];
+
+                        foreach (InvoiceType::cases() as $case) {
+                            $options[$case->value] = $case->value . ' - ' . $case->getLabel();
+                        }
+
+                        return $options;
+                    })
             ], layout: FiltersLayout::AboveContentCollapsible)
             ->filtersFormColumns(4)
             ->actions([

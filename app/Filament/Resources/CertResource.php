@@ -67,21 +67,21 @@ class CertResource extends Resource
                 Forms\Components\DatePicker::make('due_date')
                     ->required()
                     ->translateLabel(),
-            ]);
+            ])
+            ->columns(1);
     }
 
     public static function table(Table $table): Table
     {
         return $table
+            ->defaultSort('created_at', 'desc')
             ->columns([
+                Tables\Columns\TextColumn::make('id')
+                    ->label('#')
+                    ->sortable(),
                 Tables\Columns\TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
-                    ->translateLabel(),
-                Tables\Columns\TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true)
                     ->translateLabel(),
                 Tables\Columns\TextColumn::make('due_date')
                     ->date()
@@ -92,8 +92,7 @@ class CertResource extends Resource
                 //
             ])
             ->actions([
-                Tables\Actions\ViewAction::make(),
-                Tables\Actions\EditAction::make(),
+                //
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
@@ -113,9 +112,6 @@ class CertResource extends Resource
     {
         return [
             'index' => Pages\ListCerts::route('/'),
-            'create' => Pages\CreateCert::route('/create'),
-            'view' => Pages\ViewCert::route('/{record}'),
-            'edit' => Pages\EditCert::route('/{record}/edit'),
         ];
     }
 }

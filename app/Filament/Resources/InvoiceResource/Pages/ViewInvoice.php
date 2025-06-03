@@ -3,6 +3,8 @@
 namespace App\Filament\Resources\InvoiceResource\Pages;
 
 use App\Filament\Resources\InvoiceResource;
+use DGII\API\Env;
+use DGII\API\Status;
 use Filament\Actions;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Infolists;
@@ -95,12 +97,22 @@ class ViewInvoice extends ViewRecord
                     ->schema([
                         Infolists\Components\Section::make()
                             ->schema([
-                                Infolists\Components\TextEntry::make('dgii_status')
+                                Infolists\Components\TextEntry::make('xml.dgiiResponse.status')
                                     ->label(__('Last DGII response'))
-                                    ->badge(),
-                                Infolists\Components\TextEntry::make('dgii_env')
+                                    ->badge()
+                                    ->color(fn(Status $state): string => match ($state) {
+                                        Status::state1, Status::state2 => 'warning',
+                                        Status::state3, Status::state4 => 'success',
+                                        Status::state5 => 'danger',
+                                    }),
+                                Infolists\Components\TextEntry::make('xml.dgiiResponse.env')
                                     ->label(__('DGII services environment'))
-                                    ->badge(),
+                                    ->badge()
+                                    ->color(fn(Env $state): string => match ($state) {
+                                        Env::testecf => 'success',
+                                        Env::certecf => 'warning',
+                                        Env::ecf => 'danger',
+                                    }),
                                 Infolists\Components\IconEntry::make('dgii_sequence_consumed')
                                     ->label(__('Sequence consumed'))
                                     ->boolean(),
