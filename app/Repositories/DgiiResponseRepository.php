@@ -15,7 +15,9 @@ use Throwable;
 
 class DgiiResponseRepository
 {
-    public function __construct(protected DGIIAPIService $DGIIAPIService) {}
+    public function __construct(protected DGIIAPIService $DGIIAPIService)
+    {
+    }
 
     public function createDgiiResponseFromXml(Xml|Model $xml): DgiiResponse
     {
@@ -32,7 +34,7 @@ class DgiiResponseRepository
      */
     public function validateResponseInDGII(DgiiResponse $record): ?DgiiResponse
     {
-        if ($record->track_id === null && ! in_array($record->status, Status::pendingStatus())) {
+        if ($record->track_id === null && !in_array($record->status, Status::pendingStatus())) {
             return null;
         }
 
@@ -76,7 +78,12 @@ class DgiiResponseRepository
             return $this->updateDgiiResponse($record, $response);
         } catch (RequestException $exception) {
             $record->update([
-                'response' => $exception->response->json(),
+                'response' => [
+                    'error' => $exception->getMessage(),
+                    'response_code' => $exception->getCode(),
+                    'body' => $exception->response->body(),
+                    'response' => $exception->response->json(),
+                ],
                 'status' => Status::state5,
             ]);
 
