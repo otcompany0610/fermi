@@ -45,7 +45,7 @@ class XmlRepository
 
         \Storage::put($record->signed_xml_path, $signedXml);
 
-        if ($this->service->validateDGIIXMLRFCE($xmlContent) && $xmlData) {
+        if ($this->service->validateDGIIXMLRFCE($xmlContent)) {
             $record->integral_signed_xml_path = $record->signed_xml_path;
             $record->type = XmlType::rfce;
 
