@@ -1,6 +1,6 @@
 <?php
 
-namespace App\DTOs\Imports;
+namespace App\DTOs;
 
 class TestSetEcfArrayMapper
 {

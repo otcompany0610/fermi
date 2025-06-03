@@ -23,7 +23,7 @@ class DgiiResponse extends Model
         'response' => 'array',
         'status' => Status::class,
         'env' => Env::class,
-        'date_received' => 'datetime'
+        'date_received' => 'datetime',
     ];
 
     public function xml(): BelongsTo
@@ -39,7 +39,7 @@ class DgiiResponse extends Model
                     return [''];
                 }
 
-                if (!is_array($this->response)) {
+                if (! is_array($this->response)) {
                     $this->response = [$this->response];
                 }
 

@@ -7,16 +7,13 @@ use App\Filament\Resources\XmlResource;
 use App\Imports\TestSetAcecfImport;
 use App\Imports\TestSetImport;
 use App\Models\Xml;
-use App\Repositories\DgiiResponseRepository;
 use App\Repositories\XmlRepository;
 use App\Services\FilamentService;
 use Filament\Actions;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
-use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
-use Illuminate\Support\Facades\DB;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -40,7 +37,7 @@ class ListXmls extends ListRecords
                             return 'xmls/signer';
                         })
                         ->getUploadedFileNameForStorageUsing(function (TemporaryUploadedFile $file) {
-                            return (string)str($file->getClientOriginalName())->prepend(date('YmdHis') . '-');
+                            return (string) str($file->getClientOriginalName())->prepend(date('YmdHis').'-');
                         }),
                 ])
                 ->action(function (array $data): void {
@@ -70,7 +67,7 @@ class ListXmls extends ListRecords
                             return 'test-sets';
                         })
                         ->getUploadedFileNameForStorageUsing(function (TemporaryUploadedFile $file) {
-                            return (string)str($file->getClientOriginalName())->prepend(date('YmdHis') . '-');
+                            return (string) str($file->getClientOriginalName())->prepend(date('YmdHis').'-');
                         })
                         ->required(),
                     Select::make('type')
@@ -80,7 +77,7 @@ class ListXmls extends ListRecords
                 ])
                 ->action(function (array $data): void {
                     app(FilamentService::class)->showProcessNotification(function () use ($data) {
-                        $import = match ((int)$data['type']) {
+                        $import = match ((int) $data['type']) {
                             XmlType::ecf->value => new TestSetImport(Filament::getTenant()->id)->onlySheets(0),
                             XmlType::acecf->value => new TestSetAcecfImport(Filament::getTenant()->id),
                             default => throw new \RuntimeException(__('Server Error')),

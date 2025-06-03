@@ -28,7 +28,7 @@ class EditXml extends EditRecord
                 ->color('gray')
                 ->icon('heroicon-m-document-arrow-down')
                 ->label(__('Download :name', ['name' => __('XML')]))
-                ->url(fn($record): string => route('filament.company.resources.xmls.download', [
+                ->url(fn ($record): string => route('filament.company.resources.xmls.download', [
                     'tenant' => $record->company_id,
                     'id' => $record->id,
                 ]))
@@ -36,13 +36,13 @@ class EditXml extends EditRecord
             Actions\Action::make('download_source_xml')
                 ->color('gray')
                 ->icon('heroicon-m-document-arrow-down')
-                ->label(__('Download :name', ['name' => __('XML') . ' ' . __('Source')]))
-                ->visible(fn($record) => $record->integral_signed_xml_path)
-                ->url(fn($record): string => route('filament.company.resources.xmls.download-source', [
+                ->label(__('Download :name', ['name' => __('XML').' '.__('Source')]))
+                ->visible(fn ($record) => $record->integral_signed_xml_path)
+                ->url(fn ($record): string => route('filament.company.resources.xmls.download-source', [
                     'tenant' => $record->company_id,
                     'id' => $record->id,
                 ]))
-                ->openUrlInNewTab()
+                ->openUrlInNewTab(),
         ];
     }
 
@@ -60,7 +60,7 @@ class EditXml extends EditRecord
                     ->afterStateHydrated(function (Set $set, Xml $record) {
                         $xmlPath = $record?->integral_signed_xml_path ?? $record?->signed_xml_path;
 
-                        if (!$xmlPath || !Storage::exists($xmlPath)) {
+                        if (! $xmlPath || ! Storage::exists($xmlPath)) {
                             return;
                         }
 

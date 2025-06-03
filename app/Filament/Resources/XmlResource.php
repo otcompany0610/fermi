@@ -8,15 +8,12 @@ use App\Filament\Resources\XmlResource\RelationManagers;
 use App\Models\Xml;
 use DGII\API\Env;
 use DGII\API\Status;
-use Filament\Forms\Components\DatePicker;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Enums\FiltersLayout;
-use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
 
 class XmlResource extends Resource
 {
@@ -62,7 +59,7 @@ class XmlResource extends Resource
                 Tables\Columns\TextColumn::make('dgiiResponse.env')
                     ->label(__('DGII services environment'))
                     ->badge()
-                    ->color(fn(Env $state): string => match ($state) {
+                    ->color(fn (Env $state): string => match ($state) {
                         Env::testecf => 'success',
                         Env::certecf => 'warning',
                         Env::ecf => 'danger',
@@ -70,7 +67,7 @@ class XmlResource extends Resource
                 Tables\Columns\TextColumn::make('dgiiResponse.status')
                     ->label(__('Last DGII response'))
                     ->badge()
-                    ->color(fn(Status $state): string => match ($state) {
+                    ->color(fn (Status $state): string => match ($state) {
                         Status::state1, Status::state2 => 'warning',
                         Status::state3, Status::state4 => 'success',
                         Status::state5 => 'danger',
@@ -130,13 +127,13 @@ class XmlResource extends Resource
                     ->trueLabel(__('With Response'))
                     ->falseLabel(__('Without Response'))
                     ->queries(
-                        true: fn($query) => $query->whereHas('dgiiResponse', function ($q) {
+                        true: fn ($query) => $query->whereHas('dgiiResponse', function ($q) {
                             $q->whereNotNull('response');
                         }),
-                        false: fn($query) => $query->whereHas('dgiiResponse', function ($q) {
+                        false: fn ($query) => $query->whereHas('dgiiResponse', function ($q) {
                             $q->whereNull('response');
                         }),
-                        blank: fn($query) => $query,
+                        blank: fn ($query) => $query,
                     ),
             ], layout: FiltersLayout::AboveContentCollapsible)
             ->filtersFormColumns(4)

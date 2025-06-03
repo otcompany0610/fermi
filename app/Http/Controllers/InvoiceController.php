@@ -7,18 +7,16 @@ use App\Http\Requests\Invoice\StoreInvoiceRequest;
 use App\Http\Resources\InvoiceResource;
 use App\Models\Invoice;
 use App\Repositories\InvoiceRepository;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Http\Discovery\Exception\NotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Throwable;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
-use Barryvdh\DomPDF\Facade\Pdf;
+use Throwable;
 
 class InvoiceController extends Controller
 {
-    public function __construct(protected InvoiceRepository $repository)
-    {
-    }
+    public function __construct(protected InvoiceRepository $repository) {}
 
     /**
      * Display a listing of the resource.

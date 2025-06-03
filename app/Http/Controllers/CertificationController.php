@@ -16,9 +16,7 @@ use Throwable;
 
 class CertificationController extends Controller
 {
-    public function __construct(protected XmlRepository $xmlRepository, protected XmlService $xmlService)
-    {
-    }
+    public function __construct(protected XmlRepository $xmlRepository, protected XmlService $xmlService) {}
 
     /**
      * @throws RequestException
@@ -34,7 +32,7 @@ class CertificationController extends Controller
 
         $xmlContent = DGIIClient::getAuthSeedXML($xml->company->dgii_env);
         $filename = 'semilla.xml';
-        $xml->signed_xml_path = 'xmls/' . Str::uuid() . '/' . $filename;
+        $xml->signed_xml_path = 'xmls/'.Str::uuid().'/'.$filename;
         \Storage::put($xml->signed_xml_path, $xmlContent);
 
         $xml->saveQuietly();
@@ -65,7 +63,7 @@ class CertificationController extends Controller
         $file = $request->file('xml');
 
         $filename = $file->getClientOriginalName();
-        $xml->signed_xml_path = 'xmls/' . Str::uuid() . '/' . $filename;
+        $xml->signed_xml_path = 'xmls/'.Str::uuid().'/'.$filename;
         \Storage::put($xml->signed_xml_path, $file->getContent());
 
         $xml->saveQuietly();
@@ -98,7 +96,7 @@ class CertificationController extends Controller
 
         $filename = $file->getClientOriginalName();
         $xmlContent = $file->getContent();
-        $xml->signed_xml_path = 'xmls/' . Str::uuid() . '/' . $filename;
+        $xml->signed_xml_path = 'xmls/'.Str::uuid().'/'.$filename;
         \Storage::put($xml->signed_xml_path, $xmlContent);
 
         $xml->saveQuietly();
@@ -131,13 +129,13 @@ class CertificationController extends Controller
         ]);
 
         $xmlData = [
-            'RNCEmisor' => (string)$xmlObject->Encabezado->Emisor->RNCEmisor,
-            'RNCComprador' => (string)$xmlObject->Encabezado->Comprador->RNCComprador,
-            'eNCF' => (string)$xmlObject?->Encabezado?->IdDoc?->eNCF,
+            'RNCEmisor' => (string) $xmlObject->Encabezado->Emisor->RNCEmisor,
+            'RNCComprador' => (string) $xmlObject->Encabezado->Comprador->RNCComprador,
+            'eNCF' => (string) $xmlObject?->Encabezado?->IdDoc?->eNCF,
             'Estado' => $status,
         ];
 
-        if(!empty($error)) {
+        if (! empty($error)) {
             $xmlData['DetalleMotivoRechazo'] = $error;
         }
 
@@ -165,8 +163,8 @@ class CertificationController extends Controller
         $file = $request->file('xml');
         $xmlContent = $file->getContent();
 
-        $filename = date('YmdHmi') . '-' . $file->getClientOriginalName();
-        $xml->signed_xml_path = 'xmls/' . Str::uuid() . '/' . $filename;
+        $filename = date('YmdHmi').'-'.$file->getClientOriginalName();
+        $xml->signed_xml_path = 'xmls/'.Str::uuid().'/'.$filename;
         \Storage::put($xml->signed_xml_path, $xmlContent);
 
         $xml->saveQuietly();

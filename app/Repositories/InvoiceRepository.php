@@ -6,8 +6,8 @@ use App\DTOs\InvoiceArrayMapper;
 use App\Enums\XmlType;
 use App\Models\Invoice;
 use App\Models\Xml;
-use App\Services\DGIIAPIService;
 use App\Services\XmlService;
+use Illuminate\Database\Eloquent\Model;
 use Throwable;
 
 class InvoiceRepository extends BaseRepository
@@ -20,7 +20,7 @@ class InvoiceRepository extends BaseRepository
     /**
      * @throws Throwable
      */
-    public function creteXmlFromInvoice(Invoice $record): Xml
+    public function creteXmlFromInvoice(Invoice|Model $record): Xml
     {
         $xml = new Xml([
             'company_id' => $record->company_id,

@@ -8,16 +8,7 @@ use App\Repositories\DgiiResponseRepository;
 
 class XmlObserver
 {
-    public function __construct(protected DgiiResponseRepository $dgiiResponseRepository)
-    {
-    }
-
-    public function creating(Xml $xml): void
-    {
-        if (!$xml->type) {
-            $xml->type = XmlType::generic;
-        }
-    }
+    public function __construct(protected DgiiResponseRepository $dgiiResponseRepository) {}
 
     /**
      * Handle the Xml "created" event.

@@ -7,6 +7,7 @@ use App\Enums\InvoiceType;
 use App\Enums\ModificationCode;
 use App\Enums\PaymentType;
 use App\Enums\TaxType;
+use App\Filament\Exports\InvoiceExporter;
 use App\Filament\Resources\Components\Filters\CreatedAtFilter;
 use App\Filament\Resources\InvoiceResource\Pages;
 use App\Models\Invoice;
@@ -189,7 +190,7 @@ class InvoiceResource extends Resource
                                             ->grid(3)
                                             ->columnSpanFull()
                                             ->defaultItems(0)
-                                            ->required(fn(Forms\Get $get): bool => $get('total_surcharges') != null),
+                                            ->required(fn (Forms\Get $get): bool => $get('total_surcharges') != null),
                                     ])
                                     ->columnSpan([
                                         'md' => 4,
@@ -207,7 +208,7 @@ class InvoiceResource extends Resource
                                             ->grid(3)
                                             ->columnSpanFull()
                                             ->defaultItems(0)
-                                            ->required(fn(Forms\Get $get): bool => $get('total_discounts') != null),
+                                            ->required(fn (Forms\Get $get): bool => $get('total_discounts') != null),
                                     ])
                                     ->columnSpan([
                                         'md' => 4,
@@ -216,11 +217,11 @@ class InvoiceResource extends Resource
                                 Forms\Components\TextInput::make('total_surcharges')
                                     ->translateLabel()
                                     ->numeric()
-                                    ->required(fn(Forms\Get $get): bool => $get('surcharges_table') != null),
+                                    ->required(fn (Forms\Get $get): bool => $get('surcharges_table') != null),
                                 Forms\Components\TextInput::make('total_discounts')
                                     ->translateLabel()
                                     ->numeric()
-                                    ->required(fn(Forms\Get $get): bool => $get('discounts_table') != null),
+                                    ->required(fn (Forms\Get $get): bool => $get('discounts_table') != null),
                                 Forms\Components\TextInput::make('itbis_amount_retained')
                                     ->translateLabel()
                                     ->numeric(),
@@ -278,7 +279,7 @@ class InvoiceResource extends Resource
                 Tables\Columns\TextColumn::make('xml.dgiiResponse.env')
                     ->label(__('DGII services environment'))
                     ->badge()
-                    ->color(fn(Env $state): string => match ($state) {
+                    ->color(fn (Env $state): string => match ($state) {
                         Env::testecf => 'success',
                         Env::certecf => 'warning',
                         Env::ecf => 'danger',
@@ -286,7 +287,7 @@ class InvoiceResource extends Resource
                 Tables\Columns\TextColumn::make('xml.dgiiResponse.status')
                     ->label(__('Last DGII response'))
                     ->badge()
-                    ->color(fn(Status $state): string => match ($state) {
+                    ->color(fn (Status $state): string => match ($state) {
                         Status::state1, Status::state2 => 'warning',
                         Status::state3, Status::state4 => 'success',
                         Status::state5 => 'danger',
@@ -304,11 +305,11 @@ class InvoiceResource extends Resource
                         $options = [];
 
                         foreach (InvoiceType::cases() as $case) {
-                            $options[$case->value] = $case->value . ' - ' . $case->getLabel();
+                            $options[$case->value] = $case->value.' - '.$case->getLabel();
                         }
 
                         return $options;
-                    })
+                    }),
             ], layout: FiltersLayout::AboveContentCollapsible)
             ->filtersFormColumns(4)
             ->actions([
@@ -317,6 +318,8 @@ class InvoiceResource extends Resource
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
+                    Tables\Actions\ExportBulkAction::make()
+                        ->exporter(InvoiceExporter::class),
                     Tables\Actions\DeleteBulkAction::make(),
                 ]),
             ]);

@@ -3,13 +3,10 @@
 namespace App\Services;
 
 use App\Models\Invoice;
-use App\Repositories\XmlRepository;
 
 class InvoiceService
 {
-    public function __construct(protected DGIIAPIService $DGIIAPIService)
-    {
-    }
+    public function __construct(protected DGIIAPIService $DGIIAPIService) {}
 
     public function getDGIIQRLink(Invoice $record): ?string
     {

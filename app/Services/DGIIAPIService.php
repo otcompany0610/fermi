@@ -10,9 +10,7 @@ use Throwable;
 
 class DGIIAPIService
 {
-    public function __construct(protected DGIIAuthService $auth)
-    {
-    }
+    public function __construct(protected DGIIAuthService $auth) {}
 
     /**
      * @throws RequestException

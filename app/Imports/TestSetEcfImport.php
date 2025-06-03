@@ -2,7 +2,7 @@
 
 namespace App\Imports;
 
-use App\DTOs\Imports\TestSetEcfArrayMapper;
+use App\DTOs\TestSetEcfArrayMapper;
 use App\Enums\XmlType;
 use App\Models\Xml;
 use App\Repositories\XmlRepository;
