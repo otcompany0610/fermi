@@ -7,6 +7,8 @@ use App\Enums\ModificationCode;
 use App\Enums\PaymentType;
 use App\Enums\RetentionType;
 use App\Enums\TaxType;
+use App\Models\Xml;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -35,18 +37,23 @@ class StoreInvoiceRequest extends FormRequest
                 'required',
                 'string',
                 'max:13',
-                //                Rule::unique('invoices', 'sequence_number')
-                //                    ->where(function ( $query) {
-                //                        return $query->whereHas('dgiiResponses', function ( $subQuery) {
-                //                            $subQuery->where('sequence_consumed', true);
-                //                        });
-                //                    })
+                function (string $attribute, mixed $value, \Closure $fail) {
+                    $condition = Xml::where('sequence_number', $value)
+                        ->whereHas('dgiiResponses', function (Builder $query) {
+                            $query->where('sequence_consumed', true);
+                        })
+                        ->exists();
+
+                    if ($condition) {
+                        $fail(__('validation.unique', ['attribute' => $attribute]));
+                    }
+                }
             ],
             'buyer_corporate_name' => ['nullable', 'string', 'max:150'],
             'buyer_identification' => ['nullable', 'string', 'min:9', 'max:11'],
             'buyer_is_foreigner' => ['nullable', 'boolean'],
             'sequence_due_date' => ['required', 'date'],
-            'payment_deadline' => ['nullable', 'date', 'required_if:payment_type,'.PaymentType::credit->value],
+            'payment_deadline' => ['nullable', 'date', 'required_if:payment_type,' . PaymentType::credit->value],
             'total_amount_taxed' => ['required', 'numeric', 'min:0'],
             'total_taxes' => ['required', 'numeric', 'min:0'],
             'total_amount' => ['required', 'numeric', 'min:0'],
