@@ -22,11 +22,11 @@ class CreatedAtFilter
                 return $query
                     ->when(
                         $data['created_from'] ?? null,
-                        fn (Builder $query, $date): Builder => $query->whereDate('created_at', '>=', $date),
+                        fn (Builder $query, $date): Builder => $query->where('created_at', '>=', $date),
                     )
                     ->when(
                         $data['created_until'] ?? null,
-                        fn (Builder $query, $date): Builder => $query->whereDate('created_at', '<=', $date),
+                        fn (Builder $query, $date): Builder => $query->where('created_at', '<=', $date),
                     );
             });
     }
