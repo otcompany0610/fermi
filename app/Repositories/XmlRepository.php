@@ -50,7 +50,7 @@ class XmlRepository
             $record->type = XmlType::rfce;
 
             $newXmlContent = $this->service->createRFCEXMLFromDGIIData($xmlData, $record->security_code);
-            $signedXml = $this->signXML($record, $newXmlContent);
+            $signedXml = $this->signerService->signXML($cert, $newXmlContent);
         }
 
         return $signedXml;
