@@ -35,6 +35,12 @@ class ViewInvoice extends ViewRecord
                     'record' => $record->xml,
                 ]))
                 ->openUrlInNewTab(),
+
+            Actions\Action::make('view_dgii')
+                ->color('gray')
+                ->label(__('View in DGII'))
+                ->url(fn ($record): ?string => $record?->dgii_qr_url)
+                ->openUrlInNewTab(),
         ];
     }
 
