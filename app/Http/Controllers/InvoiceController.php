@@ -7,6 +7,7 @@ use App\Http\Requests\Invoice\StoreInvoiceRequest;
 use App\Http\Resources\InvoiceResource;
 use App\Models\Invoice;
 use App\Repositories\InvoiceRepository;
+use App\Repositories\XmlRepository;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Http\Discovery\Exception\NotFoundException;
 use Illuminate\Http\Request;
@@ -16,7 +17,9 @@ use Throwable;
 
 class InvoiceController extends Controller
 {
-    public function __construct(protected InvoiceRepository $repository) {}
+    public function __construct(protected InvoiceRepository $repository, protected XmlRepository $xmlRepository)
+    {
+    }
 
     /**
      * Display a listing of the resource.
@@ -84,6 +87,12 @@ class InvoiceController extends Controller
 
     public function searchBySequenceNumber(string $tenant, string $sequenceNumber)
     {
+        $condition = $this->xmlRepository->validateSequenceNumber($sequenceNumber, $tenant);
+
+        if($condition){
+            throw new NotFoundException(__('Sequence consumed'));
+        }
+
         $records = $this->repository->search(['sequence_number' => $sequenceNumber, 'company_id' => $tenant]);
 
         if ($records->isEmpty()) {

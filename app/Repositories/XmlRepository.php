@@ -8,13 +8,16 @@ use App\Services\SignerService;
 use App\Services\XmlService;
 use Exception;
 use Http\Discovery\Exception\NotFoundException;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use Throwable;
 
 class XmlRepository
 {
-    public function __construct(protected XmlService $service, protected SignerService $signerService) {}
+    public function __construct(protected XmlService $service, protected SignerService $signerService)
+    {
+    }
 
     /**
      * @throws Exception
@@ -22,8 +25,8 @@ class XmlRepository
      */
     public function signXML(Xml|Model $record, string $xmlContent, ?string $filename = null, ?array $xmlData = []): string
     {
-        if (! $filename) {
-            $filename = $this->service->getNameFromDGIIXML($xmlContent).'.xml';
+        if (!$filename) {
+            $filename = $this->service->getNameFromDGIIXML($xmlContent) . '.xml';
         }
 
         $cert = $record->company?->cert;
@@ -34,7 +37,7 @@ class XmlRepository
 
         $signedXml = $this->signerService->signXML($cert, $xmlContent);
 
-        $record->signed_xml_path = 'xmls/'.Str::uuid().'/'.$filename;
+        $record->signed_xml_path = 'xmls/' . Str::uuid() . '/' . $filename;
         $record->cert_id = $cert->id;
         $record->sequence_number = $this->service->getSequenceNumberFromDGIIXML($xmlContent);
         $record->security_code = $this->service->getSecurityCodeFromSignedDGIIXML($signedXml);
@@ -51,5 +54,15 @@ class XmlRepository
         }
 
         return $signedXml;
+    }
+
+    public function validateSequenceNumber(string $sequenceNumber, string $companyId): bool
+    {
+        return Xml::where('sequence_number', $sequenceNumber)
+            ->where('company_id', $companyId)
+            ->whereHas('dgiiResponses', function (Builder $query) {
+                $query->where('sequence_consumed', true);
+            })
+            ->exists();
     }
 }

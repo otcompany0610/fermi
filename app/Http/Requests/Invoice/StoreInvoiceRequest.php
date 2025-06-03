@@ -8,6 +8,7 @@ use App\Enums\PaymentType;
 use App\Enums\RetentionType;
 use App\Enums\TaxType;
 use App\Models\Xml;
+use App\Repositories\XmlRepository;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -38,14 +39,10 @@ class StoreInvoiceRequest extends FormRequest
                 'string',
                 'max:13',
                 function (string $attribute, mixed $value, \Closure $fail) {
-                    $condition = Xml::where('sequence_number', $value)
-                        ->whereHas('dgiiResponses', function (Builder $query) {
-                            $query->where('sequence_consumed', true);
-                        })
-                        ->exists();
+                    $condition = app(XmlRepository::class)->validateSequenceNumber($value, $this->tenant);
 
                     if ($condition) {
-                        $fail(__('validation.unique', ['attribute' => $attribute]));
+                        $fail(__('Sequence consumed'));
                     }
                 }
             ],
