@@ -23,19 +23,19 @@ return Application::configure(basePath: dirname(__DIR__))
             return;
         }
 
-        $exceptions->render(function (QueryException $e, Request $request) {
+        $exceptions->render(function (QueryException $e) {
             return response()->json(['message' => __('Unprocessable Entity')], 422);
         });
 
-        $exceptions->render(function (RequestException $e, Request $request) {
+        $exceptions->render(function (RequestException $e) {
             return response()->json(['message' => __('Bad Gateway')], 502);
         });
 
-        $exceptions->render(function (ConnectionException $e, Request $request) {
+        $exceptions->render(function (ConnectionException $e) {
             return response()->json(['message' => __('Service Unavailable')], 503);
         });
 
-        $exceptions->render(function (NotFoundException $e, Request $request) {
+        $exceptions->render(function (NotFoundException $e) {
             return response()->json(['message' => $e->getMessage()], 404);
         });
     })->create();
