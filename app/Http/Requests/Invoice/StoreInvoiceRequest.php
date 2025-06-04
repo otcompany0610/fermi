@@ -70,7 +70,7 @@ class StoreInvoiceRequest extends FormRequest
                     $condition = $sequenceNumber &&
                         str_starts_with($sequenceNumber, 'E' . InvoiceType::electronicForeignPayments->value);
 
-                    if ($condition && $value != InvoiceLineType::service->value) {
+                    if ($condition && $value !== InvoiceLineType::service->value) {
                         $fail('Los comprobantes tipo 47 solo permiten indicador de bien o servicio como servicio (2).');
                     }
                 },
@@ -84,7 +84,7 @@ class StoreInvoiceRequest extends FormRequest
                     $condition = $sequenceNumber &&
                         str_starts_with($sequenceNumber, 'E' . InvoiceType::minorExpense->value);
 
-                    if ($condition && $value != TaxType::exempt->value) {
+                    if ($condition && $value === TaxType::exempt->value) {
                         $fail('Los comprobantes tipo 43 solo permiten impuesto exento (0).');;
                     }
                 }
