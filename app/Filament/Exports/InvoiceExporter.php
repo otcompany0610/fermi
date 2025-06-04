@@ -11,7 +11,6 @@ class InvoiceExporter extends Exporter
 {
     protected static ?string $model = Invoice::class;
 
-
     public static function getColumns(): array
     {
         return [

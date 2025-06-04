@@ -17,9 +17,7 @@ use Throwable;
 
 class InvoiceController extends Controller
 {
-    public function __construct(protected InvoiceRepository $repository, protected XmlRepository $xmlRepository)
-    {
-    }
+    public function __construct(protected InvoiceRepository $repository, protected XmlRepository $xmlRepository) {}
 
     /**
      * Display a listing of the resource.
@@ -89,7 +87,7 @@ class InvoiceController extends Controller
     {
         $condition = $this->xmlRepository->validateSequenceNumber($sequenceNumber, $tenant);
 
-        if($condition){
+        if ($condition) {
             throw new NotFoundException(__('Sequence consumed'));
         }
 

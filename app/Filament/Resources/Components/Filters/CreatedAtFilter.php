@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\Components\Filters;
 
-use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Tables\Filters\Filter;
 use Illuminate\Database\Eloquent\Builder;

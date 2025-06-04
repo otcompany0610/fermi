@@ -2,7 +2,6 @@
 
 namespace App\Livewire\Tenancy;
 
-use Livewire\Component;
 use Filament\Facades\Filament;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
@@ -11,6 +10,8 @@ use Filament\Infolists\Components\TextEntry;
 use Filament\Infolists\Concerns\InteractsWithInfolists;
 use Filament\Infolists\Contracts\HasInfolists;
 use Filament\Infolists\Infolist;
+use Livewire\Component;
+
 class Details extends Component implements HasForms, HasInfolists
 {
     use InteractsWithForms;
