@@ -16,7 +16,7 @@ use Throwable;
 
 class CertificationController extends Controller
 {
-    public function __construct(protected XmlRepository $xmlRepository, protected XmlService $xmlService) {}
+    public function __construct() {}
 
     /**
      * @throws RequestException

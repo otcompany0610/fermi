@@ -20,8 +20,14 @@ class InvoiceRepository extends BaseRepository
 
     public function updateXmlFromInvoice(Invoice|Model $record): void
     {
+        $xml = $record->xml;
+
+        if ($xml->type === XmlType::rfce) {
+            $xml->type = XmlType::ecf;
+        }
+
         $convertedData = (new InvoiceArrayMapper)->map($record);
-        app(XmlRepository::class)->signECFXML($record->xml, $convertedData);
+        app(XmlRepository::class)->signECFXML($xml, $convertedData);
     }
 
     /**

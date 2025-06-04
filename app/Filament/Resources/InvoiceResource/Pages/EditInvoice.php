@@ -29,4 +29,9 @@ class EditInvoice extends EditRecord
     {
         app(InvoiceRepository::class)->updateXmlFromInvoice($this->record);
     }
+
+    protected function getRedirectUrl(): string
+    {
+        return $this->getResource()::getUrl('view', ['record' => $this->getRecord()]);
+    }
 }
