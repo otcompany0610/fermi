@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Invoice;
 
 use App\Enums\InvoiceLineType;
+use App\Enums\InvoiceType;
 use App\Enums\ModificationCode;
 use App\Enums\PaymentType;
 use App\Enums\RetentionType;
@@ -48,7 +49,7 @@ class StoreInvoiceRequest extends FormRequest
             'buyer_identification' => ['nullable', 'string', 'min:9', 'max:11'],
             'buyer_is_foreigner' => ['nullable', 'boolean'],
             'sequence_due_date' => ['required', 'date'],
-            'payment_deadline' => ['nullable', 'date', 'required_if:payment_type,'.PaymentType::credit->value],
+            'payment_deadline' => ['nullable', 'date', 'required_if:payment_type,' . PaymentType::credit->value],
             'total_amount_taxed' => ['required', 'numeric', 'min:0'],
             'total_taxes' => ['required', 'numeric', 'min:0'],
             'total_amount' => ['required', 'numeric', 'min:0'],
@@ -60,8 +61,34 @@ class StoreInvoiceRequest extends FormRequest
             'total_surcharges' => ['nullable', 'numeric', 'min:0'],
 
             'lines' => ['array', 'required', 'max:200'],
-            'lines.*.type' => ['required', Rule::enum(InvoiceLineType::class)],
-            'lines.*.tax_type' => ['required', Rule::enum(TaxType::class)],
+            'lines.*.type' => [
+                'required',
+                Rule::enum(InvoiceLineType::class),
+                function (string $attribute, mixed $value, \Closure $fail) {
+                    $sequenceNumber = $this->input('sequence_number');
+
+                    $condition = $sequenceNumber &&
+                        str_starts_with($sequenceNumber, 'E' . InvoiceType::electronicForeignPayments->value);
+
+                    if ($condition && $value != InvoiceLineType::service->value) {
+                        $fail('Los comprobantes tipo 47 solo permiten indicador de bien o servicio como servicio (2).');
+                    }
+                },
+            ],
+            'lines.*.tax_type' => [
+                'required',
+                Rule::enum(TaxType::class),
+                function (string $attribute, mixed $value, \Closure $fail) {
+                    $sequenceNumber = $this->input('sequence_number');
+
+                    $condition = $sequenceNumber &&
+                        str_starts_with($sequenceNumber, 'E' . InvoiceType::minorExpense->value);
+
+                    if ($condition && $value != TaxType::exempt->value) {
+                        $fail('Los comprobantes tipo 43 solo permiten impuesto exento (0).');;
+                    }
+                }
+            ],
             'lines.*.retention_type' => ['nullable', Rule::enum(RetentionType::class)],
             'lines.*.amount_taxed' => ['required', 'numeric', 'min:0'],
             'lines.*.taxes' => ['nullable', 'numeric', 'min:0'],
