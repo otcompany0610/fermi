@@ -24,7 +24,7 @@ class XmlRepository
 
     public function signXML(Xml|Model $record, ?array $xmlData = [], ?string $xmlContent = null, ?string $xmlName = null): string
     {
-        if (! $xmlContent) {
+        if (!$xmlContent) {
             $xmlContent = match ($record->type) {
                 XmlType::ecf => DGIIXMLManager::generateECFXML($xmlData),
                 XmlType::arecf => DGIIXMLManager::generateARECFXML($xmlData),
@@ -33,14 +33,14 @@ class XmlRepository
             };
         }
 
-        if (! $xmlName) {
+        if (!$xmlName) {
             $xmlName = DGIIXMLManager::generateNameFromXML($xmlContent);
         }
 
         $cert = app(CertRepository::class)->getCert($record->company_id);
 
         $record->cert_id = $cert->id;
-        $record->signed_xml_path = 'xmls/'.Str::uuid().'/'."$xmlName.xml";
+        $record->signed_xml_path = 'xmls/' . Str::uuid() . '/' . "$xmlName.xml";
 
         $signedXml = DGIISigner::sing($cert->content, $cert->password, $xmlContent);
 
@@ -50,12 +50,26 @@ class XmlRepository
 
         \Storage::put($record->signed_xml_path, $signedXml);
 
-        if (DGIIXMLManager::validateXMLRFCE($xmlContent)) {
-            $record->saveQuietly();
-        } else {
-            $record->save();
+        $record->save();
+
+        if (!DGIIXMLManager::validateXMLRFCE($xmlContent)) {
+            app(DgiiResponseRepository::class)->createDgiiResponseFromXml($record);
         }
 
         return $signedXml;
+    }
+
+    public function signECFXML(Xml|Model $record, array $xmlData): void
+    {
+        $signedXml = $this->signXML($record, $xmlData);
+
+        if (DGIIXMLManager::validateXMLRFCE($signedXml)) {
+            $secondXml = $record->replicate(['type']);
+            $secondXml->type = XmlType::rfce;
+
+            $convertedData['CodigoSeguridadeCF'] = $record->security_code;
+            $this->signXML($secondXml, $convertedData);
+            app(DgiiResponseRepository::class)->createDgiiResponseFromXml($secondXml);
+        }
     }
 }

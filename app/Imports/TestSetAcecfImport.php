@@ -34,7 +34,6 @@ class TestSetAcecfImport implements ToCollection
         $company = $this->tenant;
 
         DB::transaction(function () use ($collection, $company) {
-            $xmlService = app(XmlService::class);
             $xmlRepository = app(XmlRepository::class);
 
             foreach ($collection as $item) {
@@ -43,10 +42,7 @@ class TestSetAcecfImport implements ToCollection
                     'company_id' => $company,
                 ]);
 
-                $xmlContent = $xmlService->generateDGIIXML($xml->type, $item->toArray());
-                $xmlRepository->signXML($xml, $xmlContent);
-
-                $xml->save();
+                $xmlRepository->signXML($xml, $item->toArray());
             }
         });
     }

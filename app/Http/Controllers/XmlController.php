@@ -94,8 +94,6 @@ class XmlController extends Controller
         $xmlContent = $file->getContent();
         $signedXml = $this->repository->signXML($record, xmlContent: $xmlContent, xmlName: $filename);
 
-        $record->save();
-
         return response()->streamDownload(function () use ($signedXml) {
             echo $signedXml;
         }, $filename, ['Content-Type' => 'application/xml']);
