@@ -9,11 +9,14 @@ use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Arr;
 
 #[ObservedBy([DgiiResponseObserver::class])]
 class DgiiResponse extends Model
 {
+    use SoftDeletes;
+
     protected $fillable = [
         'response', 'track_id', 'env', 'status',
         'sequence_consumed', 'date_received', 'xml_id',

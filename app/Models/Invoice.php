@@ -15,11 +15,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[ObservedBy([InvoiceObserver::class])]
 class Invoice extends Model
 {
-    use HasUuids;
+    use HasUuids,SoftDeletes;
 
     protected $fillable = [
         'modification_code', 'type', 'payment_type', 'company_id',

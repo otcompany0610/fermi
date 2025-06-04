@@ -6,9 +6,12 @@ use Http\Discovery\Exception\NotFoundException;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Cert extends Model
 {
+    use SoftDeletes;
+
     protected $fillable = [
         'cert_path', 'password', 'due_date', 'company_id',
     ];

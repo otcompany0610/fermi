@@ -9,10 +9,13 @@ use App\Observers\InvoiceLineObserver;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[ObservedBy([InvoiceLineObserver::class])]
 class InvoiceLine extends Model
 {
+    use SoftDeletes;
+
     protected $fillable = [
         'invoice_id', 'type', 'tax_type',
         'retention_type', 'amount_taxed', 'taxes',

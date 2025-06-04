@@ -7,9 +7,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Xml extends Model
 {
+    use SoftDeletes;
+
     protected $fillable = [
         'signed_xml_path', 'security_code',
         'signature_date', 'sequence_number', 'company_id', 'type', 'cert_id', 'invoice_id',

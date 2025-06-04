@@ -10,6 +10,8 @@ use Filament\Forms\Get;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class CertResource extends Resource
@@ -44,7 +46,7 @@ class CertResource extends Resource
                         return 'certs';
                     })
                     ->getUploadedFileNameForStorageUsing(function (TemporaryUploadedFile $file) {
-                        return (string) str($file->getClientOriginalName())->prepend(date('YmdHis').'-');
+                        return (string)str($file->getClientOriginalName())->prepend(date('YmdHis') . '-');
                     })
                     ->visibleOn('create'),
                 Forms\Components\TextInput::make('password')
@@ -57,7 +59,7 @@ class CertResource extends Resource
                             return static function (string $attribute, $value, \Closure $fail) use ($get) {
                                 $files = $get('cert_path');
                                 $cert = reset($files)->get();
-                                if (! openssl_pkcs12_read($cert, $certs, $value)) {
+                                if (!openssl_pkcs12_read($cert, $certs, $value)) {
                                     $fail(__('validation.current_password'));
                                 }
                             };
@@ -89,14 +91,18 @@ class CertResource extends Resource
                     ->translateLabel(),
             ])
             ->filters([
-                //
+                Tables\Filters\TrashedFilter::make(),
             ])
             ->actions([
-                //
+                Tables\Actions\DeleteAction::make(),
+                Tables\Actions\ForceDeleteAction::make(),
+                Tables\Actions\RestoreAction::make(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
                     Tables\Actions\DeleteBulkAction::make(),
+                    Tables\Actions\ForceDeleteBulkAction::make(),
+                    Tables\Actions\RestoreBulkAction::make(),
                 ]),
             ]);
     }
@@ -113,5 +119,13 @@ class CertResource extends Resource
         return [
             'index' => Pages\ListCerts::route('/'),
         ];
+    }
+
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()
+            ->withoutGlobalScopes([
+                SoftDeletingScope::class,
+            ]);
     }
 }

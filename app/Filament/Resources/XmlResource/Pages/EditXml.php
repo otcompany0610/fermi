@@ -24,6 +24,8 @@ class EditXml extends EditRecord
     {
         return [
             Actions\DeleteAction::make(),
+            Actions\ForceDeleteAction::make(),
+            Actions\RestoreAction::make(),
             Actions\Action::make('download_xml')
                 ->color('gray')
                 ->icon('heroicon-m-document-arrow-down')
