@@ -13,12 +13,12 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class Xml extends Model
 {
     protected $fillable = [
-        'signed_xml_path', 'integral_signed_xml_path', 'security_code',
+        'signed_xml_path','security_code',
         'signature_date', 'sequence_number', 'company_id', 'type', 'cert_id', 'invoice_id',
     ];
 
     protected $hidden = [
-        'signed_xml_path', 'integral_signed_xml_path',
+        'signed_xml_path',
     ];
 
     protected $casts = [

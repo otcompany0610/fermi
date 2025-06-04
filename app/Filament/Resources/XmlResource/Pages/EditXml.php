@@ -33,16 +33,6 @@ class EditXml extends EditRecord
                     'id' => $record->id,
                 ]))
                 ->openUrlInNewTab(),
-            Actions\Action::make('download_source_xml')
-                ->color('gray')
-                ->icon('heroicon-m-document-arrow-down')
-                ->label(__('Download :name', ['name' => __('XML').' '.__('Source')]))
-                ->visible(fn ($record) => $record->integral_signed_xml_path)
-                ->url(fn ($record): string => route('filament.company.resources.xmls.download-source', [
-                    'tenant' => $record->company_id,
-                    'id' => $record->id,
-                ]))
-                ->openUrlInNewTab(),
         ];
     }
 
@@ -58,7 +48,7 @@ class EditXml extends EditRecord
                     ->dehydrated(false)
                     ->lazy()
                     ->afterStateHydrated(function (Set $set, Xml $record) {
-                        $xmlPath = $record?->integral_signed_xml_path ?? $record?->signed_xml_path;
+                        $xmlPath = $record?->signed_xml_path;
 
                         if (! $xmlPath || ! Storage::exists($xmlPath)) {
                             return;
