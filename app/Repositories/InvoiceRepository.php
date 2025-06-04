@@ -6,6 +6,7 @@ use App\DTOs\InvoiceArrayMapper;
 use App\Enums\XmlType;
 use App\Models\Invoice;
 use App\Models\Xml;
+use App\Services\DGIIAPIService;
 use App\Services\XmlService;
 use Illuminate\Database\Eloquent\Model;
 use Throwable;
@@ -17,18 +18,45 @@ class InvoiceRepository extends BaseRepository
         parent::__construct($model);
     }
 
+    public function updateXmlFromInvoice(Invoice|Model $record): void
+    {
+        $convertedData = (new InvoiceArrayMapper)->map($record);
+        app(XmlRepository::class)->signECFXML($record->xml, $convertedData);
+    }
+
     /**
      * @throws Throwable
      */
-    public function creteXmlFromInvoice(Invoice|Model $record)
+    public function createXmlFromInvoice(Invoice|Model $record): void
     {
-        $xml = new Xml([
+        $record->xml = new Xml([
             'company_id' => $record->company_id,
             'invoice_id' => $record->id,
             'type' => XmlType::ecf,
         ]);
 
-        $convertedData = (new InvoiceArrayMapper)->map($record);
-        app(XmlRepository::class)->signECFXML($xml, $convertedData);
+        $this->updateXmlFromInvoice($record);
+    }
+
+    public function getDGIIQRLink(Invoice $record): ?string
+    {
+        return $record?->signed_xml_source ?
+            app(DGIIAPIService::class)->getRFCEQRLink(
+                $record?->company->dgii_env,
+                $record?->company->identification,
+                $record?->sequence_number,
+                $record?->total_amount,
+                $record?->security_code,
+            ) :
+            app(DGIIAPIService::class)->getQRLink(
+                $record?->company->dgii_env,
+                $record?->company->identification,
+                $record?->sequence_number,
+                $record?->total_amount,
+                $record?->security_code,
+                $record?->date_release,
+                $record?->signature_date,
+                $record?->buyer_identification,
+            );
     }
 }

@@ -145,7 +145,7 @@ class InvoiceImporter extends Importer
             $line = ImporterDataToInvoiceLine::convert(array_merge($this->options, $this->data), $this->record->type);
             $this->record->lines()->create($line);
 
-            app(InvoiceRepository::class)->creteXmlFromInvoice($this->record);
+            app(InvoiceRepository::class)->createXmlFromInvoice($this->record);
         } catch (\Throwable $th) {
             throw new RowImportFailedException($th->getMessage());
         }

@@ -16,6 +16,6 @@ class CreateInvoice extends CreateRecord
      */
     protected function afterCreate(): void
     {
-        app(InvoiceRepository::class)->creteXmlFromInvoice($this->record);
+        app(InvoiceRepository::class)->createXmlFromInvoice($this->record);
     }
 }

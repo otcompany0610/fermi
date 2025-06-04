@@ -4,6 +4,7 @@ namespace App\Filament\Resources\InvoiceResource\Pages;
 
 use App\DTOs\InvoiceArrayMapper;
 use App\Filament\Resources\InvoiceResource;
+use App\Repositories\InvoiceRepository;
 use App\Repositories\XmlRepository;
 use App\Services\XmlService;
 use Filament\Actions;
@@ -26,7 +27,6 @@ class EditInvoice extends EditRecord
      */
     protected function afterSave(): void
     {
-        $convertedData = (new InvoiceArrayMapper)->map($this->record);
-        app(XmlRepository::class)->signECFXML($this->record->xml, $convertedData);
+        app(InvoiceRepository::class)->updateXmlFromInvoice($this->record);
     }
 }

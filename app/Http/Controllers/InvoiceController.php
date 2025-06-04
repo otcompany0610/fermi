@@ -49,7 +49,7 @@ class InvoiceController extends Controller
 
             $record->load('lines');
 
-            $this->repository->creteXmlFromInvoice($record);
+            $this->repository->createXmlFromInvoice($record);
 
             return $record;
         });

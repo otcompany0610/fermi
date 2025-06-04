@@ -67,8 +67,8 @@ class XmlRepository
             $secondXml = $record->replicate(['type']);
             $secondXml->type = XmlType::rfce;
 
-            $convertedData['CodigoSeguridadeCF'] = $record->security_code;
-            $this->signXML($secondXml, $convertedData);
+            $xmlData['CodigoSeguridadeCF'] = $record->security_code;
+            $this->signXML($secondXml, $xmlData);
             app(DgiiResponseRepository::class)->createDgiiResponseFromXml($secondXml);
         }
     }

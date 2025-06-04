@@ -7,6 +7,7 @@ use App\Enums\ModificationCode;
 use App\Enums\PaymentType;
 use App\Enums\TaxType;
 use App\Observers\InvoiceObserver;
+use App\Repositories\InvoiceRepository;
 use App\Services\InvoiceService;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -104,41 +105,41 @@ class Invoice extends Model
 
     public function dgiiSequenceConsumed(): Attribute
     {
-        return new Attribute(get: fn () => $this->xml->dgiiResponse->sequence_consumed);
+        return new Attribute(get: fn () => $this->xml?->dgiiResponse?->sequence_consumed);
     }
 
     public function dgiiDateReceived(): Attribute
     {
-        return new Attribute(get: fn () => $this->xml->dgiiResponse->date_received);
+        return new Attribute(get: fn () => $this->xml?->dgiiResponse?->date_received);
     }
 
     public function dgiiStatus(): Attribute
     {
-        return new Attribute(get: fn () => $this->xml->dgiiResponse->status->value);
+        return new Attribute(get: fn () => $this->xml?->dgiiResponse?->status->value);
     }
 
     public function dgiiMessage(): Attribute
     {
-        return new Attribute(get: fn () => $this->xml->dgiiResponse->message);
+        return new Attribute(get: fn () => $this->xml?->dgiiResponse?->message);
     }
 
     public function signatureDate(): Attribute
     {
-        return new Attribute(get: fn () => $this->xml->signature_date);
+        return new Attribute(get: fn () => $this->xml?->signature_date);
     }
 
     public function securityCode(): Attribute
     {
-        return new Attribute(get: fn () => $this->xml->security_code);
+        return new Attribute(get: fn () => $this->xml?->security_code);
     }
 
     public function dgiiQrUrl(): Attribute
     {
-        return new Attribute(get: fn () => app(InvoiceService::class)->getDGIIQRLink($this));
+        return new Attribute(get: fn () => app(InvoiceRepository::class)->getDGIIQRLink($this));
     }
 
     public function dgiiEnv(): Attribute
     {
-        return new Attribute(get: fn () => $this->xml->dgiiResponse->env->value);
+        return new Attribute(get: fn () => $this->xml?->dgiiResponse?->env->value);
     }
 }
