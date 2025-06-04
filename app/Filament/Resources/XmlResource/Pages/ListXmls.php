@@ -37,7 +37,7 @@ class ListXmls extends ListRecords
                             return 'xmls/signer';
                         })
                         ->getUploadedFileNameForStorageUsing(function (TemporaryUploadedFile $file) {
-                            return (string)str($file->getClientOriginalName())->prepend(date('YmdHis') . '-');
+                            return (string) str($file->getClientOriginalName())->prepend(date('YmdHis').'-');
                         }),
                 ])
                 ->action(function (array $data): void {
@@ -67,7 +67,7 @@ class ListXmls extends ListRecords
                             return 'test-sets';
                         })
                         ->getUploadedFileNameForStorageUsing(function (TemporaryUploadedFile $file) {
-                            return (string)str($file->getClientOriginalName())->prepend(date('YmdHis') . '-');
+                            return (string) str($file->getClientOriginalName())->prepend(date('YmdHis').'-');
                         })
                         ->required(),
                     Select::make('type')
@@ -77,7 +77,7 @@ class ListXmls extends ListRecords
                 ])
                 ->action(function (array $data): void {
                     app(FilamentService::class)->showProcessNotification(function () use ($data) {
-                        $import = match ((int)$data['type']) {
+                        $import = match ((int) $data['type']) {
                             XmlType::ecf->value => new TestSetImport(Filament::getTenant()->id)->onlySheets(0),
                             XmlType::acecf->value => new TestSetAcecfImport(Filament::getTenant()->id),
                             default => throw new \RuntimeException(__('Server Error')),

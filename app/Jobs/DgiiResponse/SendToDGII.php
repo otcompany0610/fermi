@@ -3,7 +3,6 @@
 namespace App\Jobs\DgiiResponse;
 
 use App\Enums\XmlType;
-use App\Http\Controllers\DgiiResponseController;
 use App\Models\DgiiResponse;
 use App\Repositories\DgiiResponseRepository;
 use Illuminate\Contracts\Queue\ShouldBeUnique;

@@ -46,7 +46,7 @@ class CertResource extends Resource
                         return 'certs';
                     })
                     ->getUploadedFileNameForStorageUsing(function (TemporaryUploadedFile $file) {
-                        return (string)str($file->getClientOriginalName())->prepend(date('YmdHis') . '-');
+                        return (string) str($file->getClientOriginalName())->prepend(date('YmdHis').'-');
                     })
                     ->visibleOn('create'),
                 Forms\Components\TextInput::make('password')
@@ -59,7 +59,7 @@ class CertResource extends Resource
                             return static function (string $attribute, $value, \Closure $fail) use ($get) {
                                 $files = $get('cert_path');
                                 $cert = reset($files)->get();
-                                if (!openssl_pkcs12_read($cert, $certs, $value)) {
+                                if (! openssl_pkcs12_read($cert, $certs, $value)) {
                                     $fail(__('validation.current_password'));
                                 }
                             };

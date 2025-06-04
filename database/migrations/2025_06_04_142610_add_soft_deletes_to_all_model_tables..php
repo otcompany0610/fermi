@@ -17,13 +17,13 @@ return new class extends Migration
             'xmls',
             'invoices',
             'dgii_tokens',
-            'dgii_responses'
+            'dgii_responses',
         ];
 
         foreach ($tables as $table) {
             if (Schema::hasTable($table)) {
                 Schema::table($table, function (Blueprint $table) {
-                    if (!Schema::hasColumn($table->getTable(), 'deleted_at')) {
+                    if (! Schema::hasColumn($table->getTable(), 'deleted_at')) {
                         $table->softDeletes();
                     }
                 });
@@ -42,7 +42,7 @@ return new class extends Migration
             'xmls',
             'invoices',
             'dgii_tokens',
-            'dgii_responses'
+            'dgii_responses',
         ];
 
         foreach ($tables as $table) {

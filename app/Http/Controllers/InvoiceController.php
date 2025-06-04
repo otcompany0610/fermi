@@ -85,11 +85,11 @@ class InvoiceController extends Controller
 
     public function searchBySequenceNumber(string $tenant, string $sequenceNumber)
     {
-        $condition = $this->xmlRepository->validateSequenceNumber($sequenceNumber, $tenant);
-
-        if ($condition) {
-            throw new NotFoundException(__('Sequence consumed'));
-        }
+        //        $condition = $this->xmlRepository->validateSequenceNumber($sequenceNumber, $tenant);
+        //
+        //        if ($condition) {
+        //            throw new NotFoundException(__('Sequence consumed'));
+        //        }
 
         $records = $this->repository->search(['sequence_number' => $sequenceNumber, 'company_id' => $tenant]);
 
