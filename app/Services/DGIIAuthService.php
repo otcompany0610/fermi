@@ -20,7 +20,7 @@ class DGIIAuthService
     {
         DgiiToken::create([
             'token' => $response['token'],
-//            'expires_at' => $response['expira'],
+            //            'expires_at' => $response['expira'],
             'expires_at' => now()->addMinutes(30),
             'issue_date' => $response['expedido'],
             'company_id' => $companyId,

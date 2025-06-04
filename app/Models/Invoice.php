@@ -8,7 +8,6 @@ use App\Enums\PaymentType;
 use App\Enums\TaxType;
 use App\Observers\InvoiceObserver;
 use App\Repositories\InvoiceRepository;
-use App\Services\InvoiceService;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;

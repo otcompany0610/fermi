@@ -5,11 +5,8 @@ namespace App\Imports;
 use App\DTOs\TestSetEcfArrayMapper;
 use App\Enums\XmlType;
 use App\Models\Xml;
-use App\Repositories\DgiiResponseRepository;
 use App\Repositories\XmlRepository;
-use App\Services\XmlService;
 use App\Traits\Imports\FiltersTrait;
-use DGII\XML\DGIIXMLManager;
 use Exception;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -20,9 +17,7 @@ class TestSetEcfImport implements ToCollection
 {
     use FiltersTrait;
 
-    public function __construct(protected string $tenant)
-    {
-    }
+    public function __construct(protected string $tenant) {}
 
     /**
      * @throws Exception
@@ -32,7 +27,7 @@ class TestSetEcfImport implements ToCollection
     {
         $collection = $this->filterCollection($collection);
 
-        if (!$collection->first()?->has('CasoPrueba')) {
+        if (! $collection->first()?->has('CasoPrueba')) {
             throw new \RuntimeException(__('Not Found'));
         }
 

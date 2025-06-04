@@ -7,7 +7,6 @@ use App\Enums\XmlType;
 use App\Models\Invoice;
 use App\Models\Xml;
 use App\Services\DGIIAPIService;
-use App\Services\XmlService;
 use Illuminate\Database\Eloquent\Model;
 use Throwable;
 

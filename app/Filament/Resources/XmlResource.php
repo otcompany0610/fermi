@@ -12,7 +12,6 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\SelectFilter;
-use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 
 class XmlResource extends Resource
@@ -120,21 +119,6 @@ class XmlResource extends Resource
                     ->searchable()
                     ->preload()
                     ->multiple(),
-
-                TernaryFilter::make('response_status')
-                    ->label(__('DGII Response Status'))
-                    ->placeholder(__('All'))
-                    ->trueLabel(__('With Response'))
-                    ->falseLabel(__('Without Response'))
-                    ->queries(
-                        true: fn ($query) => $query->whereHas('dgiiResponse', function ($q) {
-                            $q->whereNotNull('response');
-                        }),
-                        false: fn ($query) => $query->whereHas('dgiiResponse', function ($q) {
-                            $q->whereNull('response');
-                        }),
-                        blank: fn ($query) => $query,
-                    ),
             ], layout: FiltersLayout::AboveContentCollapsible)
             ->filtersFormColumns(4)
             ->actions([
