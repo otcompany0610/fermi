@@ -70,7 +70,6 @@ class DgiiResponseRepository
                 XmlType::ecf => $this->DGIIAPIService->sendECF($record->env, $record->xml->company_id, $record->xml?->signed_xml_path),
                 XmlType::acecf => $this->DGIIAPIService->sendACECF($record->env, $record->xml->company_id, $record->xml?->signed_xml_path),
                 XmlType::rfce => $this->DGIIAPIService->sendRFCE($record->env, $record->xml->company_id, $record->xml?->signed_xml_path),
-                XmlType::generic => throw new \Exception('To be implemented'),
             };
 
             return $this->updateDgiiResponse($record, $response);

@@ -5,6 +5,7 @@ namespace App\Jobs\DgiiResponse;
 use App\Enums\XmlType;
 use App\Http\Controllers\DgiiResponseController;
 use App\Models\DgiiResponse;
+use App\Repositories\DgiiResponseRepository;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -39,7 +40,7 @@ class SendToDGII implements ShouldBeUnique, ShouldQueue
      */
     public function handle(): void
     {
-        app(DgiiResponseController::class)->sendDgii($this->record->xml->company_id, $this->record->id);
+        app(DgiiResponseRepository::class)->sendToDGII($this->record);
 
         if ($this->record->xml->type == XmlType::ecf) {
             ValidateInDGII::dispatch($this->record);
