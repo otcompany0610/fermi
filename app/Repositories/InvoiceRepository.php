@@ -12,7 +12,7 @@ use Throwable;
 
 class InvoiceRepository extends BaseRepository
 {
-    public function __construct(Invoice $model, protected XmlRepository $xmlRepository, protected XmlService $xmlService)
+    public function __construct(Invoice $model)
     {
         parent::__construct($model);
     }
@@ -20,7 +20,7 @@ class InvoiceRepository extends BaseRepository
     /**
      * @throws Throwable
      */
-    public function creteXmlFromInvoice(Invoice|Model $record): Xml
+    public function creteXmlFromInvoice(Invoice|Model $record)
     {
         $xml = new Xml([
             'company_id' => $record->company_id,
@@ -29,11 +29,6 @@ class InvoiceRepository extends BaseRepository
         ]);
 
         $convertedData = (new InvoiceArrayMapper)->map($record);
-        $xmlContent = $this->xmlService->generateDGIIXML($xml->type, $convertedData);
-        $this->xmlRepository->signXML($xml, $xmlContent, xmlData: $convertedData);
-
-        $xml->save();
-
-        return $xml;
+        app(XmlRepository::class)->signECFXML($xml, $convertedData);
     }
 }

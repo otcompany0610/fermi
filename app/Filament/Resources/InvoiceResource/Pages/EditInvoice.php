@@ -26,13 +26,7 @@ class EditInvoice extends EditRecord
      */
     protected function afterSave(): void
     {
-        $xml = $this->record->xml;
-
         $convertedData = (new InvoiceArrayMapper)->map($this->record);
-        $xmlContent = app(XmlService::class)->generateDGIIXML($xml->type, $convertedData);
-
-        app(XmlRepository::class)->signXML($xml, $xmlContent, xmlData: $convertedData);
-
-        $xml->save();
+        app(XmlRepository::class)->signECFXML($this->record->xml, $convertedData);
     }
 }
