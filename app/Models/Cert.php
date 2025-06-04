@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Http\Discovery\Exception\NotFoundException;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -27,5 +29,16 @@ class Cert extends Model
     public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class);
+    }
+
+    public function content(): Attribute
+    {
+        return new Attribute(get: function () {
+            if (\Storage::missing($this->cert_path)) {
+                throw new NotFoundException(__('Cert not found.'));
+            }
+
+            return \Storage::get($this->cert_path);
+        });
     }
 }
