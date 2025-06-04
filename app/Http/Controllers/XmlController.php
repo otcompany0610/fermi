@@ -11,15 +11,13 @@ use App\Imports\TestSetAcecfImport;
 use App\Imports\TestSetImport;
 use App\Models\Xml;
 use App\Repositories\XmlRepository;
-use App\Services\SignerService;
-use App\Services\XmlService;
 use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
 use Throwable;
 
 class XmlController extends Controller
 {
-    public function __construct(protected XmlRepository $repository, protected XmlService $service, protected SignerService $signerService) {}
+    public function __construct(protected XmlRepository $repository) {}
 
     /**
      * Display a listing of the resource.
@@ -41,10 +39,7 @@ class XmlController extends Controller
 
         $record = new Xml($data);
 
-        $xmlContent = $this->service->generateDGIIXML($record->type, $data['xml_data']);
-        $this->repository->signXML($record, $xmlContent, xmlData: $data['xml_data']);
-
-        $record->save();
+        $this->repository->signXML($record, $data['xml_data']);
 
         return new XmlResource($record);
     }
@@ -71,10 +66,7 @@ class XmlController extends Controller
 
         $record->fill($data);
 
-        $xmlContent = $this->service->generateDGIIXML($record->type, $data['xml_data']);
-        $this->repository->signXML($record, $xmlContent, xmlData: $data['xml_data']);
-
-        $record->save();
+        $this->repository->signXML($record, $data['xml_data']);
 
         return new XmlResource($record);
     }
@@ -100,7 +92,7 @@ class XmlController extends Controller
         $file = $request->file('xml');
         $filename = date('YmdHmi').'-'.$file->getClientOriginalName();
         $xmlContent = $file->getContent();
-        $signedXml = $this->repository->signXML($record, $xmlContent, $filename);
+        $signedXml = $this->repository->signXML($record, xmlContent: $xmlContent, xmlName: $filename);
 
         $record->save();
 

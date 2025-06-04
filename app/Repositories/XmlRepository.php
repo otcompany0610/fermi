@@ -4,58 +4,14 @@ namespace App\Repositories;
 
 use App\Enums\XmlType;
 use App\Models\Xml;
-use App\Services\SignerService;
-use App\Services\XmlService;
-use Exception;
-use Http\Discovery\Exception\NotFoundException;
+use DGII\Signer\DGIISigner;
+use DGII\XML\DGIIXMLManager;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
-use Throwable;
 
 class XmlRepository
 {
-    public function __construct(protected XmlService $service, protected SignerService $signerService)
-    {
-    }
-
-    /**
-     * @throws Exception
-     * @throws Throwable
-     */
-    public function signXML(Xml|Model $record, string $xmlContent, ?string $filename = null, ?array $xmlData = []): string
-    {
-        if (!$filename) {
-            $filename = $this->service->getNameFromDGIIXML($xmlContent) . '.xml';
-        }
-
-        $cert = $record->company?->cert;
-
-        if ($cert?->due_date < now()) {
-            throw new NotFoundException(__('Expired certificate'));
-        }
-
-        $signedXml = $this->signerService->signXML($cert, $xmlContent);
-
-        $record->signed_xml_path = 'xmls/' . Str::uuid() . '/' . $filename;
-        $record->cert_id = $cert->id;
-        $record->sequence_number = $this->service->getSequenceNumberFromDGIIXML($xmlContent);
-        $record->security_code = $this->service->getSecurityCodeFromSignedDGIIXML($signedXml);
-        $record->signature_date = $this->service->getSignatureDateFromSignedDGIIXML($signedXml);
-
-        \Storage::put($record->signed_xml_path, $signedXml);
-
-        if ($this->service->validateDGIIXMLRFCE($xmlContent)) {
-            $record->integral_signed_xml_path = $record->signed_xml_path;
-            $record->type = XmlType::rfce;
-
-            $newXmlContent = $this->service->createRFCEXMLFromDGIIData($xmlData, $record->security_code);
-            $signedXml = $this->signerService->signXML($cert, $newXmlContent);
-        }
-
-        return $signedXml;
-    }
-
     public function validateSequenceNumber(string $sequenceNumber, string $companyId): bool
     {
         return Xml::where('sequence_number', $sequenceNumber)
@@ -64,5 +20,42 @@ class XmlRepository
                 $query->where('sequence_consumed', true);
             })
             ->exists();
+    }
+
+    public function signXML(Xml|Model $record, ?array $xmlData = [], ?string $xmlContent = null, ?string $xmlName = null): string
+    {
+        if (! $xmlContent) {
+            $xmlContent = match ($record->type) {
+                XmlType::ecf => DGIIXMLManager::generateECFXML($xmlData),
+                XmlType::arecf => DGIIXMLManager::generateARECFXML($xmlData),
+                XmlType::acecf => DGIIXMLManager::generateACECFXML($xmlData),
+                XmlType::rfce => DGIIXMLManager::generateRFCEXML($xmlData),
+            };
+        }
+
+        if (! $xmlName) {
+            $xmlName = DGIIXMLManager::generateNameFromXML($xmlContent);
+        }
+
+        $cert = app(CertRepository::class)->getCert($record->company_id);
+
+        $record->cert_id = $cert->id;
+        $record->signed_xml_path = 'xmls/'.Str::uuid().'/'."$xmlName.xml";
+
+        $signedXml = DGIISigner::sing($cert->content, $cert->password, $xmlContent);
+
+        $record->sequence_number = DGIIXMLManager::getSequenceNumberFromXML($xmlContent);
+        $record->security_code = DGIIXMLManager::getSecurityCodeFromSignedXML($signedXml);
+        $record->signature_date = DGIIXMLManager::getSignatureDateFromSignedXML($signedXml);
+
+        \Storage::put($record->signed_xml_path, $signedXml);
+
+        if (DGIIXMLManager::validateXMLRFCE($xmlContent)) {
+            $record->saveQuietly();
+        } else {
+            $record->save();
+        }
+
+        return $signedXml;
     }
 }
