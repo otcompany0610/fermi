@@ -9,19 +9,23 @@ use Illuminate\Contracts\Validation\ValidationRule;
 
 class ServiceType implements ValidationRule
 {
-    public function __construct(protected ?string $sequenceNumber = null) {}
+    public function __construct(protected string $sequenceNumber)
+    {
+    }
 
     /**
      * Run the validation rule.
      *
-     * @param  \Closure(string, ?string=): \Illuminate\Translation\PotentiallyTranslatedString  $fail
+     * @param \Closure(string, ?string=): \Illuminate\Translation\PotentiallyTranslatedString $fail
      */
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        $condition = $this->sequenceNumber &&
-            str_starts_with($this->sequenceNumber, 'E'.InvoiceType::electronicForeignPayments->value);
+        $type = InvoiceType::getTypeFromSequenceNumber($this->sequenceNumber);
 
-        if ($condition && $value !== InvoiceLineType::service->value) {
+        $condition1 = $value !== InvoiceLineType::service->value;
+        $condition2 = $type === InvoiceType::electronicForeignPayments->value;
+
+        if ($condition1 && $condition2) {
             $fail('Los comprobantes tipo 47 solo permiten indicador de bien o servicio como servicio (2).');
         }
     }

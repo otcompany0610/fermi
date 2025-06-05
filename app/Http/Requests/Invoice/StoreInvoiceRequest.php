@@ -8,6 +8,7 @@ use App\Enums\ModificationCode;
 use App\Enums\PaymentType;
 use App\Enums\RetentionType;
 use App\Enums\TaxType;
+use App\Rules\Invoice\PaymentTypeFiscalInvoice;
 use App\Rules\Invoice\PaymentTypeRequired;
 use App\Rules\Invoice\SequenceConsumed;
 use App\Rules\Invoice\SequenceDueDateRequired;
@@ -49,6 +50,7 @@ class StoreInvoiceRequest extends FormRequest
                 'sometimes',
                 Rule::enum(PaymentType::class),
                 new PaymentTypeRequired($this->get('sequence_number')),
+                new PaymentTypeFiscalInvoice($this->get('sequence_number'))
             ],
             'payment_deadline' => ['sometimes', 'date_format:d-m-Y,Y-m-d'],
 
@@ -108,40 +110,6 @@ class StoreInvoiceRequest extends FormRequest
     public function after(): array
     {
         return [
-            function (Validator $validator) {
-                $attribute = 'payment_type';
-                $paymentType = $this->get('payment_type');
-                $sequenceNumber = $this->get('sequence_number');
-
-                $condition = $sequenceNumber && (
-                    ! str_starts_with($sequenceNumber, 'E'.InvoiceType::minorExpense->value) ||
-                    ! str_starts_with($sequenceNumber, 'E'.InvoiceType::electronicForeignPayments->value)
-                );
-
-                if ($condition && ! $paymentType) {
-                    $validator->errors()->add($attribute, __('validation.required', ['attribute' => $attribute]));
-                }
-            },
-            function (Validator $validator) {
-                $attribute = 'payment_type';
-                $paymentType = $this->get('payment_type');
-                $sequenceNumber = $this->get('sequence_number');
-
-                $condition = (
-                    $paymentType &&
-                    $paymentType == PaymentType::free->value
-                ) && (
-                    $sequenceNumber &&
-                    str_starts_with($sequenceNumber, 'E'.InvoiceType::fiscalInvoice->value)
-                );
-
-                if ($condition) {
-                    $validator->errors()->add(
-                        $attribute,
-                        'Las facturas por entrega gratuita (código 3), no son válidas para crédito fiscal.'
-                    );
-                }
-            },
             function (Validator $validator) {
                 $attribute = 'payment_deadline';
                 $paymentDeadline = $this->get('payment_deadline');
