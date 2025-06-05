@@ -9,6 +9,8 @@ use App\Enums\PaymentType;
 use App\Enums\RetentionType;
 use App\Enums\TaxType;
 use App\Repositories\XmlRepository;
+use App\Rules\Invoice\SequenceConsumed;
+use App\Validation\Invoice\ValidateBuyerIdentificationCase3;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -32,26 +34,11 @@ class StoreInvoiceRequest extends FormRequest
     {
         return [
             'date_release' => ['required', 'date'],
-            'sequence_number' => [
-                'required',
-                'string',
-                'size:13',
-                function (string $attribute, mixed $value, \Closure $fail) {
-                    $condition = app(XmlRepository::class)->validateSequenceNumber($value, $this->tenant);
-
-                    if ($condition) {
-                        $fail(__('Sequence consumed'));
-                    }
-                },
-            ],
+            'sequence_number' => ['required', 'string', 'size:13', new SequenceConsumed($this->tenant)],
             'sequence_due_date' => ['sometimes', 'date', 'date_format:d-m-Y,Y-m-d'],
 
             'payment_type' => ['sometimes', Rule::enum(PaymentType::class)],
-            'payment_deadline' => [
-                'sometimes',
-                'date',
-                'date_format:d-m-Y,Y-m-d',
-            ],
+            'payment_deadline' => ['sometimes', 'date', 'date_format:d-m-Y,Y-m-d'],
 
             'buyer_identification' => ['sometimes', 'string', 'min:9', 'max:11'],
             'buyer_corporate_name' => ['nullable', 'string', 'max:150'],
@@ -112,19 +99,9 @@ class StoreInvoiceRequest extends FormRequest
             'lines.*.surcharges_table' => ['nullable', 'array'],
             'lines.*.surcharges_table.*.amount' => ['required_with:surcharges_table', 'numeric'],
 
-            'modified_sequence_number' => [
-                'nullable',
-                'string',
-                'max:13'
-            ],
-            'modified_date_release' => [
-                'nullable',
-                'date'
-            ],
-            'modification_code' => [
-                'nullable',
-                Rule::enum(ModificationCode::class)
-            ],
+            'modified_sequence_number' => ['sometimes', 'string', 'size:13'],
+            'modified_date_release' => ['sometimes', 'date'],
+            'modification_code' => ['sometimes', Rule::enum(ModificationCode::class)],
 
             'signed_xml_source_base64' => ['nullable', 'string'],
             'signed_xml_base64' => ['nullable', 'string'],
@@ -239,26 +216,13 @@ class StoreInvoiceRequest extends FormRequest
                     );
 
                 if ($condition && !$buyerIdentification) {
-                    $validator->errors()->add($attribute, __('validation.required', ['attribute' => $attribute]));
-                }
-            },
-            function (Validator $validator) {
-                $attribute = 'buyer_identification';
-                $buyerIdentification = $this->get('buyer_identification');
-                $sequenceNumber = $this->get('sequence_number');
-                $totalAmount = $this->get('total_amount');
-
-                $condition =
-                    $sequenceNumber && (
-                        str_starts_with($sequenceNumber, 'E' . InvoiceType::consumeInvoice->value) && (
-                            $totalAmount && $totalAmount >= config('dgii.rules.fc_limit')
-                        )
+                    $validator->errors()->add(
+                        $attribute,
+                        'Si el e-CF es tipo 32 y el monto total es ≥ DOP$250,000.00 se debe identificar RNC Comprador.'
                     );
-
-                if ($condition && !$buyerIdentification) {
-                    $validator->errors()->add($attribute, __('validation.required', ['attribute' => $attribute]));
                 }
             },
+            new ValidateBuyerIdentificationCase3,
         ];
     }
 }
