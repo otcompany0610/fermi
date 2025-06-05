@@ -12,6 +12,7 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
@@ -60,7 +61,7 @@ class XmlResource extends Resource
                 Tables\Columns\TextColumn::make('dgiiResponse.env')
                     ->label(__('DGII services environment'))
                     ->badge()
-                    ->color(fn (Env $state): string => match ($state) {
+                    ->color(fn(Env $state): string => match ($state) {
                         Env::testecf => 'success',
                         Env::certecf => 'warning',
                         Env::ecf => 'danger',
@@ -68,7 +69,7 @@ class XmlResource extends Resource
                 Tables\Columns\TextColumn::make('dgiiResponse.status')
                     ->label(__('Last DGII response'))
                     ->badge()
-                    ->color(fn (Status $state): string => match ($state) {
+                    ->color(fn(Status $state): string => match ($state) {
                         Status::state1, Status::state2 => 'warning',
                         Status::state3, Status::state4 => 'success',
                         Status::state5 => 'danger',
@@ -123,6 +124,19 @@ class XmlResource extends Resource
                     ->searchable()
                     ->preload()
                     ->multiple(),
+
+                TernaryFilter::make('sequence_consumed')
+                    ->translateLabel()
+                    ->queries(
+                        true: fn(Builder $query) => $query->whereHas('dgiiResponses', function ($query) {
+                            $query->where('sequence_consumed', true);
+                        }),
+                        false: fn(Builder $query) => $query->whereHas('dgiiResponses', function ($query) {
+                            $query->where('sequence_consumed', false);
+                        }),
+                        blank: fn(Builder $query) => $query,
+                    ),
+
             ], layout: FiltersLayout::AboveContentCollapsible)
             ->filtersFormColumns(4)
             ->actions([
