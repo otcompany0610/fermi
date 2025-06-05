@@ -7,7 +7,7 @@ use App\Enums\InvoiceType;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 
-class OnlyServiceType implements ValidationRule
+class ServiceType implements ValidationRule
 {
     public function __construct(protected ?string $sequenceNumber = null)
     {

@@ -10,8 +10,9 @@ use App\Enums\RetentionType;
 use App\Enums\TaxType;
 use App\Repositories\XmlRepository;
 use App\Rules\Invoice\SequenceConsumed;
-use App\Rules\InvoiceLine\OnlyExemptTax;
-use App\Rules\InvoiceLine\OnlyServiceType;
+use App\Rules\Invoice\SequenceDueDateRequired;
+use App\Rules\InvoiceLine\ExemptTax;
+use App\Rules\InvoiceLine\ServiceType;
 use App\Validation\Invoice\ValidateBuyerIdentificationCase3;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -37,7 +38,12 @@ class StoreInvoiceRequest extends FormRequest
         return [
             'date_release' => ['required', 'date'],
             'sequence_number' => ['required', 'string', 'size:13', new SequenceConsumed($this->tenant)],
-            'sequence_due_date' => ['sometimes', 'date', 'date_format:d-m-Y,Y-m-d'],
+            'sequence_due_date' => [
+                'sometimes',
+                'date_format:d-m-Y,Y-m-d',
+                'date_after:date_release',
+                new SequenceDueDateRequired($this->get('sequence_number'))
+            ],
 
             'payment_type' => ['sometimes', Rule::enum(PaymentType::class)],
             'payment_deadline' => ['sometimes', 'date', 'date_format:d-m-Y,Y-m-d'],
@@ -58,12 +64,12 @@ class StoreInvoiceRequest extends FormRequest
             'lines.*.type' => [
                 'required',
                 Rule::enum(InvoiceLineType::class),
-                new OnlyServiceType($this->get('sequence_number'))
+                new ServiceType($this->get('sequence_number'))
             ],
             'lines.*.tax_type' => [
                 'required',
                 Rule::enum(TaxType::class),
-                new OnlyExemptTax($this->get('sequence_number'))
+                new ExemptTax($this->get('sequence_number'))
             ],
             'lines.*.unit_price' => ['required', 'numeric', 'min:0'],
             'lines.*.retention_type' => ['nullable', Rule::enum(RetentionType::class)],
@@ -98,25 +104,6 @@ class StoreInvoiceRequest extends FormRequest
     public function after(): array
     {
         return [
-            function (Validator $validator) {
-                $attribute = 'sequence_due_date';
-                $sequenceDueDate = $this->get('sequence_due_date');
-                $sequenceNumber = $this->get('sequence_number');
-                $modifiedSequenceNumber = $this->get('modified_sequence_number');
-
-                $condition = $sequenceNumber &&
-                    (
-                        str_starts_with($sequenceNumber, 'E' . InvoiceType::consumeInvoice->value) ||
-                        (
-                            str_starts_with($sequenceNumber, 'E' . InvoiceType::creditNote->value) &&
-                            $modifiedSequenceNumber && str_starts_with($sequenceNumber, 'E' . InvoiceType::consumeInvoice->value)
-                        )
-                    );
-
-                if ($condition && !$sequenceDueDate) {
-                    $validator->errors()->add($attribute, __('validation.required', ['attribute' => $attribute]));
-                }
-            },
             function (Validator $validator) {
                 $attribute = 'payment_type';
                 $paymentType = $this->get('payment_type');

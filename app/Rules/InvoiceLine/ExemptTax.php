@@ -7,7 +7,7 @@ use App\Enums\TaxType;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 
-class OnlyExemptTax implements ValidationRule
+class ExemptTax implements ValidationRule
 {
     public function __construct(protected ?string $sequenceNumber = null)
     {
