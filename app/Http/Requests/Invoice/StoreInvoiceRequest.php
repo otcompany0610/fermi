@@ -42,7 +42,6 @@ class StoreInvoiceRequest extends FormRequest
             'sequence_due_date' => [
                 'sometimes',
                 'date_format:d-m-Y,Y-m-d',
-                'date_after:date_release',
                 new SequenceDueDateRequired($this->get('sequence_number')),
             ],
 
