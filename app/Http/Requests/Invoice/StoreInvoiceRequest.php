@@ -161,8 +161,7 @@ class StoreInvoiceRequest extends FormRequest
                 $paymentType = $this->get('payment_type');
                 $sequenceNumber = $this->get('sequence_number');
 
-                $condition = $sequenceNumber &&
-                    (
+                $condition = $sequenceNumber && (
                         !str_starts_with($sequenceNumber, 'E' . InvoiceType::minorExpense->value) ||
                         !str_starts_with($sequenceNumber, 'E' . InvoiceType::electronicForeignPayments->value)
                     );
@@ -179,8 +178,7 @@ class StoreInvoiceRequest extends FormRequest
                 $condition = (
                         $paymentType &&
                         $paymentType == PaymentType::free->value
-                    )
-                    && (
+                    ) && (
                         $sequenceNumber &&
                         str_starts_with($sequenceNumber, 'E' . InvoiceType::fiscalInvoice->value)
                     );
@@ -194,6 +192,7 @@ class StoreInvoiceRequest extends FormRequest
             },
             function (Validator $validator) {
                 $attribute = 'payment_deadline';
+                $paymentDeadline = $this->get('payment_deadline');
                 $paymentType = $this->get('payment_type');
                 $sequenceNumber = $this->get('sequence_number');
 
@@ -206,7 +205,57 @@ class StoreInvoiceRequest extends FormRequest
                         !str_starts_with($sequenceNumber, 'E' . InvoiceType::minorExpense->value)
                     );
 
-                if ($condition) {
+                if ($condition && !$paymentDeadline) {
+                    $validator->errors()->add($attribute, __('validation.required', ['attribute' => $attribute]));
+                }
+            },
+            function (Validator $validator) {
+                $attribute = 'buyer_identification';
+                $buyerIdentification = $this->get('buyer_identification');
+                $sequenceNumber = $this->get('sequence_number');
+
+                $condition =
+                    $sequenceNumber && (
+                        str_starts_with($sequenceNumber, 'E' . InvoiceType::fiscalInvoice->value) ||
+                        str_starts_with($sequenceNumber, 'E' . InvoiceType::electronicPurchases->value) ||
+                        str_starts_with($sequenceNumber, 'E' . InvoiceType::electronicGovernment->value)
+                    );
+
+                if ($condition && !$buyerIdentification) {
+                    $validator->errors()->add($attribute, __('validation.required', ['attribute' => $attribute]));
+                }
+            },
+            function (Validator $validator) {
+                $attribute = 'buyer_identification';
+                $buyerIdentification = $this->get('buyer_identification');
+                $sequenceNumber = $this->get('sequence_number');
+                $totalAmount = $this->get('total_amount');
+
+                $condition =
+                    $sequenceNumber && (
+                        str_starts_with($sequenceNumber, 'E' . InvoiceType::consumeInvoice->value) && (
+                            $totalAmount && $totalAmount >= config('dgii.rules.fc_limit')
+                        )
+                    );
+
+                if ($condition && !$buyerIdentification) {
+                    $validator->errors()->add($attribute, __('validation.required', ['attribute' => $attribute]));
+                }
+            },
+            function (Validator $validator) {
+                $attribute = 'buyer_identification';
+                $buyerIdentification = $this->get('buyer_identification');
+                $sequenceNumber = $this->get('sequence_number');
+                $totalAmount = $this->get('total_amount');
+
+                $condition =
+                    $sequenceNumber && (
+                        str_starts_with($sequenceNumber, 'E' . InvoiceType::consumeInvoice->value) && (
+                            $totalAmount && $totalAmount >= config('dgii.rules.fc_limit')
+                        )
+                    );
+
+                if ($condition && !$buyerIdentification) {
                     $validator->errors()->add($attribute, __('validation.required', ['attribute' => $attribute]));
                 }
             },
