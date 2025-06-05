@@ -10,6 +10,8 @@ use App\Enums\RetentionType;
 use App\Enums\TaxType;
 use App\Repositories\XmlRepository;
 use App\Rules\Invoice\SequenceConsumed;
+use App\Rules\InvoiceLine\OnlyExemptTax;
+use App\Rules\InvoiceLine\OnlyServiceType;
 use App\Validation\Invoice\ValidateBuyerIdentificationCase3;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -56,30 +58,12 @@ class StoreInvoiceRequest extends FormRequest
             'lines.*.type' => [
                 'required',
                 Rule::enum(InvoiceLineType::class),
-                function (string $attribute, mixed $value, \Closure $fail) {
-                    $sequenceNumber = $this->get('sequence_number');
-
-                    $condition = $sequenceNumber &&
-                        str_starts_with($sequenceNumber, 'E' . InvoiceType::electronicForeignPayments->value);
-
-                    if ($condition && $value !== InvoiceLineType::service->value) {
-                        $fail('Los comprobantes tipo 47 solo permiten indicador de bien o servicio como servicio (2).');
-                    }
-                },
+                new OnlyServiceType($this->get('sequence_number'))
             ],
             'lines.*.tax_type' => [
                 'required',
                 Rule::enum(TaxType::class),
-                function (string $attribute, mixed $value, \Closure $fail) {
-                    $sequenceNumber = $this->get('sequence_number');
-
-                    $condition = $sequenceNumber &&
-                        str_starts_with($sequenceNumber, 'E' . InvoiceType::minorExpense->value);
-
-                    if ($condition && $value !== TaxType::exempt->value) {
-                        $fail('Los comprobantes tipo 43 solo permiten impuesto exento (0).');;
-                    }
-                }
+                new OnlyExemptTax($this->get('sequence_number'))
             ],
             'lines.*.unit_price' => ['required', 'numeric', 'min:0'],
             'lines.*.retention_type' => ['nullable', Rule::enum(RetentionType::class)],
