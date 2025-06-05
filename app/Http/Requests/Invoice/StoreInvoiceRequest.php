@@ -9,6 +9,7 @@ use App\Enums\PaymentType;
 use App\Enums\RetentionType;
 use App\Enums\TaxType;
 use App\Repositories\XmlRepository;
+use App\Rules\Invoice\PaymentTypeRequired;
 use App\Rules\Invoice\SequenceConsumed;
 use App\Rules\Invoice\SequenceDueDateRequired;
 use App\Rules\InvoiceLine\ExemptTax;
@@ -45,8 +46,12 @@ class StoreInvoiceRequest extends FormRequest
                 new SequenceDueDateRequired($this->get('sequence_number'))
             ],
 
-            'payment_type' => ['sometimes', Rule::enum(PaymentType::class)],
-            'payment_deadline' => ['sometimes', 'date', 'date_format:d-m-Y,Y-m-d'],
+            'payment_type' => [
+                'sometimes',
+                Rule::enum(PaymentType::class),
+                new PaymentTypeRequired($this->get('sequence_number'))
+            ],
+            'payment_deadline' => ['sometimes', 'date_format:d-m-Y,Y-m-d'],
 
             'buyer_identification' => ['sometimes', 'string', 'min:9', 'max:11'],
             'buyer_corporate_name' => ['nullable', 'string', 'max:150'],

@@ -8,7 +8,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
 
 class SequenceDueDateRequired implements ValidationRule
 {
-    public function __construct(protected ?string $sequenceNumber = null)
+    public function __construct(protected string $sequenceNumber)
     {
     }
 
@@ -21,11 +21,12 @@ class SequenceDueDateRequired implements ValidationRule
     {
         $condition1 = !$value;
 
-        $condition2 = $this->sequenceNumber &&
+        $condition2 = !(
             str_starts_with($this->sequenceNumber, 'E' . InvoiceType::consumeInvoice->value) ||
-            str_starts_with($this->sequenceNumber, 'E' . InvoiceType::creditNote->value);
+            str_starts_with($this->sequenceNumber, 'E' . InvoiceType::creditNote->value)
+        );
 
-        if ($condition1 && !$condition2) {
+        if ($condition1 && $condition2) {
             $fail(__('validation.required', ['attribute' => $attribute]));
         }
     }
