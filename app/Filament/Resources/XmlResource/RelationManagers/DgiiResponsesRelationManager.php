@@ -69,7 +69,7 @@ class DgiiResponsesRelationManager extends RelationManager
                     }),
             ])
             ->filters([
-                //
+                Tables\Filters\TrashedFilter::make(),
             ])
             ->headerActions([
                 Tables\Actions\Action::make('create_dgii_response')
@@ -125,6 +125,8 @@ class DgiiResponsesRelationManager extends RelationManager
                             });
                         }),
                     Tables\Actions\DeleteAction::make(),
+                    Tables\Actions\ForceDeleteAction::make(),
+                    Tables\Actions\RestoreAction::make(),
                 ])
                     ->label(__('Actions'))
                     ->icon('heroicon-m-ellipsis-vertical')
@@ -135,6 +137,8 @@ class DgiiResponsesRelationManager extends RelationManager
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
                     Tables\Actions\DeleteBulkAction::make(),
+                    Tables\Actions\ForceDeleteBulkAction::make(),
+                    Tables\Actions\RestoreBulkAction::make(),
                 ]),
             ]);
     }
