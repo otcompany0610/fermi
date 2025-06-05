@@ -8,22 +8,20 @@ use Illuminate\Contracts\Validation\ValidationRule;
 
 class PaymentTypeRequired implements ValidationRule
 {
-    public function __construct(protected string $sequenceNumber)
-    {
-    }
+    public function __construct(protected string $sequenceNumber) {}
 
     /**
      * Run the validation rule.
      *
-     * @param \Closure(string, ?string=): \Illuminate\Translation\PotentiallyTranslatedString $fail
+     * @param  \Closure(string, ?string=): \Illuminate\Translation\PotentiallyTranslatedString  $fail
      */
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        $condition1 = !$value;
+        $condition1 = ! $value;
 
-        $condition2 = !(
-            str_starts_with($this->sequenceNumber, 'E' . InvoiceType::minorExpense->value) ||
-            str_starts_with($this->sequenceNumber, 'E' . InvoiceType::electronicForeignPayments->value)
+        $condition2 = ! (
+            str_starts_with($this->sequenceNumber, 'E'.InvoiceType::minorExpense->value) ||
+            str_starts_with($this->sequenceNumber, 'E'.InvoiceType::electronicForeignPayments->value)
         );
 
         if ($condition1 && $condition2) {

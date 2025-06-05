@@ -9,9 +9,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
 
 class ExemptTax implements ValidationRule
 {
-    public function __construct(protected ?string $sequenceNumber = null)
-    {
-    }
+    public function __construct(protected ?string $sequenceNumber = null) {}
 
     /**
      * Run the validation rule.
@@ -21,10 +19,10 @@ class ExemptTax implements ValidationRule
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         $condition = $this->sequenceNumber &&
-            str_starts_with($this->sequenceNumber, 'E' . InvoiceType::minorExpense->value);
+            str_starts_with($this->sequenceNumber, 'E'.InvoiceType::minorExpense->value);
 
         if ($condition && $value !== TaxType::exempt->value) {
-            $fail('Los comprobantes tipo 43 solo permiten impuesto exento (0).');;
+            $fail('Los comprobantes tipo 43 solo permiten impuesto exento (0).');
         }
     }
 }

@@ -8,7 +8,6 @@ use App\Enums\ModificationCode;
 use App\Enums\PaymentType;
 use App\Enums\RetentionType;
 use App\Enums\TaxType;
-use App\Repositories\XmlRepository;
 use App\Rules\Invoice\PaymentTypeRequired;
 use App\Rules\Invoice\SequenceConsumed;
 use App\Rules\Invoice\SequenceDueDateRequired;
@@ -43,13 +42,13 @@ class StoreInvoiceRequest extends FormRequest
                 'sometimes',
                 'date_format:d-m-Y,Y-m-d',
                 'date_after:date_release',
-                new SequenceDueDateRequired($this->get('sequence_number'))
+                new SequenceDueDateRequired($this->get('sequence_number')),
             ],
 
             'payment_type' => [
                 'sometimes',
                 Rule::enum(PaymentType::class),
-                new PaymentTypeRequired($this->get('sequence_number'))
+                new PaymentTypeRequired($this->get('sequence_number')),
             ],
             'payment_deadline' => ['sometimes', 'date_format:d-m-Y,Y-m-d'],
 
@@ -69,12 +68,12 @@ class StoreInvoiceRequest extends FormRequest
             'lines.*.type' => [
                 'required',
                 Rule::enum(InvoiceLineType::class),
-                new ServiceType($this->get('sequence_number'))
+                new ServiceType($this->get('sequence_number')),
             ],
             'lines.*.tax_type' => [
                 'required',
                 Rule::enum(TaxType::class),
-                new ExemptTax($this->get('sequence_number'))
+                new ExemptTax($this->get('sequence_number')),
             ],
             'lines.*.unit_price' => ['required', 'numeric', 'min:0'],
             'lines.*.retention_type' => ['nullable', Rule::enum(RetentionType::class)],
@@ -115,11 +114,11 @@ class StoreInvoiceRequest extends FormRequest
                 $sequenceNumber = $this->get('sequence_number');
 
                 $condition = $sequenceNumber && (
-                        !str_starts_with($sequenceNumber, 'E' . InvoiceType::minorExpense->value) ||
-                        !str_starts_with($sequenceNumber, 'E' . InvoiceType::electronicForeignPayments->value)
-                    );
+                    ! str_starts_with($sequenceNumber, 'E'.InvoiceType::minorExpense->value) ||
+                    ! str_starts_with($sequenceNumber, 'E'.InvoiceType::electronicForeignPayments->value)
+                );
 
-                if ($condition && !$paymentType) {
+                if ($condition && ! $paymentType) {
                     $validator->errors()->add($attribute, __('validation.required', ['attribute' => $attribute]));
                 }
             },
@@ -129,12 +128,12 @@ class StoreInvoiceRequest extends FormRequest
                 $sequenceNumber = $this->get('sequence_number');
 
                 $condition = (
-                        $paymentType &&
-                        $paymentType == PaymentType::free->value
-                    ) && (
-                        $sequenceNumber &&
-                        str_starts_with($sequenceNumber, 'E' . InvoiceType::fiscalInvoice->value)
-                    );
+                    $paymentType &&
+                    $paymentType == PaymentType::free->value
+                ) && (
+                    $sequenceNumber &&
+                    str_starts_with($sequenceNumber, 'E'.InvoiceType::fiscalInvoice->value)
+                );
 
                 if ($condition) {
                     $validator->errors()->add(
@@ -150,15 +149,15 @@ class StoreInvoiceRequest extends FormRequest
                 $sequenceNumber = $this->get('sequence_number');
 
                 $condition = (
-                        $paymentType &&
-                        $paymentType == PaymentType::credit->value
-                    )
+                    $paymentType &&
+                    $paymentType == PaymentType::credit->value
+                )
                     && (
                         $sequenceNumber &&
-                        !str_starts_with($sequenceNumber, 'E' . InvoiceType::minorExpense->value)
+                        ! str_starts_with($sequenceNumber, 'E'.InvoiceType::minorExpense->value)
                     );
 
-                if ($condition && !$paymentDeadline) {
+                if ($condition && ! $paymentDeadline) {
                     $validator->errors()->add($attribute, __('validation.required', ['attribute' => $attribute]));
                 }
             },
@@ -169,12 +168,12 @@ class StoreInvoiceRequest extends FormRequest
 
                 $condition =
                     $sequenceNumber && (
-                        str_starts_with($sequenceNumber, 'E' . InvoiceType::fiscalInvoice->value) ||
-                        str_starts_with($sequenceNumber, 'E' . InvoiceType::electronicPurchases->value) ||
-                        str_starts_with($sequenceNumber, 'E' . InvoiceType::electronicGovernment->value)
+                        str_starts_with($sequenceNumber, 'E'.InvoiceType::fiscalInvoice->value) ||
+                        str_starts_with($sequenceNumber, 'E'.InvoiceType::electronicPurchases->value) ||
+                        str_starts_with($sequenceNumber, 'E'.InvoiceType::electronicGovernment->value)
                     );
 
-                if ($condition && !$buyerIdentification) {
+                if ($condition && ! $buyerIdentification) {
                     $validator->errors()->add($attribute, __('validation.required', ['attribute' => $attribute]));
                 }
             },
@@ -186,12 +185,12 @@ class StoreInvoiceRequest extends FormRequest
 
                 $condition =
                     $sequenceNumber && (
-                        str_starts_with($sequenceNumber, 'E' . InvoiceType::consumeInvoice->value) && (
+                        str_starts_with($sequenceNumber, 'E'.InvoiceType::consumeInvoice->value) && (
                             $totalAmount && $totalAmount >= config('dgii.rules.fc_limit')
                         )
                     );
 
-                if ($condition && !$buyerIdentification) {
+                if ($condition && ! $buyerIdentification) {
                     $validator->errors()->add(
                         $attribute,
                         'Si el e-CF es tipo 32 y el monto total es ≥ DOP$250,000.00 se debe identificar RNC Comprador.'
