@@ -2,7 +2,6 @@
 
 namespace App\Rules\InvoiceLine;
 
-use App\Enums\InvoiceLineType;
 use App\Enums\InvoiceType;
 use App\Enums\TaxType;
 use Closure;

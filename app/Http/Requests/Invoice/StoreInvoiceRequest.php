@@ -3,21 +3,20 @@
 namespace App\Http\Requests\Invoice;
 
 use App\Enums\InvoiceLineType;
-use App\Enums\InvoiceType;
 use App\Enums\ModificationCode;
 use App\Enums\PaymentType;
 use App\Enums\RetentionType;
 use App\Enums\TaxType;
+use App\Rules\Invoice\BuyerIdentificationRequired;
+use App\Rules\Invoice\BuyerIdentificationRequired2;
 use App\Rules\Invoice\PaymentTypeFiscalInvoice;
 use App\Rules\Invoice\PaymentTypeRequired;
 use App\Rules\Invoice\SequenceConsumed;
 use App\Rules\Invoice\SequenceDueDateRequired;
 use App\Rules\InvoiceLine\ExemptTax;
 use App\Rules\InvoiceLine\ServiceType;
-use App\Validation\Invoice\ValidateBuyerIdentificationCase3;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Validator;
 
 class StoreInvoiceRequest extends FormRequest
 {
@@ -37,11 +36,14 @@ class StoreInvoiceRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'date_release' => ['required', 'date'],
             'sequence_number' => ['required', 'string', 'size:13', new SequenceConsumed($this->tenant)],
+            'total_amount' => ['required', 'numeric', 'min:0'],
+
+            'date_release' => ['required', 'date'],
             'sequence_due_date' => [
                 'sometimes',
                 'date_format:d-m-Y,Y-m-d',
+                'after:date_release',
                 new SequenceDueDateRequired($this->get('sequence_number')),
             ],
 
@@ -49,17 +51,23 @@ class StoreInvoiceRequest extends FormRequest
                 'sometimes',
                 Rule::enum(PaymentType::class),
                 new PaymentTypeRequired($this->get('sequence_number')),
-                new PaymentTypeFiscalInvoice($this->get('sequence_number'))
+                new PaymentTypeFiscalInvoice($this->get('sequence_number')),
             ],
-            'payment_deadline' => ['sometimes', 'date_format:d-m-Y,Y-m-d'],
+            'payment_deadline' => ['required_if:payment_type,'.PaymentType::credit->value, 'date_format:d-m-Y,Y-m-d'],
 
-            'buyer_identification' => ['sometimes', 'string', 'min:9', 'max:11'],
+            'buyer_identification' => [
+                'sometimes',
+                'string',
+                'min:9',
+                'max:11',
+                new BuyerIdentificationRequired($this->get('sequence_number')),
+                new BuyerIdentificationRequired2($this->get('sequence_number'), $this->get('total_amount')),
+            ],
             'buyer_corporate_name' => ['nullable', 'string', 'max:150'],
             'buyer_is_foreigner' => ['nullable', 'boolean'],
 
             'total_amount_taxed' => ['required', 'numeric', 'min:0'],
             'total_taxes' => ['required', 'numeric', 'min:0'],
-            'total_amount' => ['required', 'numeric', 'min:0'],
             'total_itbis_retained' => ['nullable', 'numeric', 'min:0'],
             'total_isr_retained' => ['nullable', 'numeric', 'min:0'],
             'total_discounts' => ['nullable', 'numeric', 'min:0'],
@@ -100,71 +108,6 @@ class StoreInvoiceRequest extends FormRequest
 
             'signed_xml_source_base64' => ['nullable', 'string'],
             'signed_xml_base64' => ['nullable', 'string'],
-        ];
-    }
-
-    /**
-     * Get the "after" validation callables for the request.
-     */
-    public function after(): array
-    {
-        return [
-            function (Validator $validator) {
-                $attribute = 'payment_deadline';
-                $paymentDeadline = $this->get('payment_deadline');
-                $paymentType = $this->get('payment_type');
-                $sequenceNumber = $this->get('sequence_number');
-
-                $condition = (
-                    $paymentType &&
-                    $paymentType == PaymentType::credit->value
-                )
-                    && (
-                        $sequenceNumber &&
-                        ! str_starts_with($sequenceNumber, 'E'.InvoiceType::minorExpense->value)
-                    );
-
-                if ($condition && ! $paymentDeadline) {
-                    $validator->errors()->add($attribute, __('validation.required', ['attribute' => $attribute]));
-                }
-            },
-            function (Validator $validator) {
-                $attribute = 'buyer_identification';
-                $buyerIdentification = $this->get('buyer_identification');
-                $sequenceNumber = $this->get('sequence_number');
-
-                $condition =
-                    $sequenceNumber && (
-                        str_starts_with($sequenceNumber, 'E'.InvoiceType::fiscalInvoice->value) ||
-                        str_starts_with($sequenceNumber, 'E'.InvoiceType::electronicPurchases->value) ||
-                        str_starts_with($sequenceNumber, 'E'.InvoiceType::electronicGovernment->value)
-                    );
-
-                if ($condition && ! $buyerIdentification) {
-                    $validator->errors()->add($attribute, __('validation.required', ['attribute' => $attribute]));
-                }
-            },
-            function (Validator $validator) {
-                $attribute = 'buyer_identification';
-                $buyerIdentification = $this->get('buyer_identification');
-                $sequenceNumber = $this->get('sequence_number');
-                $totalAmount = $this->get('total_amount');
-
-                $condition =
-                    $sequenceNumber && (
-                        str_starts_with($sequenceNumber, 'E'.InvoiceType::consumeInvoice->value) && (
-                            $totalAmount && $totalAmount >= config('dgii.rules.fc_limit')
-                        )
-                    );
-
-                if ($condition && ! $buyerIdentification) {
-                    $validator->errors()->add(
-                        $attribute,
-                        'Si el e-CF es tipo 32 y el monto total es ≥ DOP$250,000.00 se debe identificar RNC Comprador.'
-                    );
-                }
-            },
-            new ValidateBuyerIdentificationCase3,
         ];
     }
 }
