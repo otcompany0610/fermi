@@ -7,6 +7,14 @@ use App\Enums\ModificationCode;
 use App\Enums\PaymentType;
 use App\Enums\RetentionType;
 use App\Enums\TaxType;
+use App\Rules\Invoice\BuyerIdentificationRequired;
+use App\Rules\Invoice\BuyerIdentificationRequired2;
+use App\Rules\Invoice\PaymentTypeFiscalInvoice;
+use App\Rules\Invoice\PaymentTypeRequired;
+use App\Rules\Invoice\SequenceConsumed;
+use App\Rules\Invoice\SequenceDueDateRequired;
+use App\Rules\InvoiceLine\ExemptTax;
+use App\Rules\InvoiceLine\ServiceType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -28,38 +36,55 @@ class StoreInvoiceRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'modification_code' => ['nullable', Rule::enum(ModificationCode::class)],
-            'payment_type' => ['nullable', Rule::enum(PaymentType::class)],
+            'sequence_number' => ['required', 'string', 'size:13', new SequenceConsumed($this->tenant)],
+            'total_amount' => ['required', 'numeric', 'min:0'],
+
             'date_release' => ['required', 'date'],
-            'sequence_number' => [
-                'required',
+            'sequence_due_date' => [
+                'sometimes',
+                'date_format:d-m-Y,Y-m-d',
+                'after:date_release',
+                new SequenceDueDateRequired($this->get('sequence_number')),
+            ],
+
+            'payment_type' => [
+                'sometimes',
+                Rule::enum(PaymentType::class),
+                new PaymentTypeRequired($this->get('sequence_number')),
+                new PaymentTypeFiscalInvoice($this->get('sequence_number')),
+            ],
+            'payment_deadline' => ['required_if:payment_type,'.PaymentType::credit->value, 'date_format:d-m-Y,Y-m-d'],
+
+            'buyer_identification' => [
+                'sometimes',
                 'string',
-                'max:13',
-                //                Rule::unique('invoices', 'sequence_number')
-                //                    ->where(function ( $query) {
-                //                        return $query->whereHas('dgiiResponses', function ( $subQuery) {
-                //                            $subQuery->where('sequence_consumed', true);
-                //                        });
-                //                    })
+                'min:9',
+                'max:11',
+                new BuyerIdentificationRequired($this->get('sequence_number')),
+                new BuyerIdentificationRequired2($this->get('sequence_number'), $this->get('total_amount')),
             ],
             'buyer_corporate_name' => ['nullable', 'string', 'max:150'],
-            'buyer_identification' => ['nullable', 'string', 'min:9', 'max:11'],
             'buyer_is_foreigner' => ['nullable', 'boolean'],
-            'sequence_due_date' => ['required', 'date'],
-            'payment_deadline' => ['nullable', 'date', 'required_if:payment_type,'.PaymentType::credit->value],
+
             'total_amount_taxed' => ['required', 'numeric', 'min:0'],
             'total_taxes' => ['required', 'numeric', 'min:0'],
-            'total_amount' => ['required', 'numeric', 'min:0'],
-            'modified_sequence_number' => ['nullable', 'string', 'max:13'],
-            'modified_date_release' => ['nullable', 'date'],
             'total_itbis_retained' => ['nullable', 'numeric', 'min:0'],
             'total_isr_retained' => ['nullable', 'numeric', 'min:0'],
             'total_discounts' => ['nullable', 'numeric', 'min:0'],
             'total_surcharges' => ['nullable', 'numeric', 'min:0'],
 
             'lines' => ['array', 'required', 'max:200'],
-            'lines.*.type' => ['required', Rule::enum(InvoiceLineType::class)],
-            'lines.*.tax_type' => ['required', Rule::enum(TaxType::class)],
+            'lines.*.type' => [
+                'required',
+                Rule::enum(InvoiceLineType::class),
+                new ServiceType($this->get('sequence_number')),
+            ],
+            'lines.*.tax_type' => [
+                'required',
+                Rule::enum(TaxType::class),
+                new ExemptTax($this->get('sequence_number')),
+            ],
+            'lines.*.unit_price' => ['required', 'numeric', 'min:0'],
             'lines.*.retention_type' => ['nullable', Rule::enum(RetentionType::class)],
             'lines.*.amount_taxed' => ['required', 'numeric', 'min:0'],
             'lines.*.taxes' => ['nullable', 'numeric', 'min:0'],
@@ -70,15 +95,16 @@ class StoreInvoiceRequest extends FormRequest
             'lines.*.isr_amount_retained' => ['nullable', 'numeric', 'min:0'],
 
             'lines.*.total_discounts' => ['nullable', 'numeric', 'min:0'],
-            'lines.*.total_surcharges' => ['nullable', 'numeric', 'min:0'],
-
             'lines.*.discounts_table' => ['nullable', 'array'],
             'lines.*.discounts_table.*.amount' => ['required_with:discounts_table', 'numeric'],
 
+            'lines.*.total_surcharges' => ['nullable', 'numeric', 'min:0'],
             'lines.*.surcharges_table' => ['nullable', 'array'],
             'lines.*.surcharges_table.*.amount' => ['required_with:surcharges_table', 'numeric'],
 
-            'lines.*.unit_price' => ['required', 'numeric', 'min:0'],
+            'modified_sequence_number' => ['sometimes', 'string', 'size:13'],
+            'modified_date_release' => ['sometimes', 'date'],
+            'modification_code' => ['sometimes', Rule::enum(ModificationCode::class)],
 
             'signed_xml_source_base64' => ['nullable', 'string'],
             'signed_xml_base64' => ['nullable', 'string'],

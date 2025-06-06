@@ -3,20 +3,21 @@
 namespace App\Models;
 
 use DGII\API\Env;
+use Filament\Models\Contracts\HasCurrentTenantLabel;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Filament\Models\Contracts\HasCurrentTenantLabel;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Company extends Model implements HasCurrentTenantLabel
 {
-    use HasFactory, HasUuids;
+    use HasFactory, HasUuids, SoftDeletes;
 
     protected $fillable = [
-        'id','name', 'identification', 'corporate_name', 'address',
+        'id', 'name', 'identification', 'corporate_name', 'address',
         'dgii_env', 'auto_send_dgii',
     ];
 
@@ -40,7 +41,7 @@ class Company extends Model implements HasCurrentTenantLabel
         return $this->belongsToMany(User::class);
     }
 
-        public function getCurrentTenantLabel(): string
+    public function getCurrentTenantLabel(): string
     {
         return __('In use');
     }

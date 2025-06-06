@@ -2,11 +2,10 @@
 
 namespace App\Imports;
 
-use App\DTOs\Imports\TestSetEcfArrayMapper;
+use App\DTOs\TestSetEcfArrayMapper;
 use App\Enums\XmlType;
 use App\Models\Xml;
 use App\Repositories\XmlRepository;
-use App\Services\XmlService;
 use App\Traits\Imports\FiltersTrait;
 use Exception;
 use Illuminate\Support\Collection;
@@ -35,7 +34,6 @@ class TestSetEcfImport implements ToCollection
         $company = $this->tenant;
 
         DB::transaction(function () use ($collection, $company) {
-            $xmlService = app(XmlService::class);
             $xmlRepository = app(XmlRepository::class);
 
             foreach ($collection as $item) {
@@ -45,10 +43,7 @@ class TestSetEcfImport implements ToCollection
                 ]);
 
                 $convertedData = (new TestSetEcfArrayMapper)->map($item->toArray());
-                $xmlContent = $xmlService->generateDGIIXML($xml->type, $convertedData);
-                $xmlRepository->signXML($xml, $xmlContent, xmlData: $convertedData);
-
-                $xml->save();
+                $xmlRepository->signECFXML($xml, $convertedData);
             }
         });
     }

@@ -2,8 +2,8 @@
 
 namespace App\Jobs\DgiiResponse;
 
-use App\Http\Controllers\DgiiResponseController;
 use App\Models\DgiiResponse;
+use App\Repositories\DgiiResponseRepository;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -38,6 +38,6 @@ class ValidateInDGII implements ShouldBeUnique, ShouldQueue
      */
     public function handle(): void
     {
-        app(DgiiResponseController::class)->validateDgii($this->record->xml->company_id, $this->record->id);
+        app(DgiiResponseRepository::class)->validateResponseInDGII($this->record);
     }
 }

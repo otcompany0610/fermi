@@ -13,9 +13,12 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Throwable;
 
-class DgiiResponseRepository
+class DgiiResponseRepository extends BaseRepository
 {
-    public function __construct(protected DGIIAPIService $DGIIAPIService) {}
+    public function __construct(DgiiResponse $model, protected DGIIAPIService $DGIIAPIService)
+    {
+        parent::__construct($model);
+    }
 
     public function createDgiiResponseFromXml(Xml|Model $xml): DgiiResponse
     {
@@ -30,20 +33,20 @@ class DgiiResponseRepository
      * @throws Throwable
      * @throws ConnectionException
      */
-    public function validateResponseInDGII(DgiiResponse $record): ?DgiiResponse
+    public function validateResponseInDGII(DgiiResponse|Model $model): ?DgiiResponse
     {
-        if ($record->track_id === null && ! in_array($record->status, Status::pendingStatus())) {
+        if ($model->track_id === null && ! in_array($model->status, Status::pendingStatus())) {
             return null;
         }
 
-        $response = $this->DGIIAPIService->searchByTrackid($record->env, $record->xml->company_id, $record->track_id);
+        $response = $this->DGIIAPIService->searchByTrackid($model->env, $model->xml->company_id, $model->track_id);
 
-        return $this->updateDgiiResponse($record, $response);
+        return $this->updateDgiiResponse($model, $response);
     }
 
-    private function updateDgiiResponse(DgiiResponse $record, array $response): DgiiResponse
+    private function updateDgiiResponse(DgiiResponse $model, array $response): DgiiResponse
     {
-        $record->update([
+        $model->fill([
             'response' => $response,
             'track_id' => $response['trackId'] ?? null,
             'status' => Status::from($response['estado'] ?? Status::state1->value),
@@ -51,7 +54,9 @@ class DgiiResponseRepository
             'date_received' => $response['fechaRecepcion'] ?? null,
         ]);
 
-        return $record;
+        $model->save();
+
+        return $model;
     }
 
     /**
@@ -59,28 +64,32 @@ class DgiiResponseRepository
      * @throws Throwable
      * @throws ConnectionException
      */
-    public function sendToDGII(DgiiResponse $record): ?DgiiResponse
+    public function sendToDGII(DgiiResponse|Model $model): ?DgiiResponse
     {
-        if ($record->track_id !== null) {
+        if ($model->track_id !== null) {
             return null;
         }
 
         try {
-            $response = match ($record->xml->type) {
-                XmlType::ecf => $this->DGIIAPIService->sendECF($record->env, $record->xml->company_id, $record->xml?->signed_xml_path),
-                XmlType::acecf => $this->DGIIAPIService->sendACECF($record->env, $record->xml->company_id, $record->xml?->signed_xml_path),
-                XmlType::rfce => $this->DGIIAPIService->sendRFCE($record->env, $record->xml->company_id, $record->xml?->signed_xml_path),
-                XmlType::generic => throw new \Exception('To be implemented'),
+            $response = match ($model->xml->type) {
+                XmlType::ecf => $this->DGIIAPIService->sendECF($model->env, $model->xml->company_id, $model->xml?->signed_xml_path),
+                XmlType::acecf => $this->DGIIAPIService->sendACECF($model->env, $model->xml->company_id, $model->xml?->signed_xml_path),
+                XmlType::rfce => $this->DGIIAPIService->sendRFCE($model->env, $model->xml->company_id, $model->xml?->signed_xml_path),
             };
 
-            return $this->updateDgiiResponse($record, $response);
+            return $this->updateDgiiResponse($model, $response);
         } catch (RequestException $exception) {
-            $record->update([
-                'response' => $exception->response->json(),
+            $model->update([
+                'response' => [
+                    'error' => $exception->getMessage(),
+                    'response_code' => $exception->getCode(),
+                    'body' => $exception->response->body(),
+                    'response' => $exception->response->json(),
+                ],
                 'status' => Status::state5,
             ]);
 
-            return $record;
+            return $model;
         }
     }
 }

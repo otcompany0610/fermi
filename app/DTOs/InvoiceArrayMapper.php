@@ -5,10 +5,11 @@ namespace App\DTOs;
 use App\Enums\InvoiceType;
 use App\Enums\TaxType;
 use App\Models\Invoice;
+use Illuminate\Database\Eloquent\Model;
 
 class InvoiceArrayMapper
 {
-    public function map(Invoice $invoice): array
+    public function map(Invoice|Model $invoice): array
     {
         $data = [
             'IdDoc' => [

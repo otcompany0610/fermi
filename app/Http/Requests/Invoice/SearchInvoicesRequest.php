@@ -23,6 +23,7 @@ class SearchInvoicesRequest extends FormRequest
     {
         return [
             'sequence_number' => ['nullable', 'string', 'max:13'],
+            'company_id' => ['required', 'uuid'],
         ];
     }
 }

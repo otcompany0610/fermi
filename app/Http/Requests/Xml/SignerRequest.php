@@ -26,6 +26,7 @@ class SignerRequest extends FormRequest
         return [
             'xml' => ['required', 'file', 'mimes:xml'],
             'type' => ['required', 'integer', Rule::enum(XmlType::class)],
+            'company_id' => ['required', 'uuid'],
         ];
     }
 }

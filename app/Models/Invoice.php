@@ -7,6 +7,7 @@ use App\Enums\ModificationCode;
 use App\Enums\PaymentType;
 use App\Enums\TaxType;
 use App\Observers\InvoiceObserver;
+use App\Repositories\InvoiceRepository;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -14,11 +15,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[ObservedBy([InvoiceObserver::class])]
 class Invoice extends Model
 {
-    use HasUuids;
+    use HasUuids,SoftDeletes;
 
     protected $fillable = [
         'modification_code', 'type', 'payment_type', 'company_id',
@@ -99,5 +101,45 @@ class Invoice extends Model
     public function totalTaxes3(): Attribute
     {
         return new Attribute(get: fn () => $this->lines()->where('tax_type', TaxType::itbis0)->sum('taxes'));
+    }
+
+    public function dgiiSequenceConsumed(): Attribute
+    {
+        return new Attribute(get: fn () => $this->xml?->dgiiResponse?->sequence_consumed);
+    }
+
+    public function dgiiDateReceived(): Attribute
+    {
+        return new Attribute(get: fn () => $this->xml?->dgiiResponse?->date_received);
+    }
+
+    public function dgiiStatus(): Attribute
+    {
+        return new Attribute(get: fn () => $this->xml?->dgiiResponse?->status->value);
+    }
+
+    public function dgiiMessage(): Attribute
+    {
+        return new Attribute(get: fn () => $this->xml?->dgiiResponse?->message);
+    }
+
+    public function signatureDate(): Attribute
+    {
+        return new Attribute(get: fn () => $this->xml?->signature_date);
+    }
+
+    public function securityCode(): Attribute
+    {
+        return new Attribute(get: fn () => $this->xml?->security_code);
+    }
+
+    public function dgiiQrUrl(): Attribute
+    {
+        return new Attribute(get: fn () => app(InvoiceRepository::class)->getDGIIQRLink($this));
+    }
+
+    public function dgiiEnv(): Attribute
+    {
+        return new Attribute(get: fn () => $this->xml?->dgiiResponse?->env->value);
     }
 }

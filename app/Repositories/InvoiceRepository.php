@@ -6,33 +6,62 @@ use App\DTOs\InvoiceArrayMapper;
 use App\Enums\XmlType;
 use App\Models\Invoice;
 use App\Models\Xml;
-use App\Services\XmlService;
+use App\Services\DGIIAPIService;
+use Illuminate\Database\Eloquent\Model;
 use Throwable;
 
 class InvoiceRepository extends BaseRepository
 {
-    public function __construct(Invoice $model, protected XmlRepository $xmlRepository, protected XmlService $xmlService)
+    public function __construct(Invoice $model)
     {
         parent::__construct($model);
+    }
+
+    public function updateXmlFromInvoice(Invoice|Model $model): void
+    {
+        $xml = $model->xml;
+
+        if ($xml->type === XmlType::rfce) {
+            $xml->type = XmlType::ecf;
+        }
+
+        $convertedData = (new InvoiceArrayMapper)->map($model);
+        app(XmlRepository::class)->signECFXML($xml, $convertedData);
     }
 
     /**
      * @throws Throwable
      */
-    public function creteXmlFromInvoice(Invoice $record): Xml
+    public function createXmlFromInvoice(Invoice|Model $model): void
     {
-        $xml = new Xml([
-            'company_id' => $record->company_id,
-            'invoice_id' => $record->id,
+        $model->xml = new Xml([
+            'company_id' => $model->company_id,
+            'invoice_id' => $model->id,
             'type' => XmlType::ecf,
         ]);
 
-        $convertedData = (new InvoiceArrayMapper)->map($record);
-        $xmlContent = $this->xmlService->generateDGIIXML($xml->type, $convertedData);
-        $this->xmlRepository->signXML($xml, $xmlContent, xmlData: $convertedData);
+        $this->updateXmlFromInvoice($model);
+    }
 
-        $xml->save();
-
-        return $xml;
+    public function getDGIIQRLink(Invoice $model): ?string
+    {
+        return $model?->signed_xml_source ?
+            app(DGIIAPIService::class)->getRFCEQRLink(
+                $model?->company->dgii_env,
+                $model?->company->identification,
+                $model?->sequence_number,
+                $model?->total_amount,
+                $model?->security_code,
+            ) :
+            app(DGIIAPIService::class)->getQRLink(
+                $model?->company->dgii_env,
+                $model?->company->identification,
+                $model?->sequence_number,
+                $model?->total_amount,
+                $model?->security_code,
+                $model?->date_release,
+                $model?->signature_date,
+                $model?->buyer_identification,
+            );
     }
 }

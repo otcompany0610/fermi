@@ -2,20 +2,21 @@
 
 namespace App\Filament\Resources;
 
+use App\Enums\XmlType;
+use App\Filament\Resources\Components\Filters\CreatedAtFilter;
 use App\Filament\Resources\XmlResource\Pages;
 use App\Filament\Resources\XmlResource\RelationManagers;
 use App\Models\Xml;
 use DGII\API\Env;
 use DGII\API\Status;
-use Filament\Forms\Components\DatePicker;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Enums\FiltersLayout;
-use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class XmlResource extends Resource
 {
@@ -74,26 +75,18 @@ class XmlResource extends Resource
                         Status::state3, Status::state4 => 'success',
                         Status::state5 => 'danger',
                     }),
+                Tables\Columns\IconColumn::make('dgiiResponse.sequence_consumed')
+                    ->label(__('Sequence consumed'))
+                    ->boolean(),
             ])
             ->filters([
-                Filter::make('created_at')
-                    ->form([
-                        DatePicker::make('created_from')
-                            ->translateLabel(),
-                        DatePicker::make('created_until')
-                            ->translateLabel(),
-                    ])
-                    ->query(function (Builder $query, array $data): Builder {
-                        return $query
-                            ->when(
-                                $data['created_from'] ?? null,
-                                fn (Builder $query, $date): Builder => $query->whereDate('created_at', '>=', $date),
-                            )
-                            ->when(
-                                $data['created_until'] ?? null,
-                                fn (Builder $query, $date): Builder => $query->whereDate('created_at', '<=', $date),
-                            );
-                    }),
+                CreatedAtFilter::make(),
+
+                Tables\Filters\TrashedFilter::make(),
+
+                SelectFilter::make('type')
+                    ->translateLabel()
+                    ->options(XmlType::class),
 
                 SelectFilter::make('dgii_env')
                     ->label(__('DGII services environment'))
@@ -137,28 +130,31 @@ class XmlResource extends Resource
                     ->preload()
                     ->multiple(),
 
-                TernaryFilter::make('response_status')
-                    ->label(__('DGII Response Status'))
-                    ->placeholder(__('All'))
-                    ->trueLabel(__('With Response'))
-                    ->falseLabel(__('Without Response'))
+                TernaryFilter::make('sequence_consumed')
+                    ->translateLabel()
                     ->queries(
-                        true: fn ($query) => $query->whereHas('dgiiResponse', function ($q) {
-                            $q->whereNotNull('response');
+                        true: fn (Builder $query) => $query->whereHas('dgiiResponses', function ($query) {
+                            $query->where('sequence_consumed', true);
                         }),
-                        false: fn ($query) => $query->whereHas('dgiiResponse', function ($q) {
-                            $q->whereNull('response');
+                        false: fn (Builder $query) => $query->whereHas('dgiiResponses', function ($query) {
+                            $query->where('sequence_consumed', false);
                         }),
-                        blank: fn ($query) => $query,
+                        blank: fn (Builder $query) => $query,
                     ),
+
             ], layout: FiltersLayout::AboveContentCollapsible)
             ->filtersFormColumns(4)
             ->actions([
                 Tables\Actions\EditAction::make(),
+                Tables\Actions\DeleteAction::make(),
+                Tables\Actions\ForceDeleteAction::make(),
+                Tables\Actions\RestoreAction::make(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
                     Tables\Actions\DeleteBulkAction::make(),
+                    Tables\Actions\ForceDeleteBulkAction::make(),
+                    Tables\Actions\RestoreBulkAction::make(),
                 ]),
             ]);
     }
@@ -176,5 +172,13 @@ class XmlResource extends Resource
             'index' => Pages\ListXmls::route('/'),
             'edit' => Pages\EditXml::route('/{record}/edit'),
         ];
+    }
+
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()
+            ->withoutGlobalScopes([
+                SoftDeletingScope::class,
+            ]);
     }
 }

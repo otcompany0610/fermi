@@ -1,0 +1,20 @@
+{
+    "name": "dgii/xml-manager",
+    "type": "library",
+    "require": {
+        "ext-libxml": "*",
+        "ext-simplexml": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "DGII\\XML\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "DGII\\XML\\ServiceProvider"
+            ]
+        }
+    }
+}

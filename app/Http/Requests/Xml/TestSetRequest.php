@@ -26,6 +26,7 @@ class TestSetRequest extends FormRequest
         return [
             'test_set' => ['required', 'file', 'mimes:xlsx,xls'],
             'type' => ['required', 'integer', Rule::enum(XmlType::class)],
+            'company_id' => ['required', 'uuid'],
         ];
     }
 }

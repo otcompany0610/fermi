@@ -2,14 +2,15 @@
 
 namespace App\Filament\Resources\XmlResource\RelationManagers;
 
+use App\Enums\XmlType;
 use App\Http\Controllers\DgiiResponseController;
 use App\Models\DgiiResponse;
 use App\Repositories\DgiiResponseRepository;
+use App\Services\FilamentService;
 use DGII\API\Env;
 use DGII\API\Status;
 use Filament\Facades\Filament;
 use Filament\Infolists\Components\KeyValueEntry;
-use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Support\Enums\ActionSize;
 use Filament\Tables;
@@ -68,19 +69,19 @@ class DgiiResponsesRelationManager extends RelationManager
                     }),
             ])
             ->filters([
-                //
+                Tables\Filters\TrashedFilter::make(),
             ])
             ->headerActions([
                 Tables\Actions\Action::make('create_dgii_response')
                     ->label(__('Send DGII'))
+                    ->visible(function (): bool {
+                        return $this->ownerRecord->type !== XmlType::generic;
+                    })
                     ->requiresConfirmation()
                     ->action(function () {
-                        app(DgiiResponseRepository::class)->createDgiiResponseFromXml($this->ownerRecord);
-
-                        Notification::make()
-                            ->title(__('Success'))// TODO:try filament
-                            ->success()
-                            ->send();
+                        app(FilamentService::class)->showProcessNotification(function () {
+                            app(DgiiResponseRepository::class)->createDgiiResponseFromXml($this->ownerRecord);
+                        });
                     }),
             ])
             ->actions([
@@ -106,12 +107,9 @@ class DgiiResponsesRelationManager extends RelationManager
                                 in_array($record->status, Status::pendingStatus());
                         })
                         ->action(function (DgiiResponse $record): void {
-                            app(DgiiResponseController::class)->sendDgii(Filament::getTenant()->id, $record->id);
-
-                            Notification::make()
-                                ->title(__('Success'))// TODO:try filament
-                                ->success()
-                                ->send();
+                            app(FilamentService::class)->showProcessNotification(function () use ($record) {
+                                app(DgiiResponseController::class)->sendDgii(Filament::getTenant()->id, $record->id);
+                            });
                         }),
                     Tables\Actions\Action::make('validate_dgii')
                         ->label(__('Validate DGII'))
@@ -122,14 +120,13 @@ class DgiiResponsesRelationManager extends RelationManager
                                 in_array($record->status, Status::pendingStatus());
                         })
                         ->action(function (DgiiResponse $record): void {
-                            app(DgiiResponseController::class)->validateDgii(Filament::getTenant()->id, $record->id);
-
-                            Notification::make()
-                                ->title(__('Success'))// TODO:try filament
-                                ->success()
-                                ->send();
+                            app(FilamentService::class)->showProcessNotification(function () use ($record) {
+                                app(DgiiResponseController::class)->validateDgii(Filament::getTenant()->id, $record->id);
+                            });
                         }),
                     Tables\Actions\DeleteAction::make(),
+                    Tables\Actions\ForceDeleteAction::make(),
+                    Tables\Actions\RestoreAction::make(),
                 ])
                     ->label(__('Actions'))
                     ->icon('heroicon-m-ellipsis-vertical')
@@ -140,6 +137,8 @@ class DgiiResponsesRelationManager extends RelationManager
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
                     Tables\Actions\DeleteBulkAction::make(),
+                    Tables\Actions\ForceDeleteBulkAction::make(),
+                    Tables\Actions\RestoreBulkAction::make(),
                 ]),
             ]);
     }

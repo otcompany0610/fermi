@@ -4,89 +4,75 @@ namespace App\Repositories;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\DB;
-use Throwable;
 
-abstract class BaseRepository
+class BaseRepository
 {
-    public function __construct(protected Model $model) {}
-
-    public function list(): LengthAwarePaginator
+    public function __construct(
+        protected Model $model {
+            get {
+                return $this->model;
+            }
+            set(Model $value) {
+                $this->model = $value;
+            }
+        })
     {
-        return $this->model->newQuery()->paginate();
     }
 
-    public function search(?array $search = []): LengthAwarePaginator
+    public function search(array $params = []): LengthAwarePaginator
     {
         $builder = $this->model->newQuery();
 
-        if ($search) {
-            foreach ($search as $key => $value) {
-                $builder->where($key, 'like', "%$value%");
-            }
+        foreach ($params as $field => $value) {
+            $builder->where($field, $value);
         }
 
         return $builder->paginate();
     }
 
-    public function getById(int|string $id, ?array $with = []): Model
+    public function getById(int|string $id, ?array $relations = [], ?bool $onlyTrashed = false): ?Model
     {
-        return $this->model->newQuery()
-            ->with($with)
-            ->where('id', $id)
-            ->firstOrFail();
+        $builder = $this->model->newQuery();
+
+        if (!empty($relations)) {
+            $builder->with($relations);
+        }
+
+        if ($onlyTrashed) {
+            $builder->onlyTrashed();
+        }
+
+        return $builder->findOrFail($id);
     }
 
-    /**
-     * @throws Throwable
-     */
     public function store(array $data): Model
     {
-        return DB::transaction(function () use ($data) {
-            return $this->model
-                ->newQuery()
-                ->create($data);
-        });
+        return $this->model->newQuery()->create($data);
     }
 
-    /**
-     * Update a record.
-     *
-     * @throws Throwable
-     */
-    public function update(array $data, Model $model): Model
-    {
-        return DB::transaction(function () use ($data, $model) {
-            $model->update($data);
-            $model->fresh();
-
-            return $model;
-        });
-    }
-
-    /**
-     * Delete a record.
-     */
-    public function destroy(int|string $id): Model
+    public function update(int|string $id, array $data): Model
     {
         $model = $this->getById($id);
-        $model->delete();
+
+        $model->fill($data);
+        $model->save();
 
         return $model;
     }
 
-    /**
-     * Restore a record.
-     */
+    public function destroy(int|string $id): void
+    {
+        $model = $this->getById($id);
+
+        $model->delete();
+    }
+
     public function restore(int|string $id): Model
     {
-        $deletedModel = $this->model
-            ->newQuery()
-            ->onlyTrashed()
-            ->findOrFail($id);
+        $model = $this->getById($id, onlyTrashed: true);
 
-        $deletedModel->restore();
+        $model->restore();
 
-        return $deletedModel;
+        return $model;
     }
 }

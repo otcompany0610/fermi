@@ -8,6 +8,7 @@
     "require": {
         "php": "^8.4",
         "barryvdh/laravel-dompdf": "^3.1",
+        "dgii/xml-manager": "dev-main",
         "dgii/xml-signer": "dev-main",
         "dgii/api": "dev-main",
         "filament/filament": "^3.3",
@@ -18,10 +19,9 @@
         "maatwebsite/excel": "^3.1",
         "simplesoftwareio/simple-qrcode": "^4.2",
         "spatie/laravel-permission": "^6.18",
-        "ext-libxml": "*",
-        "ext-simplexml": "*",
         "ext-openssl": "*",
-        "ext-dom": "*"
+        "ext-dom": "*",
+        "ext-simplexml": "*"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
@@ -40,6 +40,10 @@
         {
             "type": "path",
             "url": "packages/dgii/api"
+        },
+        {
+            "type": "path",
+            "url": "packages/dgii/xml-manager"
         }
     ],
     "autoload": {

@@ -6,15 +6,16 @@ use App\Enums\XmlType;
 use App\Filament\Resources\XmlResource;
 use App\Imports\TestSetAcecfImport;
 use App\Imports\TestSetImport;
+use App\Jobs\DgiiResponse\SendPendingRequestToDGII;
 use App\Models\Xml;
 use App\Repositories\XmlRepository;
+use App\Services\FilamentService;
 use Filament\Actions;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
-use Illuminate\Support\Facades\DB;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -31,7 +32,7 @@ class ListXmls extends ListRecords
                 ->form([
                     FileUpload::make('xml')
                         ->required()
-                        // ->acceptedFileTypes(['application/xml'])//TODO: only XML
+                        // ->acceptedFileTypes(['application/xml']) TODO: only XML
                         ->label(__('XML'))
                         ->disk('local')
                         ->directory(function () {
@@ -41,25 +42,20 @@ class ListXmls extends ListRecords
                             return (string) str($file->getClientOriginalName())->prepend(date('YmdHis').'-');
                         }),
                 ])
-                ->action(function (array $data): void {// TODO: add try cath filament sweet alert
-                    DB::transaction(function () use ($data) {
+                ->action(function (array $data): void {
+                    app(FilamentService::class)->showProcessNotification(function () use ($data) {
                         $record = new Xml([
                             'company_id' => Filament::getTenant()->id,
                         ]);
 
                         app(XmlRepository::class)->signXML(
                             $record,
-                            \Storage::get($data['xml']),
-                            basename($data['xml'])
+                            xmlContent: \Storage::get($data['xml']),
+                            xmlName: basename($data['xml'])
                         );
 
                         $record->save();
                     });
-
-                    Notification::make()
-                        ->title(__('Success'))
-                        ->success()
-                        ->send();
                 }),
             Actions\Action::make('test_set')
                 ->label(__('Import :name', ['name' => __('Test set')]))
@@ -81,17 +77,26 @@ class ListXmls extends ListRecords
                         ->required()
                         ->options(XmlType::class),
                 ])
-                ->action(function (array $data): void {// TODO: add try cath filament sweet alert
-                    $import = match ((int) $data['type']) {
-                        XmlType::ecf->value => new TestSetImport(Filament::getTenant()->id)->onlySheets(0),
-                        XmlType::acecf->value => new TestSetAcecfImport(Filament::getTenant()->id),
-                        default => throw new \RuntimeException(__('Server Error')),
-                    };
+                ->action(function (array $data): void {
+                    app(FilamentService::class)->showProcessNotification(function () use ($data) {
+                        $import = match ((int) $data['type']) {
+                            XmlType::ecf->value => new TestSetImport(Filament::getTenant()->id)->onlySheets(0),
+                            XmlType::acecf->value => new TestSetAcecfImport(Filament::getTenant()->id),
+                            default => throw new \RuntimeException(__('Server Error')),
+                        };
 
-                    Excel::import($import, $data['test_set']);
+                        Excel::import($import, $data['test_set']);
+                    });
+                }),
+
+            Actions\Action::make('send_pending')
+                ->label(__('Send DGII'))
+                ->requiresConfirmation()
+                ->action(function () {
+                    SendPendingRequestToDGII::dispatch(Filament::getTenant()->id);
 
                     Notification::make()
-                        ->title(__('Success'))
+                        ->title(__('Service launched'))
                         ->success()
                         ->send();
                 }),
