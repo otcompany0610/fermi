@@ -26,7 +26,6 @@ class UpdateXmlRequest extends FormRequest
         return [
             'type' => ['required', 'integer', Rule::enum(XmlType::class)],
             'xml_data' => ['required', 'array'],
-            'company_id' => ['required', 'uuid'],
         ];
     }
 }

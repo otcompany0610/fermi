@@ -25,6 +25,7 @@ class StoreCertRequest extends FormRequest
             'cert' => ['required', 'file'/** 'mimetypes:application/x-pkcs12,application/pkcs12' */], // TODO: validate extension cert
             'password' => ['required', 'string', 'max:255'], // TODO: validate password cert
             'due_date' => ['required', 'date'],
+            'company_id' => ['required', 'uuid'],
         ];
     }
 }

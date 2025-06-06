@@ -17,6 +17,26 @@ class XmlRepository extends BaseRepository
         parent::__construct($model);
     }
 
+    public function store(array $data): Model
+    {
+        $model = new Xml($data);
+
+        $this->signXML($model, $data['xml_data']);
+
+        return $model;
+    }
+
+    public function update(int|string $id, array $data): Model
+    {
+        $model = $this->getById($id);
+
+        $model->fill($data);
+
+        $this->signXML($model, $data['xml_data']);
+
+        return $model;
+    }
+
     public function validateSequenceNumber(string $sequenceNumber, string $companyId): bool
     {
         return Xml::where('sequence_number', $sequenceNumber)

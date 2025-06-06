@@ -31,7 +31,12 @@ class CertController extends Controller
      */
     public function store(StoreCertRequest $request, string $tenant)
     {
-        $model = $this->repository->store($request->validated());
+        $data = $request->validated();
+
+        $filename = date('YmdHmi').'-'.$request->file('cert')->getClientOriginalName();
+        $data['cert_path'] = $request->file('cert')->storeAs('certs', $filename);
+
+        $model = $this->repository->store($data);
 
         return new CertResource($model);
     }

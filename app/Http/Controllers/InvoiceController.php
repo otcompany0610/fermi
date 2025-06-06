@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Invoice\SearchInvoicesRequest;
 use App\Http\Requests\Invoice\StoreInvoiceRequest;
 use App\Http\Requests\Invoice\UpdateInvoiceRequest;
 use App\Http\Resources\InvoiceResource;
@@ -18,9 +19,9 @@ class InvoiceController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(string $tenant)
+    public function index(SearchInvoicesRequest $request, string $tenant)
     {
-        $list = $this->repository->search();
+        $list = $this->repository->search($request->validated());
 
         return InvoiceResource::collection($list);
     }
