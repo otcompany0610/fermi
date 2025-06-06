@@ -10,8 +10,13 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
-class XmlRepository
+class XmlRepository extends BaseRepository
 {
+    public function __construct(Xml $model)
+    {
+        parent::__construct($model);
+    }
+
     public function validateSequenceNumber(string $sequenceNumber, string $companyId): bool
     {
         return Xml::where('sequence_number', $sequenceNumber)

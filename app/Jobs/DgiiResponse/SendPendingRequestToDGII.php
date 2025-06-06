@@ -24,7 +24,7 @@ class SendPendingRequestToDGII implements ShouldQueue
      */
     public function handle(): void
     {
-        $builder = DgiiResponse::whereIn('status', [Status::state1, Status::state2]);
+        $builder = DgiiResponse::whereIn('status', Status::pendingStatus());
 
         if ($this->tenant) {
             $builder->whereHas('xml', function ($query) {

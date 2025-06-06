@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\XmlType;
 use App\Http\Requests\Xml\SignerRequest;
 use App\Http\Requests\Xml\StoreXmlRequest;
+use App\Http\Requests\Xml\UpdateXmlRequest;
 use App\Http\Requests\Xml\TestSetRequest;
 use App\Http\Resources\XmlResource;
 use App\Imports\TestSetAcecfImport;
@@ -22,61 +23,58 @@ class XmlController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(string $tenant)
     {
-        //
+        $list = $this->repository->all();
+
+        return XmlResource::collection($list);
     }
 
     /**
      * Store a newly created resource in storage.
-     *
-     * @throws Throwable
      */
-    public function store(StoreXmlRequest $request, string $tenant)
+    public function store(StoreXmlRequest $request,string $tenant)
     {
-        $data = $request->validated();
-        $data['company_id'] = $tenant;
+        $model = $this->repository->store($request->validated());
 
-        $record = new Xml($data);
-
-        $this->repository->signXML($record, $data['xml_data']);
-
-        return new XmlResource($record);
+        return new XmlResource($model);
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show(string $tenant,string $id)
     {
-        //
+        $model = $this->repository->getById($id);
+
+        return new XmlResource($model);
     }
 
     /**
      * Update the specified resource in storage.
-     *
-     * @throws Throwable
      */
-    public function update(StoreXmlRequest $request, string $tenant, string $id)
+    public function update(UpdateXmlRequest $request, string $tenant,string $id)
     {
-        $data = $request->validated();
-        $data['company_id'] = $tenant;
+        $model = $this->repository->update($id, $request->validated());
 
-        $record = Xml::findOrFail($id);
-
-        $record->fill($data);
-
-        $this->repository->signXML($record, $data['xml_data']);
-
-        return new XmlResource($record);
+        return new XmlResource($model);
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(string $tenant,string $id)
     {
-        //
+        $this->repository->destroy($id);
+
+        return response()->noContent();
+    }
+
+    public function restore(string $tenant,string $id)
+    {
+        $model = $this->repository->restore($id);
+
+        return new XmlResource($model);
     }
 
     /**
@@ -84,10 +82,7 @@ class XmlController extends Controller
      */
     public function signer(SignerRequest $request, string $tenant)
     {
-        $data = $request->validated();
-        $data['company_id'] = $tenant;
-
-        $record = new Xml($data);
+        $record = new Xml($request->validated());
 
         $file = $request->file('xml');
         $filename = date('YmdHmi').'-'.$file->getClientOriginalName();

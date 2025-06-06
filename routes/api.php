@@ -14,10 +14,14 @@ Route::middleware([EnsureTenantIsValid::class])
     ->name('company.')
     ->group(function () {
         Route::middleware([EnsureClientIsResourceOwner::class])->group(function () {
+            Route::apiResourceExtended('xmls', \App\Http\Controllers\XmlController::class);
             Route::post('xmls/signer', [\App\Http\Controllers\XmlController::class, 'signer'])->name('xmls.signer');
             Route::post('xmls/test-set', [\App\Http\Controllers\XmlController::class, 'testSet'])->name('xmls.testSet');
-            Route::post('xmls', [\App\Http\Controllers\XmlController::class, 'store'])->name('xmls.store');
-            Route::put('xmls/{id}', [\App\Http\Controllers\XmlController::class, 'update'])->name('xmls.update');
+
+
+
+
+
 
             Route::get('invoices/sequence-number/{sequenceNumber}', [\App\Http\Controllers\InvoiceController::class, 'searchBySequenceNumber'])
                 ->name('invoices.searchBySequenceNumber');
@@ -41,6 +45,8 @@ Route::middleware([EnsureTenantIsValid::class])
 Route::middleware([EnsureClientIsResourceOwner::class])->group(function () {
     Route::apiResource('companies', \App\Http\Controllers\CompanyController::class);
 });
+
+
 
 Route::get('company/{tenant}/fe/autenticacion/api/semilla', [\App\Http\Controllers\CertificationController::class, 'authSeed']);
 Route::post('company/{tenant}/fe/autenticacion/api/ValidacionCertificado', [\App\Http\Controllers\CertificationController::class, 'validateAuthSeed']);

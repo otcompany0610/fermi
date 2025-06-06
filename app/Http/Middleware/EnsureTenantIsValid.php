@@ -23,6 +23,8 @@ class EnsureTenantIsValid
             throw new NotFoundException(__('Not Found.'));
         }
 
+        $request->merge(['company_id' => $tenant]);
+
         return $next($request);
     }
 }

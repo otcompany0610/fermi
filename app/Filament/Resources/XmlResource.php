@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources;
 
+use App\Enums\InvoiceType;
+use App\Enums\XmlType;
 use App\Filament\Resources\Components\Filters\CreatedAtFilter;
 use App\Filament\Resources\XmlResource\Pages;
 use App\Filament\Resources\XmlResource\RelationManagers;
@@ -82,6 +84,10 @@ class XmlResource extends Resource
                 CreatedAtFilter::make(),
 
                 Tables\Filters\TrashedFilter::make(),
+
+                SelectFilter::make('type')
+                    ->translateLabel()
+                    ->options(XmlType::class),
 
                 SelectFilter::make('dgii_env')
                     ->label(__('DGII services environment'))
