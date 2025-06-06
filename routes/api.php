@@ -18,10 +18,9 @@ Route::middleware([EnsureTenantIsValid::class])
             Route::post('xmls/signer', [\App\Http\Controllers\XmlController::class, 'signer'])->name('xmls.signer');
             Route::post('xmls/test-set', [\App\Http\Controllers\XmlController::class, 'testSet'])->name('xmls.testSet');
 
-
-
-
-
+            Route::apiResourceExtended('certs', \App\Http\Controllers\XmlController::class);
+            Route::post('certs/update-cert', [\App\Http\Controllers\CertController::class, 'updateCert'])->name('certs.updateCert');
+            Route::get('certs/check-cert-status', [\App\Http\Controllers\CertController::class, 'checkCertStatus'])->name('certs.checkCertStatus');
 
             Route::get('invoices/sequence-number/{sequenceNumber}', [\App\Http\Controllers\InvoiceController::class, 'searchBySequenceNumber'])
                 ->name('invoices.searchBySequenceNumber');
@@ -35,10 +34,6 @@ Route::middleware([EnsureTenantIsValid::class])
                 ->name('dgii-responses.sendDgii');
             Route::put('dgii-responses/{id}/validate-dgii', [\App\Http\Controllers\DgiiResponseController::class, 'validateDgii'])
                 ->name('dgii-responses.validateDgii');
-
-            Route::post('certs/update-cert', [\App\Http\Controllers\CertController::class, 'updateCert'])->name('certs.updateCert');
-            Route::get('certs/check-cert-status', [\App\Http\Controllers\CertController::class, 'checkCertStatus'])->name('certs.checkCertStatus');
-            Route::post('certs', [\App\Http\Controllers\CertController::class, 'store'])->name('certs.store');
         });
     });
 

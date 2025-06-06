@@ -3,10 +3,16 @@
 namespace App\Repositories;
 
 use App\Models\Cert;
+use App\Models\Xml;
 use Http\Discovery\Exception\NotFoundException;
 
-class CertRepository
+class CertRepository extends BaseRepository
 {
+    public function __construct(Cert $model)
+    {
+        parent::__construct($model);
+    }
+
     public function getCert(string $companyId): Cert
     {
         $cert = Cert::latest('id')
