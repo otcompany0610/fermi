@@ -2,7 +2,6 @@
 
 namespace App\Repositories;
 
-use App\Models\Cert;
 use App\Models\Company;
 use Http\Discovery\Exception\NotFoundException;
 use Illuminate\Database\Eloquent\Model;
@@ -31,7 +30,7 @@ class CompanyRepository extends BaseRepository
 
     public function validateId(string $id): void
     {
-        if (!Str::isUuid($id)) {
+        if (! Str::isUuid($id)) {
             throw new NotFoundException(__('Not Found.'));
         }
     }

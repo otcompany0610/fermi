@@ -27,10 +27,10 @@ class XmlRepository extends BaseRepository
             ->exists();
     }
 
-    public function signXML(Xml|Model $record, ?array $xmlData = [], ?string $xmlContent = null, ?string $xmlName = null): string
+    public function signXML(Xml|Model $model, ?array $xmlData = [], ?string $xmlContent = null, ?string $xmlName = null): string
     {
         if (! $xmlContent) {
-            $xmlContent = match ($record->type) {
+            $xmlContent = match ($model->type) {
                 XmlType::ecf => DGIIXMLManager::generateECFXML($xmlData),
                 XmlType::arecf => DGIIXMLManager::generateARECFXML($xmlData),
                 XmlType::acecf => DGIIXMLManager::generateACECFXML($xmlData),
@@ -42,49 +42,49 @@ class XmlRepository extends BaseRepository
             $xmlName = DGIIXMLManager::generateNameFromXML($xmlContent);
         }
 
-        $cert = app(CertRepository::class)->getCert($record->company_id);
+        $cert = app(CertRepository::class)->getCert($model->company_id);
 
-        $record->cert_id = $cert->id;
+        $model->cert_id = $cert->id;
 
         $signedXml = DGIISigner::sing($cert->content, $cert->password, $xmlContent);
 
-        $record->sequence_number = DGIIXMLManager::getSequenceNumberFromXML($xmlContent);
-        $record->security_code = DGIIXMLManager::getSecurityCodeFromSignedXML($signedXml);
-        $record->signature_date = DGIIXMLManager::getSignatureDateFromSignedXML($signedXml);
+        $model->sequence_number = DGIIXMLManager::getSequenceNumberFromXML($xmlContent);
+        $model->security_code = DGIIXMLManager::getSecurityCodeFromSignedXML($signedXml);
+        $model->signature_date = DGIIXMLManager::getSignatureDateFromSignedXML($signedXml);
 
-        $this->storageXML($record, $signedXml, $xmlName);
+        $this->storageXML($model, $signedXml, $xmlName);
 
-        $record->save();
+        $model->save();
 
         if (! DGIIXMLManager::validateXMLRFCE($xmlContent)) {
-            app(DgiiResponseRepository::class)->createDgiiResponseFromXml($record);
+            app(DgiiResponseRepository::class)->createDgiiResponseFromXml($model);
         }
 
         return $signedXml;
     }
 
-    public function signECFXML(Xml|Model $record, array $xmlData): void
+    public function signECFXML(Xml|Model $model, array $xmlData): void
     {
-        $signedXml = $this->signXML($record, $xmlData);
+        $signedXml = $this->signXML($model, $xmlData);
 
         if (DGIIXMLManager::validateXMLRFCE($signedXml)) {
-            $secondXml = $record->replicate(['type']);
+            $secondXml = $model->replicate(['type']);
             $secondXml->type = XmlType::rfce;
 
-            $xmlData['CodigoSeguridadeCF'] = $record->security_code;
+            $xmlData['CodigoSeguridadeCF'] = $model->security_code;
             $this->signXML($secondXml, $xmlData);
             app(DgiiResponseRepository::class)->createDgiiResponseFromXml($secondXml);
         }
     }
 
-    public function storageXML(Xml|Model $record, string $xml, string $xmlName): void
+    public function storageXML(Xml|Model $model, string $xml, string $xmlName): void
     {
         if (! Str::endsWith(Str::lower($xmlName), '.xml')) {
             $xmlName .= '.xml';
         }
 
-        $record->signed_xml_path = 'xmls/'.Str::uuid().'/'.$xmlName;
+        $model->signed_xml_path = 'xmls/'.Str::uuid().'/'.$xmlName;
 
-        \Storage::put($record->signed_xml_path, $xml);
+        \Storage::put($model->signed_xml_path, $xml);
     }
 }

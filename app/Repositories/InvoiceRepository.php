@@ -17,51 +17,51 @@ class InvoiceRepository extends BaseRepository
         parent::__construct($model);
     }
 
-    public function updateXmlFromInvoice(Invoice|Model $record): void
+    public function updateXmlFromInvoice(Invoice|Model $model): void
     {
-        $xml = $record->xml;
+        $xml = $model->xml;
 
         if ($xml->type === XmlType::rfce) {
             $xml->type = XmlType::ecf;
         }
 
-        $convertedData = (new InvoiceArrayMapper)->map($record);
+        $convertedData = (new InvoiceArrayMapper)->map($model);
         app(XmlRepository::class)->signECFXML($xml, $convertedData);
     }
 
     /**
      * @throws Throwable
      */
-    public function createXmlFromInvoice(Invoice|Model $record): void
+    public function createXmlFromInvoice(Invoice|Model $model): void
     {
-        $record->xml = new Xml([
-            'company_id' => $record->company_id,
-            'invoice_id' => $record->id,
+        $model->xml = new Xml([
+            'company_id' => $model->company_id,
+            'invoice_id' => $model->id,
             'type' => XmlType::ecf,
         ]);
 
-        $this->updateXmlFromInvoice($record);
+        $this->updateXmlFromInvoice($model);
     }
 
-    public function getDGIIQRLink(Invoice $record): ?string
+    public function getDGIIQRLink(Invoice $model): ?string
     {
-        return $record?->signed_xml_source ?
+        return $model?->signed_xml_source ?
             app(DGIIAPIService::class)->getRFCEQRLink(
-                $record?->company->dgii_env,
-                $record?->company->identification,
-                $record?->sequence_number,
-                $record?->total_amount,
-                $record?->security_code,
+                $model?->company->dgii_env,
+                $model?->company->identification,
+                $model?->sequence_number,
+                $model?->total_amount,
+                $model?->security_code,
             ) :
             app(DGIIAPIService::class)->getQRLink(
-                $record?->company->dgii_env,
-                $record?->company->identification,
-                $record?->sequence_number,
-                $record?->total_amount,
-                $record?->security_code,
-                $record?->date_release,
-                $record?->signature_date,
-                $record?->buyer_identification,
+                $model?->company->dgii_env,
+                $model?->company->identification,
+                $model?->sequence_number,
+                $model?->total_amount,
+                $model?->security_code,
+                $model?->date_release,
+                $model?->signature_date,
+                $model?->buyer_identification,
             );
     }
 }

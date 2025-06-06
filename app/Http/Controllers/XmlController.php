@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Enums\XmlType;
 use App\Http\Requests\Xml\SignerRequest;
 use App\Http\Requests\Xml\StoreXmlRequest;
-use App\Http\Requests\Xml\UpdateXmlRequest;
 use App\Http\Requests\Xml\TestSetRequest;
+use App\Http\Requests\Xml\UpdateXmlRequest;
 use App\Http\Resources\XmlResource;
 use App\Imports\TestSetAcecfImport;
 use App\Imports\TestSetImport;
@@ -25,7 +25,7 @@ class XmlController extends Controller
      */
     public function index(string $tenant)
     {
-        $list = $this->repository->all();
+        $list = $this->repository->search();
 
         return XmlResource::collection($list);
     }
@@ -33,7 +33,7 @@ class XmlController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreXmlRequest $request,string $tenant)
+    public function store(StoreXmlRequest $request, string $tenant)
     {
         $model = $this->repository->store($request->validated());
 
@@ -43,7 +43,7 @@ class XmlController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $tenant,string $id)
+    public function show(string $tenant, string $id)
     {
         $model = $this->repository->getById($id);
 
@@ -53,7 +53,7 @@ class XmlController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateXmlRequest $request, string $tenant,string $id)
+    public function update(UpdateXmlRequest $request, string $tenant, string $id)
     {
         $model = $this->repository->update($id, $request->validated());
 
@@ -63,14 +63,14 @@ class XmlController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $tenant,string $id)
+    public function destroy(string $tenant, string $id)
     {
         $this->repository->destroy($id);
 
         return response()->noContent();
     }
 
-    public function restore(string $tenant,string $id)
+    public function restore(string $tenant, string $id)
     {
         $model = $this->repository->restore($id);
 

@@ -5,9 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Company\StoreCompanyRequest;
 use App\Http\Requests\Company\UpdateCompanyRequest;
 use App\Http\Resources\CompanyResource;
-use App\Models\Company;
 use App\Repositories\CompanyRepository;
-use Illuminate\Http\Request;
 
 class CompanyController extends Controller
 {
@@ -18,7 +16,7 @@ class CompanyController extends Controller
      */
     public function index(string $tenant)
     {
-        $list = $this->repository->all();
+        $list = $this->repository->search();
 
         return CompanyResource::collection($list);
     }
@@ -26,7 +24,7 @@ class CompanyController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreCompanyRequest $request,string $tenant)
+    public function store(StoreCompanyRequest $request, string $tenant)
     {
         $model = $this->repository->store($request->validated());
 

@@ -8,23 +8,20 @@ use App\Http\Requests\Cert\UpdateCertRequest;
 use App\Http\Resources\Cert\CertResource;
 use App\Http\Resources\Cert\CheckCertResource;
 use App\Http\Resources\Cert\UpdateCertResource;
-use App\Models\Cert;
-use App\Models\Company;
 use App\Repositories\CertRepository;
 use App\Repositories\CompanyRepository;
 use Http\Discovery\Exception\NotFoundException;
-use Illuminate\Http\Request;
 
 class CertController extends Controller
 {
-    public function __construct(protected CertRepository $repository,protected CompanyRepository $companyRepository) {}
+    public function __construct(protected CertRepository $repository, protected CompanyRepository $companyRepository) {}
 
     /**
      * Display a listing of the resource.
      */
     public function index(string $tenant)
     {
-        $list = $this->repository->all();
+        $list = $this->repository->search();
 
         return CertResource::collection($list);
     }
@@ -32,7 +29,7 @@ class CertController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreCertRequest $request,string $tenant)
+    public function store(StoreCertRequest $request, string $tenant)
     {
         $model = $this->repository->store($request->validated());
 
@@ -42,7 +39,7 @@ class CertController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $tenant,string $id)
+    public function show(string $tenant, string $id)
     {
         $model = $this->repository->getById($id);
 
@@ -52,7 +49,7 @@ class CertController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateCertRequest $request, string $tenant,string $id)
+    public function update(UpdateCertRequest $request, string $tenant, string $id)
     {
         $model = $this->repository->update($id, $request->validated());
 
@@ -62,14 +59,14 @@ class CertController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $tenant,string $id)
+    public function destroy(string $tenant, string $id)
     {
         $this->repository->destroy($id);
 
         return response()->noContent();
     }
 
-    public function restore(string $tenant,string $id)
+    public function restore(string $tenant, string $id)
     {
         $model = $this->repository->restore($id);
 

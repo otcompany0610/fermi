@@ -5,11 +5,9 @@ namespace App\Http\Controllers;
 use App\Http\Requests\DgiiResponse\StoreDgiiResponseRequest;
 use App\Http\Requests\DgiiResponse\UpdateDgiiResponseRequest;
 use App\Http\Resources\DgiiResponseResource;
-use App\Models\DgiiResponse;
 use App\Repositories\DgiiResponseRepository;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
-use Illuminate\Http\Request;
 use Throwable;
 
 class DgiiResponseController extends Controller
@@ -21,7 +19,7 @@ class DgiiResponseController extends Controller
      */
     public function index(string $tenant)
     {
-        $list = $this->repository->all();
+        $list = $this->repository->search();
 
         return DgiiResponseResource::collection($list);
     }
@@ -29,7 +27,7 @@ class DgiiResponseController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreDgiiResponseRequest $request,string $tenant)
+    public function store(StoreDgiiResponseRequest $request, string $tenant)
     {
         $model = $this->repository->store($request->validated());
 
@@ -39,7 +37,7 @@ class DgiiResponseController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $tenant,string $id)
+    public function show(string $tenant, string $id)
     {
         $model = $this->repository->getById($id);
 
@@ -49,7 +47,7 @@ class DgiiResponseController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateDgiiResponseRequest $request, string $tenant,string $id)
+    public function update(UpdateDgiiResponseRequest $request, string $tenant, string $id)
     {
         $model = $this->repository->update($id, $request->validated());
 
@@ -59,14 +57,14 @@ class DgiiResponseController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $tenant,string $id)
+    public function destroy(string $tenant, string $id)
     {
         $this->repository->destroy($id);
 
         return response()->noContent();
     }
 
-    public function restore(string $tenant,string $id)
+    public function restore(string $tenant, string $id)
     {
         $model = $this->repository->restore($id);
 

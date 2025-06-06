@@ -10,9 +10,9 @@ class BaseRepository
     public function __construct(
         protected Model $model {
             get
-            {
-                return $this->model;
-            }
+    {
+        return $this->model;
+    }
             set(Model $value) {
                 $this->model = $value;
             }
@@ -20,7 +20,7 @@ class BaseRepository
     {
     }
 
-    public function all(array $params = []): LengthAwarePaginator
+    public function search(array $params = []): LengthAwarePaginator
     {
         $builder = $this->model->newQuery();
 

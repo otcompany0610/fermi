@@ -3,7 +3,6 @@
 namespace App\Repositories;
 
 use App\Enums\XmlType;
-use App\Models\Cert;
 use App\Models\DgiiResponse;
 use App\Models\Xml;
 use App\Services\DGIIAPIService;
@@ -34,20 +33,20 @@ class DgiiResponseRepository extends BaseRepository
      * @throws Throwable
      * @throws ConnectionException
      */
-    public function validateResponseInDGII(DgiiResponse|Model $record): ?DgiiResponse
+    public function validateResponseInDGII(DgiiResponse|Model $model): ?DgiiResponse
     {
-        if ($record->track_id === null && !in_array($record->status, Status::pendingStatus())) {
+        if ($model->track_id === null && ! in_array($model->status, Status::pendingStatus())) {
             return null;
         }
 
-        $response = $this->DGIIAPIService->searchByTrackid($record->env, $record->xml->company_id, $record->track_id);
+        $response = $this->DGIIAPIService->searchByTrackid($model->env, $model->xml->company_id, $model->track_id);
 
-        return $this->updateDgiiResponse($record, $response);
+        return $this->updateDgiiResponse($model, $response);
     }
 
-    private function updateDgiiResponse(DgiiResponse $record, array $response): DgiiResponse
+    private function updateDgiiResponse(DgiiResponse $model, array $response): DgiiResponse
     {
-        $record->fill([
+        $model->fill([
             'response' => $response,
             'track_id' => $response['trackId'] ?? null,
             'status' => Status::from($response['estado'] ?? Status::state1->value),
@@ -55,9 +54,9 @@ class DgiiResponseRepository extends BaseRepository
             'date_received' => $response['fechaRecepcion'] ?? null,
         ]);
 
-        $record->save();
+        $model->save();
 
-        return $record;
+        return $model;
     }
 
     /**
@@ -65,22 +64,22 @@ class DgiiResponseRepository extends BaseRepository
      * @throws Throwable
      * @throws ConnectionException
      */
-    public function sendToDGII(DgiiResponse|Model $record): ?DgiiResponse
+    public function sendToDGII(DgiiResponse|Model $model): ?DgiiResponse
     {
-        if ($record->track_id !== null) {
+        if ($model->track_id !== null) {
             return null;
         }
 
         try {
-            $response = match ($record->xml->type) {
-                XmlType::ecf => $this->DGIIAPIService->sendECF($record->env, $record->xml->company_id, $record->xml?->signed_xml_path),
-                XmlType::acecf => $this->DGIIAPIService->sendACECF($record->env, $record->xml->company_id, $record->xml?->signed_xml_path),
-                XmlType::rfce => $this->DGIIAPIService->sendRFCE($record->env, $record->xml->company_id, $record->xml?->signed_xml_path),
+            $response = match ($model->xml->type) {
+                XmlType::ecf => $this->DGIIAPIService->sendECF($model->env, $model->xml->company_id, $model->xml?->signed_xml_path),
+                XmlType::acecf => $this->DGIIAPIService->sendACECF($model->env, $model->xml->company_id, $model->xml?->signed_xml_path),
+                XmlType::rfce => $this->DGIIAPIService->sendRFCE($model->env, $model->xml->company_id, $model->xml?->signed_xml_path),
             };
 
-            return $this->updateDgiiResponse($record, $response);
+            return $this->updateDgiiResponse($model, $response);
         } catch (RequestException $exception) {
-            $record->update([
+            $model->update([
                 'response' => [
                     'error' => $exception->getMessage(),
                     'response_code' => $exception->getCode(),
@@ -90,7 +89,7 @@ class DgiiResponseRepository extends BaseRepository
                 'status' => Status::state5,
             ]);
 
-            return $record;
+            return $model;
         }
     }
 }

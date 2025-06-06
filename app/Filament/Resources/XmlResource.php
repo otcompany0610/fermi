@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources;
 
-use App\Enums\InvoiceType;
 use App\Enums\XmlType;
 use App\Filament\Resources\Components\Filters\CreatedAtFilter;
 use App\Filament\Resources\XmlResource\Pages;
