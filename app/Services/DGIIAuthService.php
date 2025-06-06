@@ -69,6 +69,8 @@ class DGIIAuthService
                 ],
                 'status' => Status::state5,
             ]);
+
+            throw $exception;
         }
     }
 
