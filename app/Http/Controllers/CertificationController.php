@@ -151,7 +151,7 @@ class CertificationController extends Controller
         $record->signed_xml_path = 'xmls/'.Str::uuid().'/'.$filename;
         \Storage::put($record->signed_xml_path, $xmlContent);
 
-        $record->saveQuietly();
+        $record->save();
 
         try {
             $token = $request->bearerToken();
