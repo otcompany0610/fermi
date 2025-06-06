@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Enums\XmlType;
+use App\Models\Cert;
 use App\Models\DgiiResponse;
 use App\Models\Xml;
 use App\Services\DGIIAPIService;
@@ -13,9 +14,12 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Throwable;
 
-class DgiiResponseRepository
+class DgiiResponseRepository extends BaseRepository
 {
-    public function __construct(protected DGIIAPIService $DGIIAPIService) {}
+    public function __construct(DgiiResponse $model, protected DGIIAPIService $DGIIAPIService)
+    {
+        parent::__construct($model);
+    }
 
     public function createDgiiResponseFromXml(Xml|Model $xml): DgiiResponse
     {
@@ -30,9 +34,9 @@ class DgiiResponseRepository
      * @throws Throwable
      * @throws ConnectionException
      */
-    public function validateResponseInDGII(DgiiResponse $record): ?DgiiResponse
+    public function validateResponseInDGII(DgiiResponse|Model $record): ?DgiiResponse
     {
-        if ($record->track_id === null && ! in_array($record->status, Status::pendingStatus())) {
+        if ($record->track_id === null && !in_array($record->status, Status::pendingStatus())) {
             return null;
         }
 
@@ -43,13 +47,15 @@ class DgiiResponseRepository
 
     private function updateDgiiResponse(DgiiResponse $record, array $response): DgiiResponse
     {
-        $record->update([
+        $record->fill([
             'response' => $response,
             'track_id' => $response['trackId'] ?? null,
             'status' => Status::from($response['estado'] ?? Status::state1->value),
             'sequence_consumed' => $response['secuenciaUtilizada'] ?? false,
             'date_received' => $response['fechaRecepcion'] ?? null,
         ]);
+
+        $record->save();
 
         return $record;
     }
@@ -59,7 +65,7 @@ class DgiiResponseRepository
      * @throws Throwable
      * @throws ConnectionException
      */
-    public function sendToDGII(DgiiResponse $record): ?DgiiResponse
+    public function sendToDGII(DgiiResponse|Model $record): ?DgiiResponse
     {
         if ($record->track_id !== null) {
             return null;

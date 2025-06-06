@@ -11,12 +11,13 @@ use App\Http\Resources\Cert\UpdateCertResource;
 use App\Models\Cert;
 use App\Models\Company;
 use App\Repositories\CertRepository;
+use App\Repositories\CompanyRepository;
 use Http\Discovery\Exception\NotFoundException;
 use Illuminate\Http\Request;
 
 class CertController extends Controller
 {
-    public function __construct(protected CertRepository $repository) {}
+    public function __construct(protected CertRepository $repository,protected CompanyRepository $companyRepository) {}
 
     /**
      * Display a listing of the resource.
@@ -79,7 +80,7 @@ class CertController extends Controller
     {
         $currentCert = $this->repository->getCert($tenant);
 
-        $company = Company::findOrFail($tenant);
+        $company = $this->companyRepository->getById($tenant);
 
         $previousCert = $company->certs()->skip(1)->take(1)->first();
 

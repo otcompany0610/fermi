@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\DgiiResponse\StoreDgiiResponseRequest;
+use App\Http\Requests\DgiiResponse\UpdateDgiiResponseRequest;
 use App\Http\Resources\DgiiResponseResource;
 use App\Models\DgiiResponse;
 use App\Repositories\DgiiResponseRepository;
@@ -17,41 +19,58 @@ class DgiiResponseController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(string $tenant)
     {
-        //
+        $list = $this->repository->all();
+
+        return DgiiResponseResource::collection($list);
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StoreDgiiResponseRequest $request,string $tenant)
     {
-        //
+        $model = $this->repository->store($request->validated());
+
+        return new DgiiResponseResource($model);
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show(string $tenant,string $id)
     {
-        //
+        $model = $this->repository->getById($id);
+
+        return new DgiiResponseResource($model);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(UpdateDgiiResponseRequest $request, string $tenant,string $id)
     {
-        //
+        $model = $this->repository->update($id, $request->validated());
+
+        return new DgiiResponseResource($model);
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(string $tenant,string $id)
     {
-        //
+        $this->repository->destroy($id);
+
+        return response()->noContent();
+    }
+
+    public function restore(string $tenant,string $id)
+    {
+        $model = $this->repository->restore($id);
+
+        return new DgiiResponseResource($model);
     }
 
     /**
@@ -61,9 +80,9 @@ class DgiiResponseController extends Controller
      */
     public function sendDgii(string $tenant, string $id)
     {
-        $record = DgiiResponse::findOrFail($id);
+        $model = $this->repository->getById($id);
 
-        $dgiiResponse = $this->repository->sendToDGII($record);
+        $dgiiResponse = $this->repository->sendToDGII($model);
 
         return new DgiiResponseResource($dgiiResponse);
     }
@@ -75,9 +94,9 @@ class DgiiResponseController extends Controller
      */
     public function validateDgii(string $tenant, string $id)
     {
-        $record = DgiiResponse::findOrFail($id);
+        $model = $this->repository->getById($id);
 
-        $dgiiResponse = $this->repository->validateResponseInDGII($record);
+        $dgiiResponse = $this->repository->validateResponseInDGII($model);
 
         return new DgiiResponseResource($dgiiResponse);
     }

@@ -5,11 +5,16 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Laravel\Passport\Http\Middleware\EnsureClientIsResourceOwner;
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:api');
+Route::middleware('auth:api')->group(function () {
+    Route::get('/user', function (Request $request) {
+        return $request->user();
+    });
 
-Route::middleware([EnsureTenantIsValid::class])
+    Route::apiResourceExtended('companies', \App\Http\Controllers\CompanyController::class);
+});
+
+
+Route::middleware(EnsureTenantIsValid::class)
     ->prefix('company/{tenant}')
     ->name('company.')
     ->group(function () {
@@ -30,14 +35,12 @@ Route::middleware([EnsureTenantIsValid::class])
                 ->name('invoices.store')
                 ->middleware('throttle:100,1');
 
-            Route::put('dgii-responses/{id}/send-dgii', [\App\Http\Controllers\DgiiResponseController::class, 'sendDgii'])
-                ->name('dgii-responses.sendDgii');
-            Route::put('dgii-responses/{id}/validate-dgii', [\App\Http\Controllers\DgiiResponseController::class, 'validateDgii'])
-                ->name('dgii-responses.validateDgii');
+            Route::apiResourceExtended('dgii-responses', \App\Http\Controllers\DgiiResponseController::class);
+            Route::put('dgii-responses/{id}/send-dgii', [\App\Http\Controllers\DgiiResponseController::class, 'sendDgii'])->name('dgii-responses.sendDgii');
+            Route::put('dgii-responses/{id}/validate-dgii', [\App\Http\Controllers\DgiiResponseController::class, 'validateDgii'])->name('dgii-responses.validateDgii');
         });
     });
 
-Route::apiResourceExtended('companies', \App\Http\Controllers\CompanyController::class);
 
 Route::get('company/{tenant}/fe/autenticacion/api/semilla', [\App\Http\Controllers\CertificationController::class, 'authSeed']);
 Route::post('company/{tenant}/fe/autenticacion/api/ValidacionCertificado', [\App\Http\Controllers\CertificationController::class, 'validateAuthSeed']);
