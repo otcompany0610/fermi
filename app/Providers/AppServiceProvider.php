@@ -26,12 +26,12 @@ class AppServiceProvider extends ServiceProvider
         }
 
         Route::macro('apiResourceExtended', function (string $uri, $controller) {
-            Route::get($uri, [$controller, 'index']);
-            Route::post($uri, [$controller, 'store']);
-            Route::get("$uri/{id}", [$controller, 'show']);
-            Route::put("$uri/{id}", [$controller, 'update']);
-            Route::delete("$uri/{id}", [$controller, 'destroy']);
-            Route::put("$uri/{id}/restore", [$controller, 'restore']);
+            Route::get($uri, [$controller, 'index'])->name("$uri.index");
+            Route::post($uri, [$controller, 'store'])->name("$uri.store");
+            Route::get("$uri/{id}", [$controller, 'show'])->name("$uri.show");
+            Route::put("$uri/{id}", [$controller, 'update'])->name("$uri.update");
+            Route::delete("$uri/{id}", [$controller, 'destroy'])->name("$uri.destroy");
+            Route::put("$uri/{id}/restore", [$controller, 'restore'])->name("$uri.restore");
         });
     }
 }
