@@ -68,7 +68,10 @@ class DGIIAuthService
                     'response' => $exception->response->json(),
                 ],
                 'status' => Status::state5,
+                'env' => $env,
             ]);
+
+            throw $exception;
         }
     }
 
