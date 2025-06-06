@@ -57,6 +57,8 @@ class DGIIAuthService
                 'status' => Status::state3,
                 'date_received' => now(),
             ]);
+
+            return $this->createAccessToken($response, $companyId);
         } catch (RequestException $exception) {
             $xml->dgiiResponse()->create([
                 'response' => [
@@ -68,8 +70,6 @@ class DGIIAuthService
                 'status' => Status::state5,
             ]);
         }
-
-        return $this->createAccessToken($response, $companyId);
     }
 
     /**
