@@ -51,7 +51,7 @@ class DGIIAuthService
         try {
             $response = DGIIClient::sendAuthSeed($env, $xml?->signed_xml_path);
 
-            $xml->dgiiResponse()->create([
+            $xml->dgiiResponse()->createQuietly([
                 'response' => $response,
                 'env' => $env,
                 'status' => Status::state3,
@@ -60,7 +60,7 @@ class DGIIAuthService
 
             return $this->createAccessToken($response, $companyId);
         } catch (RequestException $exception) {
-            $xml->dgiiResponse()->create([
+            $xml->dgiiResponse()->createQuietly([
                 'response' => [
                     'error' => $exception->getMessage(),
                     'response_code' => $exception->getCode(),
