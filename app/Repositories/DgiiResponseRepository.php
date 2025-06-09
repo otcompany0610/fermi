@@ -4,9 +4,7 @@ namespace App\Repositories;
 
 use App\Enums\XmlType;
 use App\Models\DgiiResponse;
-use App\Models\Xml;
 use App\Services\DGIIAPIService;
-use DGII\API\Env;
 use DGII\API\Status;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Client\ConnectionException;

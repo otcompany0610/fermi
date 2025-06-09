@@ -8,9 +8,7 @@ use App\Repositories\XmlRepository;
 
 class XmlObserver
 {
-    public function __construct(protected XmlRepository $repository)
-    {
-    }
+    public function __construct(protected XmlRepository $repository) {}
 
     /**
      * Handle the Xml "created" event.

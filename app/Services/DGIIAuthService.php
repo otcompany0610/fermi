@@ -15,9 +15,7 @@ use Throwable;
 
 class DGIIAuthService
 {
-    public function __construct(protected XmlRepository $xmlRepository)
-    {
-    }
+    public function __construct(protected XmlRepository $xmlRepository) {}
 
     public function createAccessToken(array $response, string $companyId): string
     {
@@ -43,7 +41,7 @@ class DGIIAuthService
         ]);
 
         $xmlContent = DGIIClient::getAuthSeedXML($env);
-        $filename = Str::random(10) . '.xml';
+        $filename = Str::random(10).'.xml';
         $this->xmlRepository->signXML($xml, xmlContent: $xmlContent, xmlName: $filename);
 
         $xml->save();
@@ -84,7 +82,7 @@ class DGIIAuthService
             ->where('company_id', $companyId)
             ->value('token');
 
-        if (!$token) {
+        if (! $token) {
             $token = $this->refreshAccessToken($env, $companyId);
         }
 
