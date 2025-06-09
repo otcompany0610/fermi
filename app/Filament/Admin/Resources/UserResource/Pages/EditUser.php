@@ -14,6 +14,9 @@ class EditUser extends EditRecord
     {
         return [
             Actions\ViewAction::make(),
+            Actions\Action::make('edit_permissions')
+                ->translateLabel()
+                ->url(route('filament.admin.resources.users.edit-permissions', $this->record)),
             Actions\DeleteAction::make(),
             Actions\ForceDeleteAction::make(),
             Actions\RestoreAction::make(),
