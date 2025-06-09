@@ -6,9 +6,6 @@ use App\Http\Requests\DgiiResponse\StoreDgiiResponseRequest;
 use App\Http\Requests\DgiiResponse\UpdateDgiiResponseRequest;
 use App\Http\Resources\DgiiResponseResource;
 use App\Repositories\DgiiResponseRepository;
-use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Http\Client\RequestException;
-use Throwable;
 
 class DgiiResponseController extends Controller
 {
@@ -71,11 +68,6 @@ class DgiiResponseController extends Controller
         return new DgiiResponseResource($model);
     }
 
-    /**
-     * @throws RequestException
-     * @throws Throwable
-     * @throws ConnectionException
-     */
     public function sendDgii(string $tenant, string $id)
     {
         $model = $this->repository->getById($id);
@@ -85,11 +77,6 @@ class DgiiResponseController extends Controller
         return new DgiiResponseResource($dgiiResponse);
     }
 
-    /**
-     * @throws RequestException
-     * @throws Throwable
-     * @throws ConnectionException
-     */
     public function validateDgii(string $tenant, string $id)
     {
         $model = $this->repository->getById($id);

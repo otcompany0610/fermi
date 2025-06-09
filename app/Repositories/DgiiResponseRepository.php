@@ -18,20 +18,17 @@ class DgiiResponseRepository extends BaseRepository
         parent::__construct($model);
     }
 
-    /**
-     * @throws RequestException
-     * @throws Throwable
-     * @throws ConnectionException
-     */
     public function validateResponseInDGII(DgiiResponse|Model $model): ?DgiiResponse
     {
         if ($model->track_id === null && ! in_array($model->status, Status::pendingStatus())) {
             return null;
         }
 
-        $response = $this->DGIIAPIService->searchByTrackid($model->env, $model->xml->company_id, $model->track_id);
+        return $this->catchDGIIResponseError(function () use ($model) {
+            $response = $this->DGIIAPIService->searchByTrackid($model->env, $model->xml->company_id, $model->track_id);
 
-        return $this->updateDgiiResponse($model, $response);
+            return $this->updateDgiiResponse($model, $response);
+        }, $model);
     }
 
     private function updateDgiiResponse(DgiiResponse $model, array $response): DgiiResponse
@@ -49,18 +46,13 @@ class DgiiResponseRepository extends BaseRepository
         return $model;
     }
 
-    /**
-     * @throws RequestException
-     * @throws Throwable
-     * @throws ConnectionException
-     */
     public function sendToDGII(DgiiResponse|Model $model): ?DgiiResponse
     {
         if ($model->track_id !== null) {
             return null;
         }
 
-        try {
+        return $this->catchDGIIResponseError(function () use ($model) {
             $response = match ($model->xml->type) {
                 XmlType::ecf => $this->DGIIAPIService->sendECF($model->env, $model->xml->company_id, $model->xml?->signed_xml_path),
                 XmlType::acecf => $this->DGIIAPIService->sendACECF($model->env, $model->xml->company_id, $model->xml?->signed_xml_path),
@@ -68,6 +60,13 @@ class DgiiResponseRepository extends BaseRepository
             };
 
             return $this->updateDgiiResponse($model, $response);
+        }, $model);
+    }
+
+    public function catchDGIIResponseError(\Closure $closure, DgiiResponse|Model $model): ?DgiiResponse
+    {
+        try {
+            return $closure();
         } catch (RequestException $exception) {
             $model->update([
                 'response' => [
@@ -75,6 +74,28 @@ class DgiiResponseRepository extends BaseRepository
                     'response_code' => $exception->getCode(),
                     'body' => $exception->response->body(),
                     'response' => $exception->response->json(),
+                ],
+                'status' => Status::state5,
+            ]);
+
+            return $model;
+        } catch (ConnectionException $exception) {
+            $model->update([
+                'response' => [
+                    'error' => $exception->getMessage(),
+                    'timestamp' => now(),
+                ],
+                'status' => Status::state5,
+            ]);
+
+            return $model;
+        } catch (Throwable $exception) {
+            $model->update([
+                'response' => [
+                    'error' => $exception->getMessage(),
+                    'file' => $exception->getFile(),
+                    'line' => $exception->getLine(),
+                    'timestamp' => now(),
                 ],
                 'status' => Status::state5,
             ]);

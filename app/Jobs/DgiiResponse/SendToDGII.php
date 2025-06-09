@@ -42,7 +42,8 @@ class SendToDGII implements ShouldBeUnique, ShouldQueue
         app(DgiiResponseRepository::class)->sendToDGII($this->record);
 
         if ($this->record->xml->type == XmlType::ecf) {
-            ValidateInDGII::dispatch($this->record);
+            ValidateInDGII::dispatch($this->record)
+                ->delay(now()->addMinutes(1));
         }
     }
 }

@@ -32,6 +32,7 @@ class XmlController extends Controller
 
     /**
      * Store a newly created resource in storage.
+     *
      * @throws Throwable
      */
     public function store(StoreXmlRequest $request, string $tenant)
@@ -53,6 +54,7 @@ class XmlController extends Controller
 
     /**
      * Update the specified resource in storage.
+     *
      * @throws Throwable
      */
     public function update(UpdateXmlRequest $request, string $tenant, string $id)
