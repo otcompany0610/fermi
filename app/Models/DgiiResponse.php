@@ -12,7 +12,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Arr;
 
-#[ObservedBy([DgiiResponseObserver::class])]
 class DgiiResponse extends Model
 {
     use SoftDeletes;
