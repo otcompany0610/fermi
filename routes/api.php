@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Middleware\EnsureTenantIsValid;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Laravel\Passport\Http\Middleware\EnsureClientIsResourceOwner;
 

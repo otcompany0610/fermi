@@ -77,7 +77,8 @@ class CompanyPanelProvider extends PanelProvider
                 MenuItem::make()
                     ->label(__('Admin panel'))
                     ->url(fn (): string => route('filament.admin.pages.dashboard'))
-                    ->icon('heroicon-o-cog-6-tooth'),
+                    ->icon('heroicon-o-cog-6-tooth')
+                    ->visible(fn () => auth()->user()->isAdmin()),
             ]);
     }
 }
