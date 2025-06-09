@@ -3,29 +3,41 @@
 namespace App\Repositories;
 
 use App\Enums\XmlType;
+use App\Models\DgiiResponse;
 use App\Models\Xml;
+use DGII\API\Env;
+use DGII\API\Status;
 use DGII\Signer\DGIISigner;
 use DGII\XML\DGIIXMLManager;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
+use Throwable;
 
 class XmlRepository extends BaseRepository
 {
-    public function __construct(Xml $model)
+    public function __construct(Xml $model, protected CertRepository $certRepository)
     {
         parent::__construct($model);
     }
 
+    /**
+     * @throws Throwable
+     */
     public function store(array $data): Model
     {
         $model = new Xml($data);
 
         $this->signXML($model, $data['xml_data']);
 
+        $model->save();
+
         return $model;
     }
 
+    /**
+     * @throws Throwable
+     */
     public function update(int|string $id, array $data): Model
     {
         $model = $this->getById($id);
@@ -33,6 +45,8 @@ class XmlRepository extends BaseRepository
         $model->fill($data);
 
         $this->signXML($model, $data['xml_data']);
+
+        $model->save();
 
         return $model;
     }
@@ -47,6 +61,9 @@ class XmlRepository extends BaseRepository
             ->exists();
     }
 
+    /**
+     * @throws Throwable
+     */
     public function signXML(Xml|Model $model, ?array $xmlData = [], ?string $xmlContent = null, ?string $xmlName = null): string
     {
         if (! $xmlContent) {
@@ -62,7 +79,7 @@ class XmlRepository extends BaseRepository
             $xmlName = DGIIXMLManager::generateNameFromXML($xmlContent);
         }
 
-        $cert = app(CertRepository::class)->getCert($model->company_id);
+        $cert = $this->certRepository->getCert($model->company_id);
 
         $model->cert_id = $cert->id;
 
@@ -74,27 +91,7 @@ class XmlRepository extends BaseRepository
 
         $this->storageXML($model, $signedXml, $xmlName);
 
-        $model->save();
-
-        if (! DGIIXMLManager::validateXMLRFCE($xmlContent)) {
-            app(DgiiResponseRepository::class)->createDgiiResponseFromXml($model);
-        }
-
         return $signedXml;
-    }
-
-    public function signECFXML(Xml|Model $model, array $xmlData): void
-    {
-        $signedXml = $this->signXML($model, $xmlData);
-
-        if (DGIIXMLManager::validateXMLRFCE($signedXml)) {
-            $secondXml = $model->replicate(['type']);
-            $secondXml->type = XmlType::rfce;
-
-            $xmlData['CodigoSeguridadeCF'] = $model->security_code;
-            $this->signXML($secondXml, $xmlData);
-            app(DgiiResponseRepository::class)->createDgiiResponseFromXml($secondXml);
-        }
     }
 
     public function storageXML(Xml|Model $model, string $xml, string $xmlName): void
@@ -106,5 +103,13 @@ class XmlRepository extends BaseRepository
         $model->signed_xml_path = 'xmls/'.Str::uuid().'/'.$xmlName;
 
         \Storage::put($model->signed_xml_path, $xml);
+    }
+
+    public function createDgiiResponse(Xml|Model $model): DgiiResponse
+    {
+        return $model->dgiiResponse()->create([
+            'status' => Status::state1,
+            'env' => $model->company->dgii_env ?? Env::testecf,
+        ]);
     }
 }
