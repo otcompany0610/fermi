@@ -28,11 +28,7 @@ class XmlRepository extends BaseRepository
     {
         $model = new Xml($data);
 
-        $this->signXML($model, $data['xml_data']);
-
-        $model->save();
-
-        return $model;
+        return $this->saveOrFail($model, $data['xml_data']);
     }
 
     /**
@@ -44,9 +40,17 @@ class XmlRepository extends BaseRepository
 
         $model->fill($data);
 
-        $this->signXML($model, $data['xml_data']);
+        return $this->saveOrFail($model, $data['xml_data']);
+    }
 
-        $model->save();
+    /**
+     * @throws Throwable
+     */
+    public function saveOrFail(Xml|Model $model, array $xmlData): Model
+    {
+        $this->signXML($model, $xmlData);
+
+        $model->saveOrFail();
 
         return $model;
     }
@@ -66,7 +70,7 @@ class XmlRepository extends BaseRepository
      */
     public function signXML(Xml|Model $model, ?array $xmlData = [], ?string $xmlContent = null, ?string $xmlName = null): string
     {
-        if (! $xmlContent) {
+        if (!$xmlContent) {
             $xmlContent = match ($model->type) {
                 XmlType::ecf => DGIIXMLManager::generateECFXML($xmlData),
                 XmlType::arecf => DGIIXMLManager::generateARECFXML($xmlData),
@@ -75,7 +79,7 @@ class XmlRepository extends BaseRepository
             };
         }
 
-        if (! $xmlName) {
+        if (!$xmlName) {
             $xmlName = DGIIXMLManager::generateNameFromXML($xmlContent);
         }
 
@@ -96,11 +100,11 @@ class XmlRepository extends BaseRepository
 
     public function storageXML(Xml|Model $model, string $xml, string $xmlName): void
     {
-        if (! Str::endsWith(Str::lower($xmlName), '.xml')) {
+        if (!Str::endsWith(Str::lower($xmlName), '.xml')) {
             $xmlName .= '.xml';
         }
 
-        $model->signed_xml_path = 'xmls/'.Str::uuid().'/'.$xmlName;
+        $model->signed_xml_path = 'xmls/' . Str::uuid() . '/' . $xmlName;
 
         \Storage::put($model->signed_xml_path, $xml);
     }

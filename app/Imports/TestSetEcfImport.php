@@ -3,6 +3,7 @@
 namespace App\Imports;
 
 use App\DTOs\TestSetEcfArrayMapper;
+use App\Enums\InvoiceType;
 use App\Enums\XmlType;
 use App\Models\Xml;
 use App\Repositories\XmlRepository;
@@ -17,7 +18,9 @@ class TestSetEcfImport implements ToCollection
 {
     use FiltersTrait;
 
-    public function __construct(protected string $tenant) {}
+    public function __construct(protected string $tenant)
+    {
+    }
 
     /**
      * @throws Exception
@@ -27,7 +30,7 @@ class TestSetEcfImport implements ToCollection
     {
         $collection = $this->filterCollection($collection);
 
-        if (! $collection->first()?->has('CasoPrueba')) {
+        if (!$collection->first()?->has('CasoPrueba')) {
             throw new \RuntimeException(__('Not Found'));
         }
 
@@ -37,13 +40,22 @@ class TestSetEcfImport implements ToCollection
             $xmlRepository = app(XmlRepository::class);
 
             foreach ($collection as $item) {
-                $xml = new Xml([
+                $data = [
                     'type' => XmlType::ecf,
                     'company_id' => $company,
-                ]);
+                    'xml_data' => (new TestSetEcfArrayMapper)->map($item->toArray()),
+                ];
 
-                $convertedData = (new TestSetEcfArrayMapper)->map($item->toArray());
-                $xmlRepository->signECFXML($xml, $convertedData);
+                $model = $xmlRepository->store($data);
+
+                if (
+                    $data['IdDoc']['TipoeCF'] === InvoiceType::consumeInvoice &&
+                    (float)$data['Totales']['MontoTotal'] >= config('dgii.rules.fc_limit')
+                ) {
+                    $data['type'] = XmlType::rfce;
+                    $data['xml_data']['CodigoSeguridadeCF'] = $model->security_code;
+                    $xmlRepository->store($data);
+                }
             }
         });
     }
