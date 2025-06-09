@@ -4,9 +4,13 @@ namespace DGII\XML;
 
 use Carbon\Carbon;
 use Illuminate\Support\Str;
+use Throwable;
 
 class XMLManager
 {
+    /**
+     * @throws Throwable
+     */
     public function generateECFXML(array $data): string
     {
         $tipoECF = (int) ($data['IdDoc']['TipoeCF'] ?? 0);
@@ -31,16 +35,25 @@ class XMLManager
         return view('dgii::ecf.'.$views[$tipoECF], $data)->render();
     }
 
+    /**
+     * @throws Throwable
+     */
     public function generateACECFXML(array $data): string
     {
         return view('dgii::acecf', $data)->render();
     }
 
+    /**
+     * @throws Throwable
+     */
     public function generateARECFXML(array $data): string
     {
         return view('dgii::arecf', $data)->render();
     }
 
+    /**
+     * @throws Throwable
+     */
     public function generateRFCEXML(array $data): string
     {
         return view('dgii::rfce_32', $data)->render();
@@ -91,22 +104,6 @@ class XMLManager
         }
 
         return null;
-    }
-
-    public function getTotalFromXML(string $xml): ?string
-    {
-        $xml = simplexml_load_string($xml);
-
-        if (! empty($xml?->Encabezado?->Totales)) {
-            return (string) $xml?->Encabezado?->Totales?->MontoTotal;
-        }
-
-        return null;
-    }
-
-    public function validateXMLRFCE(string $xml): bool
-    {
-        return str_starts_with($this->getSequenceNumberFromXML($xml), 'E32') && $this->getTotalFromXML($xml) <= config('dgii.rules.fc_limit');
     }
 
     public function getSignatureDateFromSignedXML(string $xml): Carbon|string
