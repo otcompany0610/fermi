@@ -11,6 +11,11 @@ class SearchTrackid extends Page
 
     protected static string $view = 'filament.pages.tenancy.search-trackid';
 
+    public static function canAccess(): bool
+    {
+        return auth()->user()->isAdmin();
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('Search').' '.__('Track id');

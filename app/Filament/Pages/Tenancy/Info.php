@@ -10,6 +10,11 @@ class Info extends Page
 
     protected static string $view = 'filament.pages.tenancy.info';
 
+    public static function canAccess(): bool
+    {
+        return auth()->user()->isAdmin();
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('Details');
