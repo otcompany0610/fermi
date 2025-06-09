@@ -2,7 +2,7 @@
 
 namespace App\Observers;
 
-use App\Jobs\DgiiResponse\SendToDGII;
+use App\Jobs\SendToDGII;
 use App\Models\Xml;
 use App\Repositories\XmlRepository;
 

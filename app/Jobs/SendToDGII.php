@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Jobs\DgiiResponse;
+namespace App\Jobs;
 
 use App\Enums\XmlType;
 use App\Models\DgiiResponse;

@@ -6,7 +6,7 @@ use App\Enums\XmlType;
 use App\Filament\Resources\XmlResource;
 use App\Imports\TestSetAcecfImport;
 use App\Imports\TestSetImport;
-use App\Jobs\DgiiResponse\SendPendingRequestToDGII;
+use App\Jobs\SendPendingRequestToDGII;
 use App\Models\Xml;
 use App\Repositories\XmlRepository;
 use App\Services\FilamentService;
