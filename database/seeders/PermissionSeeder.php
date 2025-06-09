@@ -21,7 +21,7 @@ class PermissionSeeder extends Seeder
         foreach (Model::cases() as $model) {
             foreach (Action::cases() as $action) {
                 foreach ($guards as $key => $guard) {
-                    app(Permission::class)->findOrCreate("{$model->value} {$action->value}");
+                    app(Permission::class)->findOrCreate(combine_permissions($model, $action));
                 }
             }
         }

@@ -2,6 +2,8 @@
 
 namespace App\Policies;
 
+use App\Enums\Action;
+use App\Enums\Model;
 use App\Models\Company;
 use App\Models\User;
 use Illuminate\Auth\Access\Response;
@@ -25,7 +27,7 @@ class CompanyPolicy
      */
     public function viewAny(User $user): bool
     {
-        return false;
+        return $user->hasPermissionTo(combine_permissions(Model::USER, Action::VIEW_ANY));
     }
 
     /**
@@ -33,7 +35,7 @@ class CompanyPolicy
      */
     public function view(User $user, Company $company): bool
     {
-        return false;
+        return $user->hasPermissionTo(combine_permissions(Model::USER, Action::VIEW));
     }
 
     /**
@@ -41,7 +43,7 @@ class CompanyPolicy
      */
     public function create(User $user): bool
     {
-        return false;
+        return $user->hasPermissionTo(combine_permissions(Model::USER, Action::CREATE));
     }
 
     /**
@@ -49,7 +51,7 @@ class CompanyPolicy
      */
     public function update(User $user, Company $company): bool
     {
-        return false;
+        return $user->hasPermissionTo(combine_permissions(Model::USER, Action::UPDATE));
     }
 
     /**
@@ -57,7 +59,7 @@ class CompanyPolicy
      */
     public function delete(User $user, Company $company): bool
     {
-        return false;
+        return $user->hasPermissionTo(combine_permissions(Model::USER, Action::DELETE));
     }
 
     /**
@@ -65,7 +67,7 @@ class CompanyPolicy
      */
     public function restore(User $user, Company $company): bool
     {
-        return false;
+        return $user->hasPermissionTo(combine_permissions(Model::USER, Action::RESTORE));
     }
 
     /**
@@ -73,6 +75,6 @@ class CompanyPolicy
      */
     public function forceDelete(User $user, Company $company): bool
     {
-        return false;
+        return $user->hasPermissionTo(combine_permissions(Model::USER, Action::FORCE_DELETE));
     }
 }
