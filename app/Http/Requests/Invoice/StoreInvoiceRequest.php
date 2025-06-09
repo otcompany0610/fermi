@@ -36,6 +36,8 @@ class StoreInvoiceRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'company_id' => ['required', 'uuid'],
+
             'sequence_number' => ['required', 'string', 'size:13', new SequenceConsumed($this->tenant)],
             'total_amount' => ['required', 'numeric', 'min:0'],
 

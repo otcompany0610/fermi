@@ -3,30 +3,36 @@
 namespace App\Repositories;
 
 use App\DTOs\InvoiceArrayMapper;
+use App\Enums\InvoiceType;
 use App\Enums\XmlType;
 use App\Models\Invoice;
 use App\Models\Xml;
 use App\Services\DGIIAPIService;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 use Throwable;
 
 class InvoiceRepository extends BaseRepository
 {
-    public function __construct(Invoice $model)
+    public function __construct(Invoice $model, protected XmlRepository $xmlRepository, protected DGIIAPIService $DGIIAPIService)
     {
         parent::__construct($model);
     }
 
-    public function updateXmlFromInvoice(Invoice|Model $model): void
+    /**
+     * @throws Throwable
+     */
+    public function store(array $data): Model
     {
-        $xml = $model->xml;
+        return DB::transaction(function () use ($data) {
+            $model = parent::store($data);
 
-        if ($xml->type === XmlType::rfce) {
-            $xml->type = XmlType::ecf;
-        }
+            $model->lines()->createMany($data['lines']);
 
-        $convertedData = (new InvoiceArrayMapper)->map($model);
-        app(XmlRepository::class)->signECFXML($xml, $convertedData);
+            $this->createXmlFromInvoice($model);
+
+            return $model;
+        });
     }
 
     /**
@@ -34,26 +40,33 @@ class InvoiceRepository extends BaseRepository
      */
     public function createXmlFromInvoice(Invoice|Model $model): void
     {
-        $model->xml = new Xml([
+        $data = [
             'company_id' => $model->company_id,
             'invoice_id' => $model->id,
             'type' => XmlType::ecf,
-        ]);
+            'xml_data' => (new InvoiceArrayMapper)->map($model),
+        ];
 
-        $this->updateXmlFromInvoice($model);
+        $xml = $this->xmlRepository->store($data);
+
+        if ($model->type === InvoiceType::consumeInvoice && $model->total_amount >= config('dgii.rules.fc_limit')) {
+            $data['type'] = XmlType::rfce;
+            $data['xml_data']['CodigoSeguridadeCF'] = $xml->security_code;
+            $this->xmlRepository->store($data);
+        }
     }
 
     public function getDGIIQRLink(Invoice $model): ?string
     {
         return $model?->signed_xml_source ?
-            app(DGIIAPIService::class)->getRFCEQRLink(
+            $this->DGIIAPIService->getRFCEQRLink(
                 $model?->company->dgii_env,
                 $model?->company->identification,
                 $model?->sequence_number,
                 $model?->total_amount,
                 $model?->security_code,
             ) :
-            app(DGIIAPIService::class)->getQRLink(
+            $this->DGIIAPIService->getQRLink(
                 $model?->company->dgii_env,
                 $model?->company->identification,
                 $model?->sequence_number,

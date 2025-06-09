@@ -6,6 +6,7 @@ use App\Enums\XmlType;
 use App\Http\Controllers\DgiiResponseController;
 use App\Models\DgiiResponse;
 use App\Repositories\DgiiResponseRepository;
+use App\Repositories\XmlRepository;
 use App\Services\FilamentService;
 use DGII\API\Env;
 use DGII\API\Status;
@@ -80,7 +81,7 @@ class DgiiResponsesRelationManager extends RelationManager
                     ->requiresConfirmation()
                     ->action(function () {
                         app(FilamentService::class)->showProcessNotification(function () {
-                            app(DgiiResponseRepository::class)->createDgiiResponseFromXml($this->ownerRecord);
+                            app(XmlRepository::class)->createDgiiResponse($this->ownerRecord);
                         });
                     }),
             ])

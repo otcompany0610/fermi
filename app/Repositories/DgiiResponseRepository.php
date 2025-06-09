@@ -20,14 +20,6 @@ class DgiiResponseRepository extends BaseRepository
         parent::__construct($model);
     }
 
-    public function createDgiiResponseFromXml(Xml|Model $xml): DgiiResponse
-    {
-        return $xml->dgiiResponse()->create([
-            'status' => Status::state1,
-            'env' => $xml->company->dgii_env ?? Env::testecf,
-        ]);
-    }
-
     /**
      * @throws RequestException
      * @throws Throwable
