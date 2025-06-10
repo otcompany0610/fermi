@@ -18,23 +18,6 @@ class ViewUser extends ViewRecord
     {
         return [
             Actions\EditAction::make(),
-            Actions\Action::make('reset_password')
-                ->color('warning')
-                ->translateLabel()
-                ->form([
-                    TextInput::make('password')
-                        ->default(Str::random())
-                        ->required()
-                        ->translateLabel(),
-                ])
-                ->action(function ($record, array $data) {
-                    $record->update(['password' => Hash::make($data['password'])]);
-
-                    Notification::make()
-                        ->title(__('Password changed'))
-                        ->warning()
-                        ->send();
-                }),
         ];
     }
 }
