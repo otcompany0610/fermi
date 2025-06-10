@@ -22,7 +22,7 @@ class EnsureWhitelist
         $ip = $request->ip();
 
         if (! Whitelist::where('ip_address', $ip)->where('company_id', $tenant)->exists()) {
-            throw new AuthorizationException(__('Unauthorized'));
+            throw new AuthorizationException($ip .' '. __('Unauthorized'));
         }
 
         return $next($request);
