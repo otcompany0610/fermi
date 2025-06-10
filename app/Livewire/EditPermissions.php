@@ -5,13 +5,12 @@ namespace App\Livewire;
 use App\Enums\Action;
 use App\Enums\Model;
 use App\Models\User;
-use Filament\Notifications\Notification;
-use Livewire\Component;
+use Filament\Forms;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
-use Filament\Forms;
 use Filament\Forms\Form;
-use Spatie\Permission\Models\Permission;
+use Filament\Notifications\Notification;
+use Livewire\Component;
 
 class EditPermissions extends Component implements HasForms
 {
@@ -36,7 +35,7 @@ class EditPermissions extends Component implements HasForms
             $modelFields = [];
 
             foreach (Action::cases() as $action) {
-                $modelFields[] = Forms\Components\Toggle::make($model->value . '.' . $action->value)
+                $modelFields[] = Forms\Components\Toggle::make($model->value.'.'.$action->value)
                     ->label($action->getLabel())
                     ->default($this->user->hasPermissionTo(combine_permissions($model, $action)));
             }
@@ -59,7 +58,7 @@ class EditPermissions extends Component implements HasForms
             foreach ($permissions as $permission => $value) {
                 if ($value) {
                     $this->user->givePermissionTo(combine_permissions($model, $permission));
-                }else{
+                } else {
                     $this->user->revokePermissionTo(combine_permissions($model, $permission));
                 }
             }

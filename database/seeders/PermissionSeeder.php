@@ -4,8 +4,6 @@ namespace Database\Seeders;
 
 use App\Enums\Action;
 use App\Enums\Model;
-use App\Enums\Role;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 

@@ -34,10 +34,6 @@ class ClientResource extends Resource
                 Infolists\Components\TextEntry::make('id')
                     ->label(__('Client id'))
                     ->copyable(),
-                Infolists\Components\TextEntry::make('secret')
-                    ->label(__('Client secret'))
-                    ->copyable()
-                    ->columnSpanFull(),
             ]);
     }
 

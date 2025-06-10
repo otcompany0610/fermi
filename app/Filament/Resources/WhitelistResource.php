@@ -3,7 +3,6 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\WhitelistResource\Pages;
-use App\Filament\Resources\WhitelistResource\RelationManagers;
 use App\Models\Whitelist;
 use Filament\Forms;
 use Filament\Forms\Form;

@@ -2,7 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Whitelist;
 use Closure;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -19,7 +21,9 @@ class EnsureWhitelist
 
         $ip = $request->ip();
 
-        dd($ip);
+        if (! Whitelist::where('ip_address', $ip)->where('company_id', $tenant)->exists()) {
+            throw new AuthorizationException(__('Unauthorized'));
+        }
 
         return $next($request);
     }

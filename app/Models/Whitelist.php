@@ -11,7 +11,7 @@ class Whitelist extends Model
     use SoftDeletes;
 
     protected $fillable = [
-        'ip_address','company_id',
+        'ip_address', 'company_id',
     ];
 
     public function company(): BelongsTo
