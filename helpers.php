@@ -1,6 +1,6 @@
 <?php
 
-if (!function_exists('number_to_uuid')) {
+if (!function_exists('combine_permissions')) {
     function combine_permissions(\App\Enums\Model|string $model, \App\Enums\Action|string $action): string
     {
         if (is_string($model)) {
