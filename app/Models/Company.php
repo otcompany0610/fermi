@@ -36,6 +36,11 @@ class Company extends Model implements HasCurrentTenantLabel
         return $this->hasMany(Cert::class);
     }
 
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class);
+    }
+
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class);
