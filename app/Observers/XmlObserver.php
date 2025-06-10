@@ -2,6 +2,8 @@
 
 namespace App\Observers;
 
+use App\Enums\InvoiceType;
+use App\Enums\XmlType;
 use App\Jobs\SendToDGII;
 use App\Models\Xml;
 use App\Repositories\XmlRepository;
@@ -15,7 +17,9 @@ class XmlObserver
      */
     public function created(Xml $xml): void
     {
-        $dgiiResponse = $this->repository->createDgiiResponse($xml);
+        if ($xml->type === XmlType::ecf && $xml->invoice->type === InvoiceType::consumeInvoice && $xml->invoice->total_amount >= config('dgii.rules.fc_limit')) {
+            $dgiiResponse = $this->repository->createDgiiResponse($xml);
+        }
 
         if ($xml->company->auto_send_dgii) {
             SendToDGII::dispatch($dgiiResponse);
