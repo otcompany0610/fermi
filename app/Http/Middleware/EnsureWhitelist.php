@@ -13,7 +13,7 @@ class EnsureWhitelist
     /**
      * Handle an incoming request.
      *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
+     * @param \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response) $next
      */
     public function handle(Request $request, Closure $next): Response
     {
@@ -21,8 +21,8 @@ class EnsureWhitelist
 
         $ip = $request->ip();
 
-        if (! Whitelist::where('ip_address', $ip)->where('company_id', $tenant)->exists()) {
-            throw new AuthorizationException($ip .' '. __('Unauthorized'));
+        if (!Whitelist::where('ip_address', $ip)->where('company_id', $tenant)->exists()) {
+            throw new AuthorizationException(__('IP') . ' ' . $ip . ' ' . __('Unauthorized'));
         }
 
         return $next($request);

@@ -23,7 +23,7 @@ class ViewInvoice extends ViewRecord
             Actions\Action::make('download_pdf')
                 ->color('gray')
                 ->label(__('Download :name', ['name' => __('PDF')]))
-                ->url(fn ($record): string => route('filament.company.resources.invoices.download', [
+                ->url(fn($record): string => route('filament.company.resources.invoices.download', [
                     'tenant' => $record->company_id,
                     'id' => $record->id,
                 ]))
@@ -31,18 +31,18 @@ class ViewInvoice extends ViewRecord
             Actions\Action::make('xml')
                 ->color('gray')
                 ->label(__('Go to page :page', ['page' => __('XML')]))
-                ->visible(fn ($record) => $record?->xml)
-                ->url(fn ($record): string => route('filament.company.resources.xmls.edit', [
+                ->visible(fn($record) => $record?->xml)
+                ->url(fn($record): string => route('filament.company.resources.xmls.edit', [
                     'tenant' => $record->company_id,
                     'record' => $record->xml,
                 ]))
-                ->visible(fn ($record) => auth()->user()->hasPermissionTo(combine_permissions(Model::XML, Action::VIEW)))
+                ->visible(fn($record) => auth()->user()->can('view', $record))
                 ->openUrlInNewTab(),
 
             Actions\Action::make('view_dgii')
                 ->color('gray')
                 ->label(__('View in DGII'))
-                ->url(fn ($record): ?string => $record?->dgii_qr_url)
+                ->url(fn($record): ?string => $record?->dgii_qr_url)
                 ->openUrlInNewTab(),
         ];
     }
@@ -103,14 +103,14 @@ class ViewInvoice extends ViewRecord
                     ->columnSpan(['lg' => 2]),
 
                 Infolists\Components\Group::make()
-                    ->visible(fn ($record) => $record?->xml?->dgiiResponse)
+                    ->visible(fn($record) => $record?->xml?->dgiiResponse)
                     ->schema([
                         Infolists\Components\Section::make()
                             ->schema([
                                 Infolists\Components\TextEntry::make('xml.dgiiResponse.status')
                                     ->label(__('Last DGII response'))
                                     ->badge()
-                                    ->color(fn (Status $state): string => match ($state) {
+                                    ->color(fn(Status $state): string => match ($state) {
                                         Status::state1, Status::state2 => 'warning',
                                         Status::state3, Status::state4 => 'success',
                                         Status::state5 => 'danger',
@@ -118,7 +118,7 @@ class ViewInvoice extends ViewRecord
                                 Infolists\Components\TextEntry::make('xml.dgiiResponse.env')
                                     ->label(__('DGII services environment'))
                                     ->badge()
-                                    ->color(fn (Env $state): string => match ($state) {
+                                    ->color(fn(Env $state): string => match ($state) {
                                         Env::testecf => 'success',
                                         Env::certecf => 'warning',
                                         Env::ecf => 'danger',
@@ -138,13 +138,13 @@ class ViewInvoice extends ViewRecord
                                     ->translateLabel(),
                                 Infolists\Components\TextEntry::make('payment_deadline')
                                     ->translateLabel()
-                                    ->visible(fn ($record): bool => $record->payment_deadline != null)
+                                    ->visible(fn($record): bool => $record->payment_deadline != null)
                                     ->date(),
                             ])
                             ->columns(2),
 
                         Infolists\Components\Section::make(__('It affects'))
-                            ->visible(fn ($record): bool => $record->modification_code != null)
+                            ->visible(fn($record): bool => $record->modification_code != null)
                             ->schema([
                                 Infolists\Components\TextEntry::make('modification_code')
                                     ->translateLabel(),
