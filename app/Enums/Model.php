@@ -2,6 +2,8 @@
 
 namespace App\Enums;
 
+use App\Models\Whitelist;
+
 enum Model: string
 {
 //    case USER = 'user';
@@ -20,6 +22,8 @@ enum Model: string
 //
 //    case DGII_RESPONSE = 'dgii-response';
 
+    case WHITELIST = 'whitelist';
+
     public function getLabel(): string
     {
         return match ($this) {
@@ -31,6 +35,7 @@ enum Model: string
             self::CERT => __('Certificate'),
 //            self::DGII_TOKEN => __('DGII Token'),
 //            self::DGII_RESPONSE => __('DGII Response'),
+            self::WHITELIST => __('Whitelist'),
         };
     }
 }

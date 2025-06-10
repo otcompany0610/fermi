@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages\Tenancy;
 
+use App\Filament\Admin\Resources\UserResource\RelationManagers\CompaniesRelationManager;
 use DGII\API\Env;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Checkbox;

@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Enums\Role;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -17,6 +16,6 @@ class AdminUserSeeder extends Seeder
             'username' => 'admin',
         ]);
 
-        $user->assignRole(Role::ADMIN);
+        $user->assignRole(\App\Enums\Role::ADMIN);
     }
 }
