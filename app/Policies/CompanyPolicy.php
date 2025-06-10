@@ -27,7 +27,7 @@ class CompanyPolicy
      */
     public function viewAny(User $user): bool
     {
-        return $user->hasPermissionTo(combine_permissions(Model::USER, Action::VIEW_ANY));
+        return $user->hasPermissionTo(combine_permissions(Model::COMPANY, Action::VIEW_ANY));
     }
 
     /**
@@ -35,7 +35,7 @@ class CompanyPolicy
      */
     public function view(User $user, Company $company): bool
     {
-        return $user->hasPermissionTo(combine_permissions(Model::USER, Action::VIEW));
+        return $user->hasPermissionTo(combine_permissions(Model::COMPANY, Action::VIEW));
     }
 
     /**
@@ -43,7 +43,7 @@ class CompanyPolicy
      */
     public function create(User $user): bool
     {
-        return $user->hasPermissionTo(combine_permissions(Model::USER, Action::CREATE));
+        return $user->hasPermissionTo(combine_permissions(Model::COMPANY, Action::CREATE));
     }
 
     /**
@@ -51,7 +51,7 @@ class CompanyPolicy
      */
     public function update(User $user, Company $company): bool
     {
-        return $user->hasPermissionTo(combine_permissions(Model::USER, Action::UPDATE));
+        return $user->hasPermissionTo(combine_permissions(Model::COMPANY, Action::UPDATE));
     }
 
     /**
@@ -59,7 +59,7 @@ class CompanyPolicy
      */
     public function delete(User $user, Company $company): bool
     {
-        return $user->hasPermissionTo(combine_permissions(Model::USER, Action::DELETE));
+        return $user->hasPermissionTo(combine_permissions(Model::COMPANY, Action::DELETE));
     }
 
     /**
@@ -67,7 +67,7 @@ class CompanyPolicy
      */
     public function restore(User $user, Company $company): bool
     {
-        return $user->hasPermissionTo(combine_permissions(Model::USER, Action::RESTORE));
+        return $user->hasPermissionTo(combine_permissions(Model::COMPANY, Action::RESTORE));
     }
 
     /**
@@ -75,6 +75,6 @@ class CompanyPolicy
      */
     public function forceDelete(User $user, Company $company): bool
     {
-        return $user->hasPermissionTo(combine_permissions(Model::USER, Action::FORCE_DELETE));
+        return $user->hasPermissionTo(combine_permissions(Model::COMPANY, Action::FORCE_DELETE));
     }
 }

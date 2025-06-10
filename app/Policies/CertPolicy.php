@@ -34,7 +34,7 @@ class CertPolicy
     /**
      * Determine whether the user can view the model.
      */
-    public function view(User $user, Company $company): bool
+    public function view(User $user, Cert $cert): bool
     {
         return $user->hasPermissionTo(combine_permissions(Model::CERT, Action::VIEW));
     }
@@ -50,7 +50,7 @@ class CertPolicy
     /**
      * Determine whether the user can update the model.
      */
-    public function update(User $user, Company $company): bool
+    public function update(User $user, Cert $cert): bool
     {
         return $user->hasPermissionTo(combine_permissions(Model::CERT, Action::UPDATE));
     }
@@ -58,7 +58,7 @@ class CertPolicy
     /**
      * Determine whether the user can delete the model.
      */
-    public function delete(User $user, Company $company): bool
+    public function delete(User $user, Cert $cert): bool
     {
         return $user->hasPermissionTo(combine_permissions(Model::CERT, Action::DELETE));
     }
@@ -66,7 +66,7 @@ class CertPolicy
     /**
      * Determine whether the user can restore the model.
      */
-    public function restore(User $user, Company $company): bool
+    public function restore(User $user, Cert $cert): bool
     {
         return $user->hasPermissionTo(combine_permissions(Model::CERT, Action::RESTORE));
     }
@@ -74,7 +74,7 @@ class CertPolicy
     /**
      * Determine whether the user can permanently delete the model.
      */
-    public function forceDelete(User $user, Company $company): bool
+    public function forceDelete(User $user, Cert $cert): bool
     {
         return $user->hasPermissionTo(combine_permissions(Model::CERT, Action::FORCE_DELETE));
     }
