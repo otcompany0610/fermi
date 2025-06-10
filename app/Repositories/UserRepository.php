@@ -12,11 +12,4 @@ class UserRepository extends BaseRepository
     {
         parent::__construct($model);
     }
-
-    public function setModelsPermissions(User|Model $user, array $permissions)
-    {
-        foreach ($permissions as $model => $permission) {
-            $user->syncPermissions();
-        }
-    }
 }
