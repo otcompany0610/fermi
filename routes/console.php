@@ -1,6 +1,6 @@
 <?php
 
-use App\Jobs\DgiiResponse\SendPendingRequestToDGII;
+use App\Jobs\SendPendingRequestToDGII;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 

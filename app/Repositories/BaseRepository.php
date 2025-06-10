@@ -9,9 +9,10 @@ class BaseRepository
 {
     public function __construct(
         protected Model $model {
-            get {
-                return $this->model;
-            }
+            get
+    {
+        return $this->model;
+    }
             set(Model $value) {
                 $this->model = $value;
             }
@@ -34,7 +35,7 @@ class BaseRepository
     {
         $builder = $this->model->newQuery();
 
-        if (!empty($relations)) {
+        if (! empty($relations)) {
             $builder->with($relations);
         }
 

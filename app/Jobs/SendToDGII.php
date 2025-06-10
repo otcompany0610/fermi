@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Jobs\DgiiResponse;
+namespace App\Jobs;
 
 use App\Enums\XmlType;
 use App\Models\DgiiResponse;
@@ -41,7 +41,7 @@ class SendToDGII implements ShouldBeUnique, ShouldQueue
     {
         app(DgiiResponseRepository::class)->sendToDGII($this->record);
 
-        if ($this->record->xml->type == XmlType::ecf) {
+        if ($this->record->xml->type === XmlType::ecf) {
             ValidateInDGII::dispatch($this->record);
         }
     }

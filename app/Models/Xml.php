@@ -3,19 +3,22 @@
 namespace App\Models;
 
 use App\Enums\XmlType;
+use App\Observers\XmlObserver;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+#[ObservedBy([XmlObserver::class])]
 class Xml extends Model
 {
     use SoftDeletes;
 
     protected $fillable = [
-        'signed_xml_path', 'security_code',
-        'signature_date', 'sequence_number', 'company_id', 'type', 'cert_id', 'invoice_id',
+        'signed_xml_path', 'security_code', 'signature_date', 'sequence_number',
+        'company_id', 'type', 'cert_id', 'invoice_id',
     ];
 
     protected $hidden = [

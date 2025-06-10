@@ -11,6 +11,11 @@ class SearchSequenceNumber extends Page
 
     protected static string $view = 'filament.pages.tenancy.search-sequence-number';
 
+    public static function canAccess(): bool
+    {
+        return auth()->user()->isAdmin();
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('Search').' '.__('Sequence number');

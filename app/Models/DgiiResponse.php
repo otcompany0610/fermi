@@ -2,17 +2,14 @@
 
 namespace App\Models;
 
-use App\Observers\DgiiResponseObserver;
 use DGII\API\Env;
 use DGII\API\Status;
-use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Arr;
 
-#[ObservedBy([DgiiResponseObserver::class])]
 class DgiiResponse extends Model
 {
     use SoftDeletes;

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Jobs\DgiiResponse;
+namespace App\Jobs;
 
 use App\Models\DgiiResponse;
 use DGII\API\Status;

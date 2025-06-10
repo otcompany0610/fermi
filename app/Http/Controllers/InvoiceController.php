@@ -11,6 +11,7 @@ use App\Repositories\XmlRepository;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Http\Discovery\Exception\NotFoundException;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
+use Throwable;
 
 class InvoiceController extends Controller
 {
@@ -28,6 +29,8 @@ class InvoiceController extends Controller
 
     /**
      * Store a newly created resource in storage.
+     *
+     * @throws Throwable
      */
     public function store(StoreInvoiceRequest $request, string $tenant)
     {

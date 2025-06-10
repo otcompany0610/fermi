@@ -67,12 +67,6 @@ class UserResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('name')
-                    ->searchable()
-                    ->translateLabel(),
-                Tables\Columns\TextColumn::make('email')
-                    ->searchable()
-                    ->translateLabel(),
                 Tables\Columns\TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
@@ -87,6 +81,12 @@ class UserResource extends Resource
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true)
+                    ->translateLabel(),
+                Tables\Columns\TextColumn::make('name')
+                    ->searchable()
+                    ->translateLabel(),
+                Tables\Columns\TextColumn::make('email')
+                    ->searchable()
                     ->translateLabel(),
                 Tables\Columns\TextColumn::make('username')
                     ->searchable()
@@ -125,6 +125,7 @@ class UserResource extends Resource
             'create' => Pages\CreateUser::route('/create'),
             'view' => Pages\ViewUser::route('/{record}'),
             'edit' => Pages\EditUser::route('/{record}/edit'),
+            'edit-permissions' => Pages\EditPermissions::route('/{record}/edit-permissions'),
         ];
     }
 

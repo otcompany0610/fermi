@@ -301,6 +301,8 @@ class InvoiceResource extends Resource
             ->filters([
                 CreatedAtFilter::make(),
 
+                Tables\Filters\TrashedFilter::make(),
+
                 SelectFilter::make('type')
                     ->translateLabel()
                     ->options(function () {
