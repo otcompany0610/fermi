@@ -36,8 +36,8 @@ class AppServiceProvider extends ServiceProvider
             Route::put("$uri/{id}/restore", [$controller, 'restore'])->name("$uri.restore");
         });
 
-        Passport::tokensExpireIn(CarbonInterval::seconds(30));
-        Passport::refreshTokensExpireIn(CarbonInterval::seconds(30));
-        Passport::personalAccessTokensExpireIn(CarbonInterval::seconds(30));
+        Passport::tokensExpireIn(CarbonInterval::minutes());
+        Passport::refreshTokensExpireIn(CarbonInterval::minutes());
+        Passport::personalAccessTokensExpireIn(CarbonInterval::minutes());
     }
 }
