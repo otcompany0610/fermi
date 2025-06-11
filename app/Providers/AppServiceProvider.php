@@ -35,9 +35,5 @@ class AppServiceProvider extends ServiceProvider
             Route::delete("$uri/{id}", [$controller, 'destroy'])->name("$uri.destroy");
             Route::put("$uri/{id}/restore", [$controller, 'restore'])->name("$uri.restore");
         });
-
-        Passport::tokensExpireIn(CarbonInterval::minutes());
-        Passport::refreshTokensExpireIn(CarbonInterval::minutes());
-        Passport::personalAccessTokensExpireIn(CarbonInterval::minutes());
     }
 }

@@ -36,11 +36,13 @@ class SendPendingRequestToDGII implements ShouldQueue
             });
         }
 
-        $builder->each(function (DgiiResponse $dgiiResponse) {
-            if ($dgiiResponse->track_id === null) {
-                SendToDGII::dispatch($dgiiResponse);
-            } else {
-                ValidateInDGII::dispatch($dgiiResponse);
+        $builder->chunk(50, function ($dgiiResponses) {
+            foreach ($dgiiResponses as $dgiiResponse) {
+                if ($dgiiResponse->track_id === null) {
+                    SendToDGII::dispatch($dgiiResponse);
+                } else {
+                    ValidateInDGII::dispatch($dgiiResponse);
+                }
             }
         });
     }
