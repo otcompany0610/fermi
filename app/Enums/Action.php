@@ -4,19 +4,19 @@ namespace App\Enums;
 
 enum Action: string
 {
-    CASE VIEW_ANY = 'view-any';
+    case VIEW_ANY = 'view-any';
 
-    CASE VIEW = 'view';
+    case VIEW = 'view';
 
-    CASE CREATE = 'create';
+    case CREATE = 'create';
 
-    CASE UPDATE = 'update';
+    case UPDATE = 'update';
 
-    CASE DELETE = 'delete';
+    case DELETE = 'delete';
 
-    CASE RESTORE = 'restore';
+    case RESTORE = 'restore';
 
-    CASE FORCE_DELETE = 'force-delete';
+    case FORCE_DELETE = 'force-delete';
 
     public function getLabel(): string
     {

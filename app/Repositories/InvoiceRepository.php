@@ -48,11 +48,13 @@ class InvoiceRepository extends BaseRepository
 
         $xml = $this->xmlRepository->store($data);
 
-        if ($model->type === InvoiceType::consumeInvoice && $model->total_amount >= config('dgii.rules.fc_limit')) {
+        if ($model->type === InvoiceType::consumeInvoice && $model->total_amount <= config('dgii.rules.fc_limit')) {
             $data['type'] = XmlType::rfce;
             $data['xml_data']['CodigoSeguridadeCF'] = $xml->security_code;
-            $this->xmlRepository->store($data);
+            $xml = $this->xmlRepository->store($data);
         }
+
+        $this->xmlRepository->createDgiiResponse($xml);
     }
 
     public function getDGIIQRLink(Invoice $model): ?string

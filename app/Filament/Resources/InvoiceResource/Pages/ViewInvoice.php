@@ -36,7 +36,7 @@ class ViewInvoice extends ViewRecord
                     'tenant' => $record->company_id,
                     'record' => $record->xml,
                 ]))
-                ->visible(fn($record) => auth()->user()->hasPermissionTo(combine_permissions(Model::XML, Action::VIEW)))
+                ->visible(fn($record) => auth()->user()->can('view', $record))
                 ->openUrlInNewTab(),
 
             Actions\Action::make('view_dgii')

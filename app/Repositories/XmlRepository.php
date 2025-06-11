@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Enums\XmlType;
+use App\Jobs\SendToDGII;
 use App\Models\DgiiResponse;
 use App\Models\Xml;
 use DGII\API\Env;
@@ -70,7 +71,7 @@ class XmlRepository extends BaseRepository
      */
     public function signXML(Xml|Model $model, ?array $xmlData = [], ?string $xmlContent = null, ?string $xmlName = null): string
     {
-        if (! $xmlContent) {
+        if (!$xmlContent) {
             $xmlContent = match ($model->type) {
                 XmlType::ecf => DGIIXMLManager::generateECFXML($xmlData),
                 XmlType::arecf => DGIIXMLManager::generateARECFXML($xmlData),
@@ -79,7 +80,7 @@ class XmlRepository extends BaseRepository
             };
         }
 
-        if (! $xmlName) {
+        if (!$xmlName) {
             $xmlName = DGIIXMLManager::generateNameFromXML($xmlContent);
         }
 
@@ -100,20 +101,24 @@ class XmlRepository extends BaseRepository
 
     public function storageXML(Xml|Model $model, string $xml, string $xmlName): void
     {
-        if (! Str::endsWith(Str::lower($xmlName), '.xml')) {
+        if (!Str::endsWith(Str::lower($xmlName), '.xml')) {
             $xmlName .= '.xml';
         }
 
-        $model->signed_xml_path = 'xmls/'.Str::uuid().'/'.$xmlName;
+        $model->signed_xml_path = 'xmls/' . Str::uuid() . '/' . $xmlName;
 
         \Storage::put($model->signed_xml_path, $xml);
     }
 
-    public function createDgiiResponse(Xml|Model $model): DgiiResponse
+    public function createDgiiResponse(Xml|Model $model): void
     {
-        return $model->dgiiResponse()->create([
+        $dgiiResponse = $model->dgiiResponse()->create([
             'status' => Status::state1,
             'env' => $model->company->dgii_env ?? Env::testecf,
         ]);
+
+        if ($model->company->auto_send_dgii) {
+            SendToDGII::dispatch($dgiiResponse);
+        }
     }
 }

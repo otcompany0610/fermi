@@ -4,17 +4,15 @@ namespace App\Policies;
 
 use App\Enums\Action;
 use App\Enums\Model;
-use App\Models\Company;
 use App\Models\Invoice;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class InvoicePolicy
 {
     /**
      * Perform pre-authorization checks.
      */
-    public function before(User $user, string $ability): bool|null
+    public function before(User $user, string $ability): ?bool
     {
         if ($user->isAdmin()) {
             return true;

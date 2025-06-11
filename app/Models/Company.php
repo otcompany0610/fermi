@@ -46,6 +46,11 @@ class Company extends Model implements HasCurrentTenantLabel
         return $this->belongsToMany(User::class);
     }
 
+    public function whitelists(): HasMany
+    {
+        return $this->hasMany(Whitelist::class);
+    }
+
     public function getCurrentTenantLabel(): string
     {
         return __('In use');

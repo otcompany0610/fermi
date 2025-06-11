@@ -1,6 +1,7 @@
 <?php
 
 use Http\Discovery\Exception\NotFoundException;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -24,18 +25,35 @@ return Application::configure(basePath: dirname(__DIR__))
         }
 
         $exceptions->render(function (QueryException $e) {
-            return response()->json(['message' => __('Unprocessable Entity')], 422);
+            return response()->json([
+                'error' => __('Unprocessable Entity'),
+                'message' => $e->getMessage(),
+            ], 422);
         });
 
         $exceptions->render(function (RequestException $e) {
-            return response()->json(['message' => __('Bad Gateway')], 502);
+            return response()->json([
+                'error' => __('Bad Gateway'),
+                'message' => $e->getMessage(),
+            ], 502);
         });
 
         $exceptions->render(function (ConnectionException $e) {
-            return response()->json(['message' => __('Service Unavailable')], 503);
+            return response()->json([
+                'error' => __('Service Unavailable'),
+                'message' => $e->getMessage(),
+            ], 503);
         });
 
         $exceptions->render(function (NotFoundException $e) {
-            return response()->json(['message' => $e->getMessage()], 404);
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 404);
+        });
+
+        $exceptions->render(function (AuthorizationException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 403);
         });
     })->create();
