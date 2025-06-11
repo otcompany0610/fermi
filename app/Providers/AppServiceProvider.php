@@ -2,9 +2,11 @@
 
 namespace App\Providers;
 
+use Carbon\CarbonInterval;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Passport\Passport;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -33,5 +35,9 @@ class AppServiceProvider extends ServiceProvider
             Route::delete("$uri/{id}", [$controller, 'destroy'])->name("$uri.destroy");
             Route::put("$uri/{id}/restore", [$controller, 'restore'])->name("$uri.restore");
         });
+
+        Passport::tokensExpireIn(CarbonInterval::seconds(30));
+        Passport::refreshTokensExpireIn(CarbonInterval::seconds(30));
+        Passport::personalAccessTokensExpireIn(CarbonInterval::seconds(30));
     }
 }
