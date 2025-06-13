@@ -124,6 +124,8 @@
     "Total selective tax": "Total IRPF",
     "Date": "Fecha",
     "Message": "Mensaje",
+    "Buyer identification 2": "NIF proveedor",
+    "Buyer corporate name 2": "Nombre proveedor",
     "Buyer identification": "NIF proveedor",
     "Buyer corporate name": "Nombre proveedor",
     "Buyer": "Comprador",
