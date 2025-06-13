@@ -73,7 +73,7 @@ class DgiiResponsesRelationManager extends RelationManager
             ])
             ->headerActions([
                 Tables\Actions\Action::make('create_dgii_response')
-                    ->label(__('Send DGII'))
+                    ->label(__('New send DGII'))
                     ->visible(function (): bool {
                         return $this->ownerRecord->type !== XmlType::generic;
                     })
