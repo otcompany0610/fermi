@@ -36,7 +36,7 @@ class InvoiceController extends Controller
     {
         $model = $this->repository->store($request->validated());
 
-        return new InvoiceResource($model);
+        return null;
     }
 
     /**
