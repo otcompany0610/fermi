@@ -121,4 +121,19 @@ class XmlRepository extends BaseRepository
             SendToDGII::dispatch($dgiiResponse);
         }
     }
+
+    public function storeFromBase64(array $data, string $signedXml): Model
+    {
+        $model = new Xml($data);
+
+        $xmlName = DGIIXMLManager::generateNameFromXML($signedXml);
+
+        $model->sequence_number = DGIIXMLManager::getSequenceNumberFromXML($signedXml);
+        $model->security_code = DGIIXMLManager::getSecurityCodeFromSignedXML($signedXml);
+        $model->signature_date = DGIIXMLManager::getSignatureDateFromSignedXML($signedXml);
+
+        $this->storageXML($model, $signedXml, $xmlName);
+
+        return $model;
+    }
 }

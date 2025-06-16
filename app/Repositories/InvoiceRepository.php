@@ -28,7 +28,7 @@ class InvoiceRepository extends BaseRepository
 
             $model->lines()->createMany($data['lines']);
 
-            $this->createXmlFromInvoice($model);
+            $this->createXmlFromInvoice($model,$data);
 
             return $model;
         });
@@ -37,7 +37,7 @@ class InvoiceRepository extends BaseRepository
     /**
      * @throws Throwable
      */
-    public function createXmlFromInvoice(Invoice|Model $model): void
+    public function createXmlFromInvoice(Invoice|Model $model,?array $requestData = []): void
     {
         $data = [
             'company_id' => $model->company_id,
@@ -46,12 +46,16 @@ class InvoiceRepository extends BaseRepository
             'xml_data' => (new InvoiceArrayMapper)->map($model),
         ];
 
-        $xml = $this->xmlRepository->store($data);
-
-        if ($model->type === InvoiceType::consumeInvoice && $model->total_amount <= config('dgii.rules.fc_limit')) {
-            $data['type'] = XmlType::rfce;
-            $data['xml_data']['CodigoSeguridadeCF'] = $xml->security_code;
+        if($requestData['signed_xml_base64']){
+            $xml = $this->xmlRepository->storeFromBase64($data,$requestData($data['signed_xml_base64']));
+        }else{
             $xml = $this->xmlRepository->store($data);
+
+            if ($model->type === InvoiceType::consumeInvoice && $model->total_amount <= config('dgii.rules.fc_limit')) {
+                $data['type'] = XmlType::rfce;
+                $data['xml_data']['CodigoSeguridadeCF'] = $xml->security_code;
+                $xml = $this->xmlRepository->store($data);
+            }
         }
 
         $this->xmlRepository->createDgiiResponse($xml);
