@@ -8,7 +8,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
 
 class BuyerIdentificationRequired2 implements ValidationRule
 {
-    public function __construct(protected string $sequenceNumber, protected float $totalAmount) {}
+    public function __construct(protected string $sequenceNumber, protected ?float $totalAmount = 0) {}
 
     /**
      * Run the validation rule.

@@ -39,13 +39,13 @@ class InvoiceImporter extends Importer
 
             ImportColumn::make('buyer_corporate_name')
                 ->requiredMapping()
-                ->exampleHeader(__('Buyer corporate name'))
-                ->label(__('Buyer corporate name'))
+                ->exampleHeader(__('Buyer corporate name 2'))
+                ->label(__('Buyer corporate name 2'))
                 ->rules(['nullable', 'string', 'max:255']),
             ImportColumn::make('buyer_identification')
                 ->requiredMapping()
-                ->exampleHeader(__('Buyer identification'))
-                ->label(__('Buyer identification'))
+                ->exampleHeader(__('Buyer identification 2'))
+                ->label(__('Buyer identification 2'))
                 ->rules(['nullable', 'string', 'max:255']),
 
             ImportColumn::make('reference')
