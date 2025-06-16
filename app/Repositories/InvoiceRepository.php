@@ -46,7 +46,7 @@ class InvoiceRepository extends BaseRepository
             'xml_data' => (new InvoiceArrayMapper)->map($model),
         ];
 
-        if ($requestData['signed_xml_base64']) {
+        if (isset($requestData['signed_xml_base64'])) {
             $xml = $this->xmlRepository->storeFromBase64($data, base64_decode($requestData['signed_xml_base64']));
         } else {
             $xml = $this->xmlRepository->store($data);
