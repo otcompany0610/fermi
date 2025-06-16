@@ -7,9 +7,6 @@ use Laravel\Passport\Http\Middleware\EnsureClientIsResourceOwner;
 
 Route::middleware(EnsureTenantIsValid::class)->prefix('company/{tenant}')->group(function () {
     Route::middleware([EnsureClientIsResourceOwner::class, EnsureWhitelist::class])->group(function () {
-        Route::post('xmls/signer', [\App\Http\Controllers\XmlController::class, 'signer']);
-        Route::post('xmls/test-set', [\App\Http\Controllers\XmlController::class, 'testSet']);
-
         Route::post('certs/update-cert', [\App\Http\Controllers\CertController::class, 'updateCert']);
         Route::get('certs/check-cert-status', [\App\Http\Controllers\CertController::class, 'checkCertStatus']);
 
@@ -25,4 +22,8 @@ Route::middleware(EnsureTenantIsValid::class)->prefix('company/{tenant}')->group
     Route::post('fe/autenticacion/api/validacioncertificado', [\App\Http\Controllers\CertificationController::class, 'validateAuthSeed']);
     Route::post('fe/recepcion/api/ecf', [\App\Http\Controllers\CertificationController::class, 'validateECF']);
     Route::post('fe/aprobacioncomercial/api/ecf', [\App\Http\Controllers\CertificationController::class, 'validateARECF']);
+
+    Route::middleware(['auth.basic', EnsureWhitelist::class])->group(function () {
+        Route::get('invoices/ecf/{sequenceNumber}.json', [\App\Http\Controllers\InvoiceController::class, 'searchVoxelBySequenceNumber']);
+    });
 });

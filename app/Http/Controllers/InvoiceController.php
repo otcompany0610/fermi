@@ -5,7 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Invoice\SearchInvoicesRequest;
 use App\Http\Requests\Invoice\StoreInvoiceRequest;
 use App\Http\Requests\Invoice\UpdateInvoiceRequest;
-use App\Http\Resources\InvoiceResource;
+use App\Http\Resources\Invoice\FileConnectorResource;
+use App\Http\Resources\Invoice\InvoiceResource;
 use App\Repositories\InvoiceRepository;
 use App\Repositories\XmlRepository;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -109,5 +110,16 @@ class InvoiceController extends Controller
         $pdf->setPaper('A4');
 
         return $pdf->download("{$model->sequence_number}.pdf");
+    }
+
+    public function searchVoxelBySequenceNumber(string $tenant, string $sequenceNumber)
+    {
+        $models = $this->repository->search(['sequence_number' => $sequenceNumber, 'company_id' => $tenant]);
+
+        if ($models->isEmpty()) {
+            throw new NotFoundException(__('Not Found'));
+        }
+
+        return new FileConnectorResource($models->last());
     }
 }
