@@ -63,7 +63,7 @@ class InvoiceRepository extends BaseRepository
 
     public function getDGIIQRLink(Invoice $model): ?string
     {
-        return $model?->signed_xml_source ?
+        return $model?->xml->type === XmlType::rfce ?
             $this->DGIIAPIService->getRFCEQRLink(
                 $model?->company->dgii_env,
                 $model?->company->identification,

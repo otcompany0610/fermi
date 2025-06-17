@@ -30,7 +30,7 @@ class EditXml extends EditRecord
                 ->color('gray')
                 ->icon('heroicon-m-document-arrow-down')
                 ->label(__('Download :name', ['name' => __('XML')]))
-                ->url(fn ($record): string => route('filament.company.resources.xmls.download', [
+                ->url(fn($record): string => route('filament.company.resources.xmls.download', [
                     'tenant' => $record->company_id,
                     'id' => $record->id,
                 ]))
@@ -52,7 +52,7 @@ class EditXml extends EditRecord
                     ->afterStateHydrated(function (Set $set, Xml $record) {
                         $xmlPath = $record?->signed_xml_path;
 
-                        if (! $xmlPath || ! Storage::exists($xmlPath)) {
+                        if (!$xmlPath || !Storage::exists($xmlPath)) {
                             return;
                         }
 
@@ -75,6 +75,6 @@ class EditXml extends EditRecord
      */
     protected function beforeSave(): void
     {
-        app(XmlRepository::class)->signXML($this->record, $this->data['signed_xml']);
+        app(XmlRepository::class)->signXML($this->record, xmlContent: $this->data['signed_xml']);
     }
 }
