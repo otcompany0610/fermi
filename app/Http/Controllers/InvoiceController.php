@@ -2,21 +2,31 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\XmlType;
 use App\Http\Requests\Invoice\SearchInvoicesRequest;
 use App\Http\Requests\Invoice\StoreInvoiceRequest;
 use App\Http\Requests\Invoice\UpdateInvoiceRequest;
+use App\Http\Requests\Xml\TestSetRequest;
 use App\Http\Resources\Invoice\FileConnectorResource;
 use App\Http\Resources\Invoice\InvoiceResource;
+use App\Imports\InvoicesImport;
+use App\Imports\TestSetAcecfImport;
+use App\Imports\TestSetImport;
 use App\Repositories\InvoiceRepository;
 use App\Repositories\XmlRepository;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Http\Discovery\Exception\NotFoundException;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Maatwebsite\Excel\Facades\Excel;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use Throwable;
 
 class InvoiceController extends Controller
 {
-    public function __construct(protected InvoiceRepository $repository, protected XmlRepository $xmlRepository) {}
+    public function __construct(protected InvoiceRepository $repository, protected XmlRepository $xmlRepository)
+    {
+    }
 
     /**
      * Display a listing of the resource.
@@ -121,5 +131,17 @@ class InvoiceController extends Controller
         }
 
         return new FileConnectorResource($models->last());
+    }
+
+    public function import(Request $request, string $tenant)
+    {
+        $file = $request->file('invoices');
+
+        $filename = $file->getClientOriginalName();
+        $path = $file->storeAs('invoices', $filename);
+
+        Excel::import(new InvoicesImport($tenant), Storage::path($path));
+
+        return response()->noContent();
     }
 }

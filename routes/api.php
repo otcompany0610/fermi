@@ -15,6 +15,7 @@ Route::middleware(EnsureTenantIsValid::class)->prefix('company/{tenant}')->group
         Route::post('invoices', [\App\Http\Controllers\InvoiceController::class, 'store']);
         Route::get('invoices/{id}', [\App\Http\Controllers\InvoiceController::class, 'show']);
         Route::get('invoices/sequence-number/{sequenceNumber}', [\App\Http\Controllers\InvoiceController::class, 'searchBySequenceNumber']);
+        Route::post('invoices/import', [\App\Http\Controllers\InvoiceController::class, 'import']);
     });
 
     Route::get('fe/autenticacion/api/semilla', [\App\Http\Controllers\CertificationController::class, 'authSeed']);

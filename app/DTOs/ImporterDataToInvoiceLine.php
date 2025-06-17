@@ -75,7 +75,7 @@ class ImporterDataToInvoiceLine
     private static function processTaxType(array $line, array $data, InvoiceType $type): array
     {
         // Default tax type logic
-        if (empty(Arr::get($data, 'total_taxes'))) {
+        if (empty(Arr::get($data, 'total_taxes')) || Arr::get($data, 'total_taxes') === 0 || Arr::get($data, 'total_taxes') === "0.00") {
             $line['tax_type'] = TaxType::itbis0;
         }
 
