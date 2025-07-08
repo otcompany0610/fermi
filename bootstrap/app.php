@@ -18,6 +18,10 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->trustProxies(at: '*');
+
+        $middleware->validateCsrfTokens(except: [
+            'oauth/token',
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         if (config('app.debug')) {
