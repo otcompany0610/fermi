@@ -43,6 +43,7 @@ class InvoiceRepository extends BaseRepository
             'company_id' => $model->company_id,
             'invoice_id' => $model->id,
             'type' => XmlType::ecf,
+            'external_signed' => $requestData['$requestData'] ?? false,
             'xml_data' => (new InvoiceArrayMapper)->map($model),
         ];
 
