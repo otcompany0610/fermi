@@ -43,11 +43,11 @@ class InvoiceRepository extends BaseRepository
             'company_id' => $model->company_id,
             'invoice_id' => $model->id,
             'type' => XmlType::ecf,
-            'external_signed' => $requestData['$requestData'] ?? false,
             'xml_data' => (new InvoiceArrayMapper)->map($model),
         ];
 
         if (isset($requestData['signed_xml_base64'])) {
+            $data['external_signed'] = true;
             $xml = $this->xmlRepository->storeFromBase64($data, base64_decode($requestData['signed_xml_base64']));
         } else {
             $xml = $this->xmlRepository->store($data);

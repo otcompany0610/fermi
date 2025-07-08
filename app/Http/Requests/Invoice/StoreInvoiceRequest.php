@@ -109,7 +109,6 @@ class StoreInvoiceRequest extends FormRequest
             'modification_code' => ['sometimes', Rule::enum(ModificationCode::class)],
 
             'signed_xml_base64' => ['nullable', 'string'],
-            'external_signed' => ['nullable', 'boolean'],
         ];
     }
 }

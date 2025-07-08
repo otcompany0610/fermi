@@ -43,7 +43,10 @@ class EditXml extends EditRecord
         return $form
             ->schema([
                 Forms\Components\Select::make('type')
-                    ->options(XmlType::class),
+                    ->options(XmlType::class)
+                    ->translateLabel(),
+                Forms\Components\TextInput::make('external_signed')
+                    ->label(__('External')),
                 MarkdownEditor::make('signed_xml')
                     ->columnSpanFull()
                     ->hiddenLabel()
