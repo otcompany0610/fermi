@@ -10,6 +10,6 @@ Route::group([
     Route::post('/token', [
         'uses' => 'AccessTokenController@issueToken',
         'as' => 'token',
-        'middleware' => 'throttle:1,100',
+        'middleware' => 'throttle:100,1',
     ]);
 });
