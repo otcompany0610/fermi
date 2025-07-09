@@ -46,7 +46,7 @@ class StoreInvoiceRequest extends FormRequest
             'sequence_due_date' => [
                 Rule::requiredIf(function () {
                     $type = InvoiceType::getTypeFromSequenceNumber($this->get('sequence_number'));
-                    $value = $this->get('buyer_identification');
+                    $value = $this->get('sequence_due_date');
 
                     $condition1 = !$value;
                     $condition2 = !in_array($type, [
@@ -61,10 +61,26 @@ class StoreInvoiceRequest extends FormRequest
             ],
 
             'payment_type' => [
-                'sometimes',
+                Rule::requiredIf(function () {
+                    $type = InvoiceType::getTypeFromSequenceNumber($this->get('sequence_number'));
+                    $value = $this->get('payment_type');
+
+                    if ($type === InvoiceType::fiscalInvoice->value) {
+                        $condition1 = $value;
+                        $condition2 = $value === PaymentType::free->value;
+
+                        return $condition1 && $condition2;
+                    }
+
+                    $condition1 = ! $value;
+                    $condition2 = !in_array($type, [
+                        InvoiceType::minorExpense->value,
+                        InvoiceType::electronicForeignPayments->value,
+                    ], true);
+
+                    return $condition1 && $condition2;
+                }),
                 Rule::enum(PaymentType::class),
-                new PaymentTypeRequired($this->get('sequence_number')),
-                new PaymentTypeFiscalInvoice($this->get('sequence_number')),
             ],
             'payment_deadline' => ['required_if:payment_type,' . PaymentType::credit->value, 'date_format:d-m-Y,Y-m-d'],
 
