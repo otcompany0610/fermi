@@ -12,7 +12,7 @@ class PassportServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        Passport::ignoreRoutes();
     }
 
     /**
@@ -20,6 +20,6 @@ class PassportServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Passport::ignoreRoutes();
+        //
     }
 }
