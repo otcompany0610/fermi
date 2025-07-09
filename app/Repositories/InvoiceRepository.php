@@ -47,7 +47,7 @@ class InvoiceRepository extends BaseRepository
         ];
 
         if (isset($requestData['signed_xml_base64'])) {
-            $data['external_signed'] = true;
+            $data['external_sign'] = true;
             $xml = $this->xmlRepository->storeFromBase64($data, base64_decode($requestData['signed_xml_base64']));
         } else {
             $xml = $this->xmlRepository->store($data);

@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('xmls', function (Blueprint $table) {
-            $table->boolean('external_signed')->default(false);
+            $table->boolean('external_sign')->default(false);
         });
     }
 
@@ -22,7 +22,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('xmls', function (Blueprint $table) {
-            $table->dropColumn('external_signed');
+            $table->dropColumn('external_sign');
         });
     }
 };

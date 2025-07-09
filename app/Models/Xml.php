@@ -16,7 +16,7 @@ class Xml extends Model
 
     protected $fillable = [
         'signed_xml_path', 'security_code', 'signature_date', 'sequence_number',
-        'company_id', 'type', 'cert_id', 'invoice_id','external_signed'
+        'company_id', 'type', 'cert_id', 'invoice_id','external_sign'
     ];
 
     protected $hidden = [
