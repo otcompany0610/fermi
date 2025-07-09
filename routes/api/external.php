@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Middleware\AuthenticateWithBasicAuth;
 use App\Http\Middleware\EnsureTenantIsValid;
 use App\Http\Middleware\EnsureWhitelist;
 use Illuminate\Support\Facades\Route;

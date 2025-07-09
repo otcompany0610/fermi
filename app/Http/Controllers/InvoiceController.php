@@ -2,16 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\XmlType;
 use App\Http\Requests\Invoice\SearchInvoicesRequest;
 use App\Http\Requests\Invoice\StoreInvoiceRequest;
 use App\Http\Requests\Invoice\UpdateInvoiceRequest;
-use App\Http\Requests\Xml\TestSetRequest;
 use App\Http\Resources\Invoice\FileConnectorResource;
 use App\Http\Resources\Invoice\InvoiceResource;
 use App\Imports\InvoicesImport;
-use App\Imports\TestSetAcecfImport;
-use App\Imports\TestSetImport;
 use App\Repositories\InvoiceRepository;
 use App\Repositories\XmlRepository;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -24,9 +20,7 @@ use Throwable;
 
 class InvoiceController extends Controller
 {
-    public function __construct(protected InvoiceRepository $repository, protected XmlRepository $xmlRepository)
-    {
-    }
+    public function __construct(protected InvoiceRepository $repository, protected XmlRepository $xmlRepository) {}
 
     /**
      * Display a listing of the resource.

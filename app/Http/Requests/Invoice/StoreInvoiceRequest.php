@@ -8,12 +8,7 @@ use App\Enums\ModificationCode;
 use App\Enums\PaymentType;
 use App\Enums\RetentionType;
 use App\Enums\TaxType;
-use App\Rules\Invoice\BuyerIdentificationRequired;
-use App\Rules\Invoice\BuyerIdentificationRequired2;
-use App\Rules\Invoice\PaymentTypeFiscalInvoice;
-use App\Rules\Invoice\PaymentTypeRequired;
 use App\Rules\Invoice\SequenceConsumed;
-use App\Rules\Invoice\SequenceDueDateRequired;
 use App\Rules\InvoiceLine\ExemptTax;
 use App\Rules\InvoiceLine\ServiceType;
 use Illuminate\Foundation\Http\FormRequest;
@@ -48,8 +43,8 @@ class StoreInvoiceRequest extends FormRequest
                     $type = InvoiceType::getTypeFromSequenceNumber($this->get('sequence_number'));
                     $value = $this->get('sequence_due_date');
 
-                    $condition1 = !$value;
-                    $condition2 = !in_array($type, [
+                    $condition1 = ! $value;
+                    $condition2 = ! in_array($type, [
                         InvoiceType::consumeInvoice->value,
                         InvoiceType::creditNote->value,
                     ], true);
@@ -73,7 +68,7 @@ class StoreInvoiceRequest extends FormRequest
                     }
 
                     $condition1 = ! $value;
-                    $condition2 = !in_array($type, [
+                    $condition2 = ! in_array($type, [
                         InvoiceType::minorExpense->value,
                         InvoiceType::electronicForeignPayments->value,
                     ], true);
@@ -82,7 +77,7 @@ class StoreInvoiceRequest extends FormRequest
                 }),
                 Rule::enum(PaymentType::class),
             ],
-            'payment_deadline' => ['required_if:payment_type,' . PaymentType::credit->value, 'date_format:d-m-Y,Y-m-d'],
+            'payment_deadline' => ['required_if:payment_type,'.PaymentType::credit->value, 'date_format:d-m-Y,Y-m-d'],
 
             'buyer_identification' => [
                 Rule::requiredIf(function () {
@@ -90,13 +85,13 @@ class StoreInvoiceRequest extends FormRequest
                     $value = $this->get('buyer_identification');
 
                     if ($type === InvoiceType::consumeInvoice->value) {
-                        $condition1 = !$value;
+                        $condition1 = ! $value;
                         $condition2 = $this->get('total_amount') >= config('dgii.rules.fc_limit');
 
                         return $condition1 && $condition2;
                     }
 
-                    $condition1 = !$value;
+                    $condition1 = ! $value;
                     $condition2 = in_array($type, [
                         InvoiceType::fiscalInvoice->value,
                         InvoiceType::electronicPurchases->value,
@@ -158,7 +153,7 @@ class StoreInvoiceRequest extends FormRequest
                     ], true);
                 }),
                 'string',
-                'size:13'
+                'size:13',
             ],
             'modified_date_release' => [
                 Rule::requiredIf(function () {
@@ -169,7 +164,7 @@ class StoreInvoiceRequest extends FormRequest
                         InvoiceType::debitNote->value,
                     ], true);
                 }),
-                'date'
+                'date',
             ],
             'modification_code' => [
                 Rule::requiredIf(function () {
@@ -180,7 +175,7 @@ class StoreInvoiceRequest extends FormRequest
                         InvoiceType::debitNote->value,
                     ], true);
                 }),
-                Rule::enum(ModificationCode::class)
+                Rule::enum(ModificationCode::class),
             ],
 
             'signed_xml_base64' => ['nullable', 'string'],

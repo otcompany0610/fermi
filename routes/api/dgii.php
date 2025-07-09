@@ -1,10 +1,7 @@
 <?php
 
-use App\Http\Middleware\AuthenticateWithBasicAuth;
 use App\Http\Middleware\EnsureTenantIsValid;
-use App\Http\Middleware\EnsureWhitelist;
 use Illuminate\Support\Facades\Route;
-use Laravel\Passport\Http\Middleware\EnsureClientIsResourceOwner;
 
 Route::middleware(EnsureTenantIsValid::class)->prefix('company/{tenant}')->group(function () {
     Route::get('fe/autenticacion/api/semilla', [\App\Http\Controllers\CertificationController::class, 'authSeed']);

@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Enums\XmlType;
-use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -16,7 +15,7 @@ class Xml extends Model
 
     protected $fillable = [
         'signed_xml_path', 'security_code', 'signature_date', 'sequence_number',
-        'company_id', 'type', 'cert_id', 'invoice_id','external_sign'
+        'company_id', 'type', 'cert_id', 'invoice_id', 'external_sign',
     ];
 
     protected $hidden = [

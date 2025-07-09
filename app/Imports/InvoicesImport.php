@@ -8,18 +8,15 @@ use App\Models\Invoice;
 use App\Repositories\InvoiceRepository;
 use App\Traits\Imports\FiltersTrait;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
-use Maatwebsite\Excel\Concerns\ToModel;
-use Maatwebsite\Excel\Concerns\ToCollection;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Maatwebsite\Excel\Concerns\ToCollection;
 
 class InvoicesImport implements ToCollection
 {
     use FiltersTrait;
 
-    public function __construct(protected string $tenant)
-    {
-    }
+    public function __construct(protected string $tenant) {}
 
     public function collection(Collection $collection)
     {
@@ -37,7 +34,7 @@ class InvoicesImport implements ToCollection
                     'company_id' => $this->tenant,
                 ]);
 
-                if (!empty($item['NIF proveedor'])) {
+                if (! empty($item['NIF proveedor'])) {
                     $record->buyer_corporate_name = $item['Nombre proveedor'];
                     $record->buyer_identification = $item['NIF proveedor'];
                 }
@@ -45,7 +42,7 @@ class InvoicesImport implements ToCollection
                 $record->payment_type = PaymentType::credit;
                 $record->payment_deadline = Carbon::parse($record->date_release)->addDays(30);
 
-                if (!empty($item['Total IRPF'])) {
+                if (! empty($item['Total IRPF'])) {
                     $record->total_isr_retained = $item['Total IRPF'];
                     $record->total_itbis_retained = $item['Total IVA'];
                     $record->total_amount += $record->total_itbis_retained + $item['Total IRPF'];
