@@ -45,8 +45,9 @@ class EditXml extends EditRecord
                 Forms\Components\Select::make('type')
                     ->options(XmlType::class)
                     ->translateLabel(),
-                Forms\Components\TextInput::make('external_sign')
-                    ->label(__('External')),
+                Forms\Components\Checkbox::make('external_sign')
+                    ->label(__('External'))
+                    ->inline(false),
                 MarkdownEditor::make('signed_xml')
                     ->columnSpanFull()
                     ->hiddenLabel()

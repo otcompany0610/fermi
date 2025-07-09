@@ -26,6 +26,7 @@ class Xml extends Model
     protected $casts = [
         'type' => XmlType::class,
         'signature_date' => 'datetime',
+        'external_sign' => 'boolean',
     ];
 
     public function dgiiResponse(): HasOne
