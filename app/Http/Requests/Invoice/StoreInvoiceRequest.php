@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Invoice;
 
 use App\Enums\InvoiceLineType;
+use App\Enums\InvoiceType;
 use App\Enums\ModificationCode;
 use App\Enums\PaymentType;
 use App\Enums\RetentionType;
@@ -43,10 +44,20 @@ class StoreInvoiceRequest extends FormRequest
 
             'date_release' => ['required', 'date'],
             'sequence_due_date' => [
-                'sometimes',
+                Rule::requiredIf(function () {
+                    $type = InvoiceType::getTypeFromSequenceNumber($this->get('sequence_number'));
+                    $value = $this->get('buyer_identification');
+
+                    $condition1 = !$value;
+                    $condition2 = !in_array($type, [
+                        InvoiceType::consumeInvoice->value,
+                        InvoiceType::creditNote->value,
+                    ], true);
+
+                    return $condition1 && $condition2;
+                }),
                 'date_format:d-m-Y,Y-m-d',
                 'after:date_release',
-                new SequenceDueDateRequired($this->get('sequence_number')),
             ],
 
             'payment_type' => [
@@ -55,15 +66,32 @@ class StoreInvoiceRequest extends FormRequest
                 new PaymentTypeRequired($this->get('sequence_number')),
                 new PaymentTypeFiscalInvoice($this->get('sequence_number')),
             ],
-            'payment_deadline' => ['required_if:payment_type,'.PaymentType::credit->value, 'date_format:d-m-Y,Y-m-d'],
+            'payment_deadline' => ['required_if:payment_type,' . PaymentType::credit->value, 'date_format:d-m-Y,Y-m-d'],
 
             'buyer_identification' => [
-                'sometimes',
+                Rule::requiredIf(function () {
+                    $type = InvoiceType::getTypeFromSequenceNumber($this->get('sequence_number'));
+                    $value = $this->get('buyer_identification');
+
+                    if ($type === InvoiceType::consumeInvoice->value) {
+                        $condition1 = !$value;
+                        $condition2 = $this->get('total_amount') >= config('dgii.rules.fc_limit');
+
+                        return $condition1 && $condition2;
+                    }
+
+                    $condition1 = !$value;
+                    $condition2 = in_array($type, [
+                        InvoiceType::fiscalInvoice->value,
+                        InvoiceType::electronicPurchases->value,
+                        InvoiceType::electronicGovernment->value,
+                    ], true);
+
+                    return $condition1 && $condition2;
+                }),
                 'string',
                 'min:9',
                 'max:11',
-                new BuyerIdentificationRequired($this->get('sequence_number')),
-                new BuyerIdentificationRequired2($this->get('sequence_number'), $this->get('total_amount')),
             ],
             'buyer_corporate_name' => ['nullable', 'string', 'max:150'],
             'buyer_is_foreigner' => ['nullable', 'boolean'],
@@ -104,9 +132,40 @@ class StoreInvoiceRequest extends FormRequest
             'lines.*.surcharges_table' => ['nullable', 'array'],
             'lines.*.surcharges_table.*.amount' => ['required_with:surcharges_table', 'numeric'],
 
-            'modified_sequence_number' => ['sometimes', 'string', 'size:13'],
-            'modified_date_release' => ['sometimes', 'date'],
-            'modification_code' => ['sometimes', Rule::enum(ModificationCode::class)],
+            'modified_sequence_number' => [
+                Rule::requiredIf(function () {
+                    $type = InvoiceType::getTypeFromSequenceNumber($this->get('sequence_number'));
+
+                    return in_array($type, [
+                        InvoiceType::creditNote->value,
+                        InvoiceType::debitNote->value,
+                    ], true);
+                }),
+                'string',
+                'size:13'
+            ],
+            'modified_date_release' => [
+                Rule::requiredIf(function () {
+                    $type = InvoiceType::getTypeFromSequenceNumber($this->get('sequence_number'));
+
+                    return in_array($type, [
+                        InvoiceType::creditNote->value,
+                        InvoiceType::debitNote->value,
+                    ], true);
+                }),
+                'date'
+            ],
+            'modification_code' => [
+                Rule::requiredIf(function () {
+                    $type = InvoiceType::getTypeFromSequenceNumber($this->get('sequence_number'));
+
+                    return in_array($type, [
+                        InvoiceType::creditNote->value,
+                        InvoiceType::debitNote->value,
+                    ], true);
+                }),
+                Rule::enum(ModificationCode::class)
+            ],
 
             'signed_xml_base64' => ['nullable', 'string'],
         ];
