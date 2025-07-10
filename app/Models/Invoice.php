@@ -28,7 +28,7 @@ class Invoice extends Model
         'date_release', 'sequence_number', 'buyer_corporate_name', 'buyer_identification',
         'sequence_due_date', 'payment_deadline', 'total_amount_taxed', 'total_taxes', 'total_amount',
         'modified_sequence_number', 'modified_date_release', 'total_itbis_retained', 'total_isr_retained',
-        'buyer_is_foreigner', 'total_discounts', 'total_surcharges',
+        'buyer_is_foreigner', 'total_discounts', 'total_surcharges','modification_code'
     ];
 
     protected $casts = [
