@@ -14,9 +14,9 @@ class Xml extends Model
     use SoftDeletes;
 
     protected $fillable = [
-        'created_at', 'updated_at',
-        'signed_xml_path', 'security_code', 'signature_date', 'sequence_number',
-        'company_id', 'type', 'cert_id', 'invoice_id', 'external_sign',
+        'signed_xml_path', 'security_code', 'signature_date',
+        'sequence_number', 'company_id', 'type', 'cert_id',
+        'invoice_id', 'external_sign','dgii_qr_url'
     ];
 
     protected $hidden = [
