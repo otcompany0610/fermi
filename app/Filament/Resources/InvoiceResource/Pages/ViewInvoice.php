@@ -45,6 +45,11 @@ class ViewInvoice extends ViewRecord
                     ->label(__('View in DGII'))
                     ->url(fn ($record): ?string => $record?->xml->dgii_qr_url)
                     ->openUrlInNewTab(),
+                Actions\Action::make('view_dgii2')
+                    ->icon('heroicon-m-paper-clip')
+                    ->label(__('View in DGII'))
+                    ->url(fn ($record): ?string => $record?->dgii_qr_url2)
+                    ->openUrlInNewTab(),
                 Actions\Action::make('view_dgii')
                     ->label(__('Send DGII'))
                     ->requiresConfirmation()

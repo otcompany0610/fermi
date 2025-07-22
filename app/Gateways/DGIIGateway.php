@@ -1,14 +1,13 @@
 <?php
 
-namespace App\Services\Api;
+namespace App\Gateways;
 
-use DGII\API\Env;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 
-class DGIIService
+class DGIIGateway
 {
     /**
      * @throws RequestException
