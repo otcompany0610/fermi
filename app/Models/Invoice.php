@@ -131,4 +131,9 @@ class Invoice extends Model
     {
         return new Attribute(get: fn () => $this->xml?->dgiiResponse?->env->value);
     }
+
+    public function dgiiQrUrl2(): Attribute
+    {
+        return new Attribute(get: fn () => app(InvoiceRepository::class)->getDGIIQRLink($this));
+    }
 }
