@@ -13,12 +13,8 @@ class SaveMinorExpenseXmlService
     /**
      * @throws Throwable
      */
-    public function execute(Company|string $company, array $rawData): string
+    public function execute(Company $company, array $rawData): string
     {
-        if (is_string($company)) {
-            $company = Company::findOrFail($company);
-        }
-
         $xmlData = $this->mapper->map($company, $rawData);
         $xmlString = view('xml.ecf.ecf_43', $xmlData)->render();
 

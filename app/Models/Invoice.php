@@ -23,7 +23,6 @@ class Invoice extends Model
     use HasUuids,SoftDeletes;
 
     protected $fillable = [
-        'created_at', 'updated_at',
         'modification_code', 'type', 'payment_type', 'company_id',
         'date_release', 'sequence_number', 'buyer_corporate_name', 'buyer_identification',
         'sequence_due_date', 'payment_deadline', 'total_amount_taxed', 'total_taxes', 'total_amount',

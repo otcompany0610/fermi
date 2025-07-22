@@ -59,6 +59,10 @@ class InvoiceObserver
 
     private function setInvoiceType(Invoice $invoice): void
     {
+        if ($invoice?->type) {
+            return;
+        }
+
         $invoice->type = InvoiceType::getTypeFromSequenceNumber($invoice->sequence_number);
     }
 }
