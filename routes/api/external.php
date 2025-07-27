@@ -17,7 +17,6 @@ Route::middleware([
         Route::post('certs/update-cert', [CertController::class, 'updateCert'])->name('certs.updateCert');
         Route::get('certs/check-cert-status', [CertController::class, 'checkCertStatus'])->name('certs.checkCertStatus');
 
-        Route::get('invoices', [InvoiceController::class, 'index'])->name('invoices.index');
         Route::post('invoices', [InvoiceController::class, 'store'])->middleware('throttle:100,1')->name('invoices.store');
         Route::get('invoices/{id}', [InvoiceController::class, 'show'])->name('invoices.show');
         Route::get('invoices/sequence-number/{sequenceNumber}', [InvoiceController::class, 'searchBySequenceNumber'])->name('invoices.searchBySequenceNumber');
