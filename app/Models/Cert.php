@@ -48,20 +48,14 @@ class Cert extends Model
     }
 
     #[Scope]
-    protected function forCompany(Builder $query, string $companyId): void
-    {
-        $query->where('company_id', $companyId);
-    }
-
-    #[Scope]
     protected function current(Builder $query): void
     {
         $query->latest('id')->where('due_date', '>=', now());
     }
 
     #[Scope]
-    protected function currentForCompany(Builder $query, string $companyId): void
+    protected function currentByCompany(Builder $query, string $companyId): void
     {
-        $query->forCompany($companyId)->current();
+        $query->where('company_id', $companyId)->current();
     }
 }
