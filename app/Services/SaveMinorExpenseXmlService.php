@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\DTOs\MinorExpense;
 use App\Mappers\MinorExpenseXmlMapper;
 use App\Models\Company;
 use Throwable;
@@ -13,9 +14,9 @@ class SaveMinorExpenseXmlService
     /**
      * @throws Throwable
      */
-    public function execute(Company $company, array $rawData): string
+    public function execute(Company|string $company, MinorExpense $document): string
     {
-        $xmlData = $this->mapper->map($company, $rawData);
+        $xmlData = $this->mapper->map($document);
         $xmlString = view('xml.ecf.ecf_43', $xmlData)->render();
 
         return $this->baseService->execute($company, $xmlString);

@@ -2,26 +2,24 @@
 
 namespace App\Mappers;
 
-use App\Enums\PaymentType;
-use App\Enums\TaxType;
-use App\Models\Company;
+use App\DTOs\MinorExpense;
 
 class MinorExpenseXmlMapper
 {
-    public function map(Company $company, array $data): array
+    public function map(MinorExpense $document): array
     {
         $xml = [
             'IdDoc' => [
-                'TipoeCF' => '33',
-                'eNCF' => $data['sequence_number'],
-                'FechaVencimientoSecuencia' => $data['sequence_number'],
-                'TipoIngresos' => '01',
-                'TipoPago' => PaymentType::from($data['payment_type'])->getLabel(),
-                'TotalPaginas' => 1,
+                'TipoeCF' => $document->documentType,
+                'eNCF' => $document->sequenceNumber,
+                'FechaVencimientoSecuencia' => $document->sequenceExpirationDate,
+                'TipoIngresos' => $document->incomeType,
+                'TipoPago' => $document->paymentTypeLabel,
+                'TotalPaginas' => $document->totalPages,
             ],
             'Emisor' => [
-                'RNCEmisor' => $company->identification,
-                'RazonSocialEmisor' => $company->corporate_name,
+                'RNCEmisor' => $document->issuerIdentification,
+                'RazonSocialEmisor' => $document->issuerName,
                 //                'NombreComercial' => 'XYZ Market',
                 //                'Sucursal' => 'Sucursal Principal',
                 //                'DireccionEmisor' => 'Av. 27 de Febrero #123',
@@ -37,11 +35,11 @@ class MinorExpenseXmlMapper
                 //                'NumeroFacturaInterna' => 'FAC-2025-00123',
                 //                'NumeroPedidoInterno' => 'PED-2025-00456',
                 //                'InformacionAdicionalEmisor' => 'Sucursal abierta de lunes a viernes.',
-                'FechaEmision' => $data['date_release'],
+                'FechaEmision' => $document->issueDate,
             ],
             'Totales' => [
-                'MontoExento' => $data['total_amount_taxed'],
-                'MontoTotal' => $data['total_amount_taxed'],
+                'MontoExento' => $document->exemptAmount,
+                'MontoTotal' => $document->totalAmount,
                 //                'MontoPeriodo' => 15000.75,
                 //                'SaldoAnterior' => 5000.00,
                 //                'MontoAvancePago' => 3000.00,
@@ -95,7 +93,7 @@ class MinorExpenseXmlMapper
             //            ],
         ];
 
-        foreach ($data['lines'] as $key => $line) {
+        foreach ($document->lines as $key => $line) {
             $xml['DetallesItems'][] = [
                 'NumeroLinea' => $key + 1,
                 //                    'TablaCodigosItem' => [
@@ -108,20 +106,20 @@ class MinorExpenseXmlMapper
                 //                            'CodigoItem' => '1234567890123'
                 //                        ]
                 //                    ],
-                'IndicadorFacturacion' => TaxType::exempt->value,
-                'NombreItem' => $line['name'],
-                'IndicadorBienoServicio' => $line['type'],
+                'IndicadorFacturacion' => $line->billingIndicator,
+                'NombreItem' => $line->name,
+                'IndicadorBienoServicio' => $line->goodsOrServicesIndicator,
                 //                    'DescripcionItem' => 'Laptop de alto rendimiento, 16GB RAM, 512GB SSD',
-                'CantidadItem' => $line['quantity'],
+                'CantidadItem' => $line->quantity,
                 //                    'UnidadMedida' => 'UND',
-                'PrecioUnitarioItem' => $line['quantity'],
+                'PrecioUnitarioItem' => $line->unitPrice,
                 //                    'OtraMonedaDetalle' => [
                 //                        'PrecioOtraMoneda' => 12.78,
                 //                        'DescuentoOtraMoneda' => 1.00,
                 //                        'RecargoOtraMoneda' => 0.50,
                 //                        'MontoItemOtraMoneda' => 25.56
                 //                    ],
-                'MontoItem' => $line['quantity'],
+                'MontoItem' => $line->amount,
             ];
         }
 
