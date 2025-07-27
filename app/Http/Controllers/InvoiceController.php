@@ -2,140 +2,65 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\Invoice\SearchInvoicesRequest;
-use App\Http\Requests\Invoice\StoreInvoiceRequest;
-use App\Http\Requests\Invoice\UpdateInvoiceRequest;
-use App\Http\Resources\Invoice\FileConnectorResource;
-use App\Http\Resources\Invoice\InvoiceResource;
-use App\Imports\InvoicesImport;
-use App\Repositories\InvoiceRepository;
-use App\Repositories\XmlRepository;
-use Barryvdh\DomPDF\Facade\Pdf;
-use Http\Discovery\Exception\NotFoundException;
+use App\Http\Resources\FileConnectorResource;
+use App\Http\Resources\InvoiceResource;
+use App\Models\Invoice;
+use Exception;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
-use Maatwebsite\Excel\Facades\Excel;
-use SimpleSoftwareIO\QrCode\Facades\QrCode;
-use Throwable;
 
 class InvoiceController extends Controller
 {
-    public function __construct(protected InvoiceRepository $repository, protected XmlRepository $xmlRepository) {}
-
     /**
      * Display a listing of the resource.
      */
-    public function index(SearchInvoicesRequest $request, string $tenant)
+    public function index()
     {
-        $list = $this->repository->search($request->validated());
-
-        return InvoiceResource::collection($list);
+        //
     }
 
     /**
      * Store a newly created resource in storage.
-     *
-     * @throws Throwable
      */
-    public function store(StoreInvoiceRequest $request, string $tenant)
+    public function store(Request $request)
     {
-        $model = $this->repository->store($request->validated());
-
-        return new InvoiceResource($model);
+        //
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(string $tenant, string $id)
+    public function show(string $id)
     {
-        $model = $this->repository->getById($id);
-
-        return new InvoiceResource($model);
+        //
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateInvoiceRequest $request, string $tenant, string $id)
+    public function update(Request $request, string $id)
     {
-        $model = $this->repository->update($id, $request->validated());
-
-        return new InvoiceResource($model);
+        //
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $tenant, string $id)
+    public function destroy(string $id)
     {
-        $this->repository->destroy($id);
-
-        return response()->noContent();
-    }
-
-    public function restore(string $tenant, string $id)
-    {
-        $model = $this->repository->restore($id);
-
-        return new InvoiceResource($model);
+        //
     }
 
     public function searchBySequenceNumber(string $tenant, string $sequenceNumber)
     {
-        //        $condition = $this->xmlRepository->validateSequenceNumber($sequenceNumber, $tenant);
-        //
-        //        if ($condition) {
-        //            throw new NotFoundException(__('Sequence consumed'));
-        //        }
+        $invoice = Invoice::currentByCompany($tenant, $sequenceNumber)->firstOrFail();
 
-        $models = $this->repository->search(['sequence_number' => $sequenceNumber, 'company_id' => $tenant]);
-
-        if ($models->isEmpty()) {
-            throw new NotFoundException(__('Not Found'));
-        }
-
-        return new InvoiceResource($models->last());
-    }
-
-    public function download(string $tenant, string $id)
-    {
-        $model = $this->repository->getById($id);
-
-        $qr = base64_encode(QrCode::format('svg')
-            ->size(80)
-            ->generate($model?->dgii_qr_url));
-
-        $pdf = Pdf::loadView('invoice.pdf', [
-            'qr' => $qr,
-            'invoice' => $model,
-        ]);
-
-        $pdf->setPaper('A4');
-
-        return $pdf->download("{$model->sequence_number}.pdf");
+        return new InvoiceResource($invoice);
     }
 
     public function searchVoxelBySequenceNumber(string $tenant, string $sequenceNumber)
     {
-        $models = $this->repository->search(['sequence_number' => $sequenceNumber, 'company_id' => $tenant]);
+        $invoice = Invoice::currentByCompany($tenant, $sequenceNumber)->firstOrFail();
 
-        if ($models->isEmpty()) {
-            throw new NotFoundException(__('Not Found'));
-        }
-
-        return new FileConnectorResource($models->last());
-    }
-
-    public function import(Request $request, string $tenant)
-    {
-        $file = $request->file('invoices');
-
-        $filename = $file->getClientOriginalName();
-        $path = $file->storeAs('invoices', $filename);
-
-        Excel::import(new InvoicesImport($tenant), Storage::path($path));
-
-        return response()->noContent();
+        return new FileConnectorResource($invoice);
     }
 }
