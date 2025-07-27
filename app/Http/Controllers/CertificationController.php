@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\DTOs\CommercialApproval;
-use App\Enums\Api\DGIIEnv;
+use App\Enums\DGIIEnv;
 use App\Gateways\DGIIGateway;
 use App\Services\SaveCommercialApprovalXmlService;
 use Illuminate\Http\Request;

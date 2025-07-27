@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Http\Resources\Cert;
+namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-class CheckCertResource extends JsonResource
+class UpdateCertResource extends JsonResource
 {
     /**
      * Transform the resource into an array.
@@ -16,8 +16,9 @@ class CheckCertResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'cert' => base64_encode(\Storage::get($this->cert_path)),
+            'password' => $this->password,
             'due_date' => date('Y-m-d', strtotime($this->due_date)),
-            'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];
     }

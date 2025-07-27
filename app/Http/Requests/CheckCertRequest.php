@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Requests\Cert;
+namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class StoreCertRequest extends FormRequest
+class CheckCertRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -22,10 +22,7 @@ class StoreCertRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'cert' => ['required', 'file'/** 'mimetypes:application/x-pkcs12,application/pkcs12' */], // TODO: validate extension cert
-            'password' => ['required', 'string', 'max:255'], // TODO: validate password cert
-            'due_date' => ['required', 'date'],
-            'company_id' => ['required', 'uuid'],
+            'cert_password' => ['required', 'string'],
         ];
     }
 }

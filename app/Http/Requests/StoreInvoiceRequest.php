@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Invoice;
+namespace App\Http\Requests;
 
 use App\Enums\InvoiceLineType;
 use App\Enums\InvoiceType;

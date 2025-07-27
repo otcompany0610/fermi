@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Resources\Invoice;
+namespace App\Http\Resources;
 
 use DGII\API\Status;
 use Illuminate\Http\Request;

@@ -1,17 +1,17 @@
 <?php
 
-namespace App\Http\Requests\DgiiResponse;
+namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class StoreDgiiResponseRequest extends FormRequest
+class SearchInvoicesRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
      */
     public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -22,7 +22,8 @@ class StoreDgiiResponseRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
+            'sequence_number' => ['nullable', 'string', 'max:13'],
+            'company_id' => ['required', 'uuid'],
         ];
     }
 }
