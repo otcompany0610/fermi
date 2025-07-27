@@ -11,12 +11,18 @@ class BaseSaveXmlService
 {
     public function __construct(protected SignManager $signer) {}
 
-    public function execute(Company $company, string $xmlContent): string
+    public function execute(Company|string $company, string $xmlContent): string
     {
+        if (is_string($company)) {
+            $company = Company::findOrFail($company);
+        }
+
         $cert = $company->cert;
         $signedXml = $this->signer->sing($cert->content, $cert->password, $xmlContent);
+
         $xmlName = $this->generateNameFromXML($xmlContent);
         $signedXmlPath = 'companies/'.$company->id.'/xmls/'.now()->timestamp.$xmlName."/$xmlName.xml";
+
         Storage::put($signedXmlPath, $signedXml);
 
         return $signedXmlPath;

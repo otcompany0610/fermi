@@ -73,23 +73,23 @@ class DGIIGateway
      * @throws RequestException
      * @throws ConnectionException
      */
-    public function searchTrackIdList(string $env, string $token, string $senderIdentification, string $sequenceNumber): array
+    public function searchTrackIdList(string $env, string $token, string $issuerIdentification, string $sequenceNumber): array
     {
         $url = config('dgii.domains.ecf').'/'.$env.'/consultatrackids/api/trackids/consulta';
 
         return Http::withToken($token)
             ->get($url, [
-                'RncEmisor' => $senderIdentification,
+                'RncEmisor' => $issuerIdentification,
                 'Encf' => $sequenceNumber,
             ])
             ->throw()
             ->json();
     }
 
-    public function getQRLink(string $env, string $senderIdentification, string $sequenceNumber, string $total, string $securityCode, string $date, string $signatureDate, ?string $buyerIdentification = null): string
+    public function getQRLink(string $env, string $issuerIdentification, string $sequenceNumber, string $total, string $securityCode, string $date, string $signatureDate, ?string $buyerIdentification = null): string
     {
         $parameters = [
-            'RncEmisor' => $senderIdentification,
+            'RncEmisor' => $issuerIdentification,
             'ENCF' => $sequenceNumber,
             'MontoTotal' => $total,
             'CodigoSeguridad' => $securityCode,
@@ -112,7 +112,6 @@ class DGIIGateway
     }
 
     /**
-     * @throws RequestException
      * @throws ConnectionException
      */
     public function sendRFCE(string $env, string $token, string $xmlPath): array
@@ -128,10 +127,10 @@ class DGIIGateway
             ->json();
     }
 
-    public function getRFCEQRLink(string $env, string $senderIdentification, string $sequenceNumber, string $total, string $securityCode): string
+    public function getRFCEQRLink(string $env, string $issuerIdentification, string $sequenceNumber, string $total, string $securityCode): string
     {
         $parameters = [
-            'RncEmisor' => $senderIdentification,
+            'RncEmisor' => $issuerIdentification,
             'ENCF' => $sequenceNumber,
             'MontoTotal' => $total,
             'CodigoSeguridad' => $securityCode,
