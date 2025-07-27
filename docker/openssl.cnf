@@ -389,6 +389,9 @@ oldcert = $insta::certout # insta.cert.pem
 cmd = rr
 oldcert = $insta::certout # insta.cert.pem
 
+[openssl_init]
+providers = provider_sect
+
 [default_sect]
 activate = 1
 
