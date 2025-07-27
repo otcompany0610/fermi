@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Rules\Invoice;
+namespace App\Rules;
 
-use App\Repositories\XmlRepository;
+use App\Models\Xml;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 
@@ -17,7 +17,7 @@ class SequenceConsumed implements ValidationRule
      */
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        $condition = app(XmlRepository::class)->validateSequenceNumber($value, $this->tenant);
+        $condition = Xml::sequenceConsumedForCompany($this->tenant, $value)->exists();
 
         if ($condition) {
             $fail(__('Sequence consumed'));

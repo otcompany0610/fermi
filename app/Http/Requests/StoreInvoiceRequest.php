@@ -8,9 +8,9 @@ use App\Enums\ModificationCode;
 use App\Enums\PaymentType;
 use App\Enums\RetentionType;
 use App\Enums\TaxType;
-use App\Rules\Invoice\SequenceConsumed;
-use App\Rules\InvoiceLine\ExemptTax;
-use App\Rules\InvoiceLine\ServiceType;
+use App\Rules\ExemptTax;
+use App\Rules\SequenceConsumed;
+use App\Rules\ServiceType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 

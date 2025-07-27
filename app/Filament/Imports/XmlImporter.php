@@ -18,7 +18,6 @@ use Filament\Actions\Imports\Exceptions\RowImportFailedException;
 use Filament\Actions\Imports\ImportColumn;
 use Filament\Actions\Imports\Importer;
 use Filament\Actions\Imports\Models\Import;
-use Illuminate\Support\Arr;
 use JetBrains\PhpStorm\NoReturn;
 use Throwable;
 
@@ -98,7 +97,7 @@ class XmlImporter extends Importer
         $body = __('The import has been completed successfully. :rows row(s) imported', ['rows' => number_format($import->successful_rows)]);
 
         if ($failedRowsCount = $import->getFailedRowsCount()) {
-            $body .= ' ' . __(':rows row(s) have failed to import', ['rows' => number_format($failedRowsCount)]);
+            $body .= ' '.__(':rows row(s) have failed to import', ['rows' => number_format($failedRowsCount)]);
         }
 
         return $body;
@@ -169,7 +168,7 @@ class XmlImporter extends Importer
             $this->record->security_code = app(XmlContentService::class)->getSecurityCodeFromSignedXML($signedXmlPath);
             $this->record->signature_date = app(XmlContentService::class)->getSignatureDateFromSignedXML($signedXmlPath);
             $this->record->dgii_qr_url = app(XmlContentService::class)->getQrLinkFromSignedXML(
-                $this->record->company->dgii_env->value,
+                $this->record->company->dgii_env->name,
                 $signedXmlPath
             );
             $this->record->type = XmlType::ecf->value;

@@ -54,7 +54,7 @@ class Cert extends Model
     }
 
     #[Scope]
-    protected function currentByCompany(Builder $query, string $companyId): void
+    protected function currentForCompany(Builder $query, string $companyId): void
     {
         $query->where('company_id', $companyId)->current();
     }

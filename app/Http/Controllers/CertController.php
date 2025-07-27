@@ -53,7 +53,7 @@ class CertController extends Controller
 
     public function updateCert(CheckCertRequest $request, string $tenant)
     {
-        $currentCert = Cert::currentByCompany($tenant)->firstOrFail();
+        $currentCert = Cert::currentForCompany($tenant)->firstOrFail();
         $company = Company::findOrFail($tenant);
         $previousCert = $company->certs()->skip(1)->take(1)->first();
 
@@ -69,7 +69,7 @@ class CertController extends Controller
 
     public function checkCertStatus(string $tenant)
     {
-        $currentCert = Cert::currentByCompany($tenant)->firstOrFail();
+        $currentCert = Cert::currentForCompany($tenant)->firstOrFail();
 
         return new CheckCertResource($currentCert);
     }
