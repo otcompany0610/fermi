@@ -7,8 +7,9 @@ use App\Enums\ModificationCode;
 use App\Enums\PaymentType;
 use App\Enums\TaxType;
 use App\Observers\InvoiceObserver;
-use App\Repositories\InvoiceRepository;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -20,7 +21,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[ObservedBy([InvoiceObserver::class])]
 class Invoice extends Model
 {
-    use HasUuids,SoftDeletes;
+    use HasUuids, SoftDeletes;
 
     protected $fillable = [
         'modification_code', 'type', 'payment_type', 'company_id',
@@ -30,16 +31,19 @@ class Invoice extends Model
         'buyer_is_foreigner', 'total_discounts', 'total_surcharges', 'modification_code',
     ];
 
-    protected $casts = [
-        'date_release' => 'date',
-        'buyer_is_foreigner' => 'boolean',
-        'sequence_due_date' => 'date',
-        'payment_deadline' => 'date',
-        'modified_date_release' => 'date',
-        'modification_code' => ModificationCode::class,
-        'payment_type' => PaymentType::class,
-        'type' => InvoiceType::class,
-    ];
+    protected function casts(): array
+    {
+        return [
+            'date_release' => 'date',
+            'buyer_is_foreigner' => 'boolean',
+            'sequence_due_date' => 'date',
+            'payment_deadline' => 'date',
+            'modified_date_release' => 'date',
+            'modification_code' => ModificationCode::class,
+            'payment_type' => PaymentType::class,
+            'type' => InvoiceType::class,
+        ];
+    }
 
     public function lines(): HasMany
     {
@@ -63,76 +67,83 @@ class Invoice extends Model
 
     public function totalAmountTaxed1(): Attribute
     {
-        return new Attribute(get: fn () => $this->lines()->where('tax_type', TaxType::itbis18)->sum('amount_taxed'));
+        return new Attribute(get: fn() => $this->lines()->where('tax_type', TaxType::itbis18)->sum('amount_taxed'));
     }
 
     public function totalAmountTaxed2(): Attribute
     {
-        return new Attribute(get: fn () => $this->lines()->where('tax_type', TaxType::itbis16)->sum('amount_taxed'));
+        return new Attribute(get: fn() => $this->lines()->where('tax_type', TaxType::itbis16)->sum('amount_taxed'));
     }
 
     public function totalAmountTaxed3(): Attribute
     {
-        return new Attribute(get: fn () => $this->lines()->where('tax_type', TaxType::itbis0)->sum('amount_taxed'));
+        return new Attribute(get: fn() => $this->lines()->where('tax_type', TaxType::itbis0)->sum('amount_taxed'));
     }
 
     public function totalExempt(): Attribute
     {
-        return new Attribute(get: fn () => $this->lines()->where('tax_type', TaxType::exempt)->sum('amount_taxed'));
+        return new Attribute(get: fn() => $this->lines()->where('tax_type', TaxType::exempt)->sum('amount_taxed'));
     }
 
     public function totalTaxes1(): Attribute
     {
-        return new Attribute(get: fn () => $this->lines()->where('tax_type', TaxType::itbis18)->sum('taxes'));
+        return new Attribute(get: fn() => $this->lines()->where('tax_type', TaxType::itbis18)->sum('taxes'));
     }
 
     public function totalTaxes2(): Attribute
     {
-        return new Attribute(get: fn () => $this->lines()->where('tax_type', TaxType::itbis16)->sum('taxes'));
+        return new Attribute(get: fn() => $this->lines()->where('tax_type', TaxType::itbis16)->sum('taxes'));
     }
 
     public function totalTaxes3(): Attribute
     {
-        return new Attribute(get: fn () => $this->lines()->where('tax_type', TaxType::itbis0)->sum('taxes'));
+        return new Attribute(get: fn() => $this->lines()->where('tax_type', TaxType::itbis0)->sum('taxes'));
     }
 
     public function dgiiSequenceConsumed(): Attribute
     {
-        return new Attribute(get: fn () => $this->xml?->dgiiResponse?->sequence_consumed);
+        return new Attribute(get: fn() => $this->xml?->dgiiResponse?->sequence_consumed);
     }
 
     public function dgiiDateReceived(): Attribute
     {
-        return new Attribute(get: fn () => $this->xml?->dgiiResponse?->date_received);
+        return new Attribute(get: fn() => $this->xml?->dgiiResponse?->date_received);
     }
 
     public function dgiiStatus(): Attribute
     {
-        return new Attribute(get: fn () => $this->xml?->dgiiResponse?->status->value);
+        return new Attribute(get: fn() => $this->xml?->dgiiResponse?->status->value);
     }
 
     public function dgiiMessage(): Attribute
     {
-        return new Attribute(get: fn () => $this->xml?->dgiiResponse?->message);
+        return new Attribute(get: fn() => $this->xml?->dgiiResponse?->message);
     }
 
     public function signatureDate(): Attribute
     {
-        return new Attribute(get: fn () => $this->xml?->signature_date);
+        return new Attribute(get: fn() => $this->xml?->signature_date);
     }
 
     public function securityCode(): Attribute
     {
-        return new Attribute(get: fn () => $this->xml?->security_code);
+        return new Attribute(get: fn() => $this->xml?->security_code);
     }
 
     public function dgiiEnv(): Attribute
     {
-        return new Attribute(get: fn () => $this->xml?->dgiiResponse?->env->value);
+        return new Attribute(get: fn() => $this->xml?->dgiiResponse?->env->value);
     }
 
-    public function dgiiQrUrl2(): Attribute
+    #[Scope]
+    protected function current(Builder $query): void
     {
-        return new Attribute(get: fn () => app(InvoiceRepository::class)->getDGIIQRLink($this));
+        $query->latest('id');
+    }
+
+    #[Scope]
+    protected function currentByCompany(Builder $query, string $companyId, string $sequenceNumber): void
+    {
+        $query->where('company_id', $companyId)->where('sequence_number', $sequenceNumber)->current();
     }
 }
