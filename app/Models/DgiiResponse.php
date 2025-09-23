@@ -15,8 +15,13 @@ class DgiiResponse extends Model
     use SoftDeletes;
 
     protected $fillable = [
-        'response', 'track_id', 'env', 'status',
-        'sequence_consumed', 'date_received', 'xml_id',
+        'response',
+        'track_id',
+        'env',
+        'status',
+        'sequence_consumed',
+        'date_received',
+        'xml_id',
     ];
 
     protected $casts = [
@@ -56,6 +61,10 @@ class DgiiResponse extends Model
     {
         return new Attribute(
             get: function () {
+                if (!empty($this?->response['response'])) {
+                    return $this?->response['response'];
+                }
+
                 if (empty($this?->response['mensajes']) && empty($this?->response['mensaje'])) {
                     return '';
                 }
