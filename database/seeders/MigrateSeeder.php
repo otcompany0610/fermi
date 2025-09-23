@@ -34,7 +34,7 @@ class MigrateSeeder extends Seeder
 
                 $this->command->info("Procesando registro {$processedCount}/{$totalRecords} - ID: {$xml->id}");
 
-                if (!empty($xml?->signed_xml_path) && !Storage::exists($xml?->signed_xml_path)) {
+                if (empty($xml?->signed_xml_path) && !Storage::exists($xml?->signed_xml_path)) {
                     $skippedCount++;
                     $this->command->warn("  ⚠️  Archivo XML no encontrado, saltando...");
                     continue;
