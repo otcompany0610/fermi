@@ -3,8 +3,6 @@
 namespace App\Models;
 
 use Http\Discovery\Exception\NotFoundException;
-use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -45,17 +43,5 @@ class Cert extends Model
 
             return \Storage::get($this->cert_path);
         });
-    }
-
-    #[Scope]
-    protected function current(Builder $query): void
-    {
-        $query->latest('id')->where('due_date', '>=', now());
-    }
-
-    #[Scope]
-    protected function currentForCompany(Builder $query, string $companyId): void
-    {
-        $query->where('company_id', $companyId)->current();
     }
 }

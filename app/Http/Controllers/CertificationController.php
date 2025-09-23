@@ -2,47 +2,104 @@
 
 namespace App\Http\Controllers;
 
-use App\DTOs\CommercialApproval;
-use App\Enums\DGIIEnv;
-use App\Gateways\DGIIGateway;
-use App\Services\SaveCommercialApprovalXmlService;
+use App\Enums\XmlType;
+use App\Models\Xml;
+use App\Repositories\XmlRepository;
+use DGII\API\DGIIClient;
+use DGII\API\Status;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 class CertificationController extends Controller
 {
+    /**
+     * @throws RequestException
+     * @throws ConnectionException
+     */
     public function authSeed(string $tenant)
     {
-        $xmlContent = app(DGIIGateway::class)->getAuthSeedXML(DGIIEnv::certecf->name);
+        $record = new Xml([
+            'company_id' => $tenant,
+            'type' => XmlType::generic,
+        ]);
+
+        $xmlContent = DGIIClient::getAuthSeedXML($record->company->dgii_env);
+
+        app(XmlRepository::class)->storageXML($record, $xmlContent, 'semilla');
+
+        $record->save();
+
+        $record->dgiiResponse()->create([
+            'response' => ['xml' => $xmlContent],
+            'env' => $record->company->dgii_env,
+            'status' => Status::state3,
+            'date_received' => now(),
+        ]);
 
         return response()->streamDownload(function () use ($xmlContent) {
             echo $xmlContent;
-        }, now()->timestamp.'.xml', ['Content-Type' => 'application/xml']);
+        }, 'semilla.xml', ['Content-Type' => 'application/xml']);
     }
 
+    /**
+     * @throws RequestException
+     * @throws ConnectionException
+     */
     public function validateAuthSeed(Request $request, string $tenant)
     {
-        $file = $request->file('xml');
-        $path = $file->storeAs('xmls/'.Str::uuid(), $file->getClientOriginalName());
+        $record = new Xml([
+            'company_id' => $tenant,
+            'type' => XmlType::generic,
+        ]);
 
-        $response = app(DGIIGateway::class)->sendAuthSeed(DGIIEnv::certecf->name, $path);
+        $file = $request->file('xml');
+
+        $filename = $file->getClientOriginalName();
+
+        app(XmlRepository::class)->storageXML($record, $file->getContent(), $filename);
+
+        $record->save();
+
+        $response = DGIIClient::sendAuthSeed($record->company->dgii_env, $record->signed_xml_path);
+
+        $record->dgiiResponse()->create([
+            'response' => $response,
+            'env' => $record->company->dgii_env,
+            'status' => Status::state3,
+            'date_received' => now(),
+        ]);
 
         return response()->json($response);
     }
 
     public function validateECF(Request $request, string $tenant)
     {
+        $record = new Xml([
+            'company_id' => $tenant,
+            'type' => XmlType::ecf,
+        ]);
+
         $file = $request->file('xml');
+
         $filename = $file->getClientOriginalName();
         $xmlContent = $file->getContent();
-        $path = $file->storeAs('companies/'.$tenant.'/xmls/'.Str::uuid(), $file->getClientOriginalName());
 
-        $error = null;
-        $status = null;
+        app(XmlRepository::class)->storageXML($record, $xmlContent, $filename);
+
+        $record->save();
 
         try {
             $token = $request->bearerToken();
-            $response = app(DGIIGateway::class)->send(DGIIEnv::certecf->name, $token, $path);
+            $response = DGIIClient::send($record->company->dgii_env, $token, $record->signed_xml_path);
+
+            $record->dgiiResponse()->create([
+                'response' => $response,
+                'env' => $record->company->dgii_env,
+                'status' => Status::state3,
+                'date_received' => now(),
+            ]);
 
             $status = 0;
         } catch (\Exception $exception) {
@@ -50,18 +107,30 @@ class CertificationController extends Controller
             $error = $exception->getMessage();
         }
 
-        $document = new CommercialApproval;
+        /**
+         * Return ACECF
+         */
         $xmlObject = simplexml_load_string($xmlContent);
 
-        $document->senderIdentification = (string) $xmlObject->Encabezado->Emisor->RNCEmisor;
-        $document->receiverIdentification = (string) $xmlObject->Encabezado->Comprador->RNCComprador;
-        $document->sequenceNumber = (string) $xmlObject?->Encabezado?->IdDoc?->eNCF;
-        $document->totalAmount = (string) $xmlObject?->Encabezado?->Totales?->MontoTotal;
-        $document->issueDate = (string) $xmlObject?->Encabezado?->Emisor?->FechaEmision;
-        $document->status = $status;
-        $document->rejectionReasonDetail = $error;
+        $record = new Xml([
+            'company_id' => $tenant,
+            'type' => XmlType::arecf,
+        ]);
 
-        $signedXml = app(SaveCommercialApprovalXmlService::class)->execute($tenant, $document);
+        $xmlData = [
+            'RNCEmisor' => (string) $xmlObject->Encabezado->Emisor->RNCEmisor,
+            'RNCComprador' => (string) $xmlObject->Encabezado->Comprador->RNCComprador,
+            'eNCF' => (string) $xmlObject?->Encabezado?->IdDoc?->eNCF,
+            'Estado' => $status,
+        ];
+
+        if (! empty($error)) {
+            $xmlData['DetalleMotivoRechazo'] = $error;
+        }
+
+        $signedXml = app(XmlRepository::class)->signXML($record, $xmlData, xmlName: Str::random(10));
+
+        $record->save();
 
         return response()->streamDownload(function () use ($signedXml) {
             echo $signedXml;
@@ -70,14 +139,30 @@ class CertificationController extends Controller
 
     public function validateARECF(Request $request, string $tenant)
     {
+        $record = new Xml([
+            'company_id' => $tenant,
+            'type' => XmlType::acecf,
+        ]);
+
         $file = $request->file('xml');
-        $filename = $file->getClientOriginalName();
         $xmlContent = $file->getContent();
-        $path = $file->storeAs('companies/'.$tenant.'/xmls/'.Str::uuid(), $file->getClientOriginalName());
+
+        $filename = date('YmdHmi').'-'.$file->getClientOriginalName();
+        $record->signed_xml_path = 'xmls/'.Str::uuid().'/'.$filename;
+        \Storage::put($record->signed_xml_path, $xmlContent);
+
+        $record->save();
 
         try {
             $token = $request->bearerToken();
-            $response = app(DGIIGateway::class)->sendACECF(DGIIEnv::certecf->name, $token, $path);
+            $response = DGIIClient::sendACECF($record->company->dgii_env, $token, $record->signed_xml_path);
+
+            $record->dgiiResponse()->create([
+                'response' => $response,
+                'env' => $record->company->dgii_env,
+                'status' => Status::state3,
+                'date_received' => now(),
+            ]);
         } catch (\Exception $exception) {
 
         }

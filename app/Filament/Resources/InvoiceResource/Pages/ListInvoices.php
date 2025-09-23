@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\InvoiceResource\Pages;
 
-use App\Filament\Imports\XmlImporter;
+use App\Filament\Imports\InvoiceImporter;
 use App\Filament\Resources\InvoiceResource;
 use Filament\Actions;
 use Filament\Facades\Filament;
@@ -17,7 +17,7 @@ class ListInvoices extends ListRecords
         return [
             Actions\CreateAction::make(),
             Actions\ImportAction::make('import_invoices')
-                ->importer(XmlImporter::class)
+                ->importer(InvoiceImporter::class)
                 ->label(__('Import :name', ['name' => __('Invoices')]))
                 ->modalWidth('6xl')
                 ->closeModalByClickingAway(false)

@@ -2,129 +2,140 @@
 
 namespace App\Http\Controllers;
 
-use App\DTOs\MinorExpense;
-use App\DTOs\MinorExpenseLine;
-use App\Enums\InvoiceType;
-use App\Enums\PaymentType;
-use App\Enums\XmlType;
-use App\Http\Requests\StoreInvoiceRequest;
-use App\Http\Resources\FileConnectorResource;
-use App\Http\Resources\InvoiceResource;
-use App\Models\Company;
-use App\Models\Invoice;
-use App\Models\Xml;
-use App\Services\BaseSaveXmlService;
-use App\Services\SaveMinorExpenseXmlService;
+use App\Http\Requests\Invoice\SearchInvoicesRequest;
+use App\Http\Requests\Invoice\StoreInvoiceRequest;
+use App\Http\Requests\Invoice\UpdateInvoiceRequest;
+use App\Http\Resources\Invoice\FileConnectorResource;
+use App\Http\Resources\Invoice\InvoiceResource;
+use App\Imports\InvoicesImport;
+use App\Repositories\InvoiceRepository;
+use App\Repositories\XmlRepository;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Http\Discovery\Exception\NotFoundException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Maatwebsite\Excel\Facades\Excel;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
+use Throwable;
 
 class InvoiceController extends Controller
 {
+    public function __construct(protected InvoiceRepository $repository, protected XmlRepository $xmlRepository) {}
+
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(SearchInvoicesRequest $request, string $tenant)
     {
-        //
+        $list = $this->repository->search($request->validated());
+
+        return InvoiceResource::collection($list);
     }
 
     /**
      * Store a newly created resource in storage.
      *
-     * @throws \Throwable
+     * @throws Throwable
      */
     public function store(StoreInvoiceRequest $request, string $tenant)
     {
-        $company = Company::find($tenant);
-        $data = $request->validated();
+        $model = $this->repository->store($request->validated());
 
-        $xml = new Xml([
-            'sequence_number' => $data['sequence_number'],
-            'company_id' => $company->id,
-            'type' => XmlType::ecf->value,
-            'external_sign',
-        ]);
-
-        if (isset($data['signed_xml_base64'])) {
-            $xml->external_sign = true;
-            $xml->signed_xml_path = app(BaseSaveXmlService::class)->execute($company, base64_decode($data['signed_xml_base64']));
-        } else {
-            $type = InvoiceType::getTypeFromSequenceNumber($request->sequence_number);
-
-            if ($type === InvoiceType::minorExpense->value) {
-                $document = new MinorExpense;
-
-                $document->sequenceNumber = $data['sequence_number'];
-                $document->sequenceExpirationDate = $data['sequence_due_date'];
-                $document->paymentTypeLabel = PaymentType::from($data['payment_type'])->getLabel();
-                $document->issuerIdentification = $company->identification;
-                $document->issuerName = $company->corporate_name;
-                $document->issueDate = $data['date_release'];
-                $document->exemptAmount = $data['total_amount_taxed'];
-                $document->totalAmount = $data['total_amount_taxed'];
-
-                foreach ($data['lines'] as $line) {
-                    $documentLine = new MinorExpenseLine;
-
-                    $documentLine->name = $line['name'];
-                    $documentLine->goodsOrServicesIndicator = $line['type'];
-                    $documentLine->quantity = $line['quantity'];
-                    $documentLine->unitPrice = $line['unit_price'];
-                    $documentLine->amount = $line['amount'];
-
-                    $document->lines[] = $documentLine;
-                }
-
-                $xml->signed_xml_path = app(SaveMinorExpenseXmlService::class)->execute($company, $document);
-            }
-        }
-
-        $xml->save();
-
-        $invoice = Invoice::create($data);
-        $invoice->lines()->createMany($data['lines']);
-
-        $xml->update(['invoice_id' => $invoice->id]);
-
-        return new InvoiceResource($invoice);
+        return new InvoiceResource($model);
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show(string $tenant, string $id)
     {
-        $invoice = Invoice::findOrFail($id);
+        $model = $this->repository->getById($id);
 
-        return new InvoiceResource($invoice);
+        return new InvoiceResource($model);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(UpdateInvoiceRequest $request, string $tenant, string $id)
     {
-        //
+        $model = $this->repository->update($id, $request->validated());
+
+        return new InvoiceResource($model);
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(string $tenant, string $id)
     {
-        //
+        $this->repository->destroy($id);
+
+        return response()->noContent();
+    }
+
+    public function restore(string $tenant, string $id)
+    {
+        $model = $this->repository->restore($id);
+
+        return new InvoiceResource($model);
     }
 
     public function searchBySequenceNumber(string $tenant, string $sequenceNumber)
     {
-        $invoice = Invoice::currentForCompany($tenant, $sequenceNumber)->firstOrFail();
+        //        $condition = $this->xmlRepository->validateSequenceNumber($sequenceNumber, $tenant);
+        //
+        //        if ($condition) {
+        //            throw new NotFoundException(__('Sequence consumed'));
+        //        }
 
-        return new InvoiceResource($invoice);
+        $models = $this->repository->search(['sequence_number' => $sequenceNumber, 'company_id' => $tenant]);
+
+        if ($models->isEmpty()) {
+            throw new NotFoundException(__('Not Found'));
+        }
+
+        return new InvoiceResource($models->last());
+    }
+
+    public function download(string $tenant, string $id)
+    {
+        $model = $this->repository->getById($id);
+
+        $qr = base64_encode(QrCode::format('svg')
+            ->size(80)
+            ->generate($model?->xml->dgii_qr_url));
+
+        $pdf = Pdf::loadView('invoice.pdf', [
+            'qr' => $qr,
+            'invoice' => $model,
+        ]);
+
+        $pdf->setPaper('A4');
+
+        return $pdf->download("{$model->sequence_number}.pdf");
     }
 
     public function searchVoxelBySequenceNumber(string $tenant, string $sequenceNumber)
     {
-        $invoice = Invoice::currentForCompany($tenant, $sequenceNumber)->firstOrFail();
+        $models = $this->repository->search(['sequence_number' => $sequenceNumber, 'company_id' => $tenant]);
 
-        return new FileConnectorResource($invoice);
+        if ($models->isEmpty()) {
+            throw new NotFoundException(__('Not Found'));
+        }
+
+        return new FileConnectorResource($models->last());
+    }
+
+    public function import(Request $request, string $tenant)
+    {
+        $file = $request->file('invoices');
+
+        $filename = $file->getClientOriginalName();
+        $path = $file->storeAs('invoices', $filename);
+
+        Excel::import(new InvoicesImport($tenant), Storage::path($path));
+
+        return response()->noContent();
     }
 }

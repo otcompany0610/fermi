@@ -20,55 +20,62 @@ class ViewInvoice extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
-            Actions\Action::make('download_pdf')
-                ->icon('heroicon-m-arrow-down-on-square')
-                ->label(__('Download :name', ['name' => __('PDF')]))
-                ->url(fn ($record): string => route('filament.company.resources.invoices.download', [
-                    'tenant' => $record->company_id,
-                    'id' => $record->id,
-                ]))
-                ->openUrlInNewTab(),
-            Actions\Action::make('xml')
-                ->icon('heroicon-m-link')
-                ->label(__('Go to page :page', ['page' => __('XML')]))
-                ->visible(fn ($record) => $record?->xml)
-                ->url(fn ($record): string => route('filament.company.resources.xmls.edit', [
-                    'tenant' => $record->company_id,
-                    'record' => $record->xml,
-                ]))
-                ->visible(fn ($record) => auth()->user()->can('view', $record))
-                ->openUrlInNewTab(),
-            Actions\Action::make('view_dgii')
-                ->icon('heroicon-m-paper-clip')
-                ->label(__('View in DGII'))
-                ->url(fn ($record): ?string => $record?->xml->dgii_qr_url)
-                ->openUrlInNewTab(),
-            Actions\Action::make('send_dgii')
-                ->label(__('Send DGII'))
-                ->requiresConfirmation()
-                ->icon('heroicon-m-paper-airplane')
-                ->visible(function ($record): bool {
-                    return empty($record->xml->dgiiResponse->track_id) &&
-                        in_array($record->xml->dgiiResponse->status, Status::pendingStatus());
-                })
-                ->action(function ($record): void {
-                    app(FilamentService::class)->showProcessNotification(function () use ($record) {
-                        app(DgiiResponseController::class)->sendDgii(Filament::getTenant()->id, $record->xml->dgiiResponse->id);
-                    });
-                }),
-            Actions\Action::make('validate_dgii')
-                ->label(__('Validate DGII'))
-                ->requiresConfirmation()
-                ->icon('heroicon-m-paper-airplane')
-                ->visible(function ($record): bool {
-                    return ! empty($record->xml->dgiiResponse->track_id) &&
-                        in_array($record->xml->dgiiResponse->status, Status::pendingStatus(), true);
-                })
-                ->action(function ($record): void {
-                    app(FilamentService::class)->showProcessNotification(function () use ($record) {
-                        app(DgiiResponseController::class)->validateDgii(Filament::getTenant()->id, $record->xml->dgiiResponse->id);
-                    });
-                }),
+            Actions\ActionGroup::make([
+                Actions\EditAction::make(),
+                Actions\Action::make('download_pdf')
+                    ->icon('heroicon-m-arrow-down-on-square')
+                    ->label(__('Download :name', ['name' => __('PDF')]))
+                    ->url(fn ($record): string => route('filament.company.resources.invoices.download', [
+                        'tenant' => $record->company_id,
+                        'id' => $record->id,
+                    ]))
+                    ->openUrlInNewTab(),
+                Actions\Action::make('xml')
+                    ->icon('heroicon-m-link')
+                    ->label(__('Go to page :page', ['page' => __('XML')]))
+                    ->visible(fn ($record) => $record?->xml)
+                    ->url(fn ($record): string => route('filament.company.resources.xmls.edit', [
+                        'tenant' => $record->company_id,
+                        'record' => $record->xml,
+                    ]))
+                    ->visible(fn ($record) => auth()->user()->can('view', $record))
+                    ->openUrlInNewTab(),
+                Actions\Action::make('view_dgii')
+                    ->icon('heroicon-m-paper-clip')
+                    ->label(__('View in DGII'))
+                    ->url(fn ($record): ?string => $record?->xml->dgii_qr_url)
+                    ->openUrlInNewTab(),
+                Actions\Action::make('view_dgii')
+                    ->label(__('Send DGII'))
+                    ->requiresConfirmation()
+                    ->icon('heroicon-m-paper-airplane')
+                    ->visible(function ($record): bool {
+                        return empty($record->xml->dgiiResponse->track_id) &&
+                            in_array($record->xml->dgiiResponse->status, Status::pendingStatus());
+                    })
+                    ->action(function ($record): void {
+                        app(FilamentService::class)->showProcessNotification(function () use ($record) {
+                            app(DgiiResponseController::class)->sendDgii(Filament::getTenant()->id, $record->xml->dgiiResponse->id);
+                        });
+                    }),
+                Actions\Action::make('validate_dgii')
+                    ->label(__('Validate DGII'))
+                    ->requiresConfirmation()
+                    ->icon('heroicon-m-paper-airplane')
+                    ->visible(function ($record): bool {
+                        return ! empty($record->xml->dgiiResponse->track_id) &&
+                            in_array($record->xml->dgiiResponse->status, Status::pendingStatus());
+                    })
+                    ->action(function ($record): void {
+                        app(FilamentService::class)->showProcessNotification(function () use ($record) {
+                            app(DgiiResponseController::class)->validateDgii(Filament::getTenant()->id, $record->xml->dgiiResponse->id);
+                        });
+                    }),
+            ])
+                ->label(__('Actions'))
+                ->icon('heroicon-m-ellipsis-vertical')
+                ->color('primary')
+                ->button(),
         ];
     }
 

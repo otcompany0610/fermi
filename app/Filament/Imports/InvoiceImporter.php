@@ -21,70 +21,50 @@ class InvoiceImporter extends Importer
         return [
             ImportColumn::make('sequence_number')
                 ->exampleHeader(__('Sequence number'))
-                ->label(__('Sequence number'))
-                ->requiredMapping()
-                ->rules(['required', 'string', 'max:13']),
+                ->label(__('Sequence number')),
 
             ImportColumn::make('date_release')
                 ->exampleHeader(__('Date'))
-                ->label(__('Date'))
-                ->requiredMapping()
-                ->rules(['required', 'date']),
+                ->label(__('Date')),
 
             ImportColumn::make('sequence_due_date')
                 ->exampleHeader(__('Sequence due date'))
-                ->label(__('Sequence due date'))
-                ->requiredMapping()
-                ->rules(['required', 'date']),
+                ->label(__('Sequence due date')),
 
             ImportColumn::make('buyer_corporate_name')
                 ->exampleHeader(__('Buyer corporate name 2'))
-                ->label(__('Buyer corporate name 2'))
-                ->rules(['nullable', 'string', 'max:255']),
+                ->label(__('Buyer corporate name 2')),
             ImportColumn::make('buyer_identification')
                 ->exampleHeader(__('Buyer identification 2'))
-                ->label(__('Buyer identification 2'))
-                ->rules(['nullable', 'string', 'max:255']),
+                ->label(__('Buyer identification 2')),
 
             ImportColumn::make('reference')
-                ->requiredMapping()
                 ->exampleHeader(__('Reference'))
-                ->label(__('Reference'))
-                ->rules(['required', 'string', 'max:255']),
+                ->label(__('Reference')),
 
             ImportColumn::make('total_amount_taxed')
                 ->exampleHeader(__('Total amount taxed'))
-                ->label(__('Total amount taxed'))
-                ->requiredMapping()
-                ->rules(['required', 'numeric']),
+                ->label(__('Total amount taxed')),
             ImportColumn::make('total_taxes')
                 ->exampleHeader(__('Total taxes'))
-                ->label(__('Total taxes'))
-                ->requiredMapping()
-                ->rules(['required', 'numeric']),
+                ->label(__('Total taxes')),
             ImportColumn::make('total_amount')
                 ->exampleHeader(__('Total amount'))
-                ->label(__('Total amount'))
-                ->requiredMapping()
-                ->rules(['required', 'numeric']),
+                ->label(__('Total amount')),
 
             ImportColumn::make('total_isr_retained')
                 ->exampleHeader(__('Total selective tax'))
-                ->label(__('Total selective tax'))
-                ->rules(['nullable', 'numeric']),
+                ->label(__('Total selective tax')),
 
             ImportColumn::make('modification_code')
                 ->exampleHeader(__('Modification code'))
-                ->label(__('Modification code'))
-                ->rules(['nullable', 'integer']),
+                ->label(__('Modification code')),
             ImportColumn::make('modified_sequence_number')
                 ->exampleHeader(__('Modified sequence number'))
-                ->label(__('Modified sequence number'))
-                ->rules(['nullable', 'string', 'max:13']),
+                ->label(__('Modified sequence number')),
             ImportColumn::make('modified_date_release')
                 ->exampleHeader(__('Modified date release'))
-                ->label(__('Modified date release'))
-                ->rules(['nullable', 'date']),
+                ->label(__('Modified date release')),
         ];
     }
 
@@ -102,7 +82,7 @@ class InvoiceImporter extends Importer
         $body = __('The import has been completed successfully. :rows row(s) imported', ['rows' => number_format($import->successful_rows)]);
 
         if ($failedRowsCount = $import->getFailedRowsCount()) {
-            $body .= ' '.__(':rows row(s) have failed to import', ['rows' => number_format($failedRowsCount)]);
+            $body .= ' ' . __(':rows row(s) have failed to import', ['rows' => number_format($failedRowsCount)]);
         }
 
         return $body;
@@ -130,10 +110,13 @@ class InvoiceImporter extends Importer
         $this->record->payment_type = PaymentType::credit;
         $this->record->payment_deadline = Carbon::parse($this->record->date_release)->addDays(30);
 
-        if (! empty($this->data['total_isr_retained'])) {
-            $this->record->total_itbis_retained = $this->data['total_taxes'];
-            $this->record->total_amount += $this->record->total_itbis_retained + $this->data['total_isr_retained'];
+        if (!empty($this->data['total_isr_retained'])) {
+            $this->record->total_itbis_retained = (float)$this->data['total_taxes'];
+            $this->record->total_amount += (float)$this->record->total_itbis_retained + (float)$this->data['total_isr_retained'];
         }
+
+        $this->record->total_amount_taxed = (float)$this->data['total_amount_taxed'];
+        $this->record->total_taxes = (float)$this->data['total_taxes'];
     }
 
     /**

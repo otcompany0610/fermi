@@ -26,15 +26,15 @@ class EditXml extends EditRecord
             Actions\DeleteAction::make(),
             Actions\ForceDeleteAction::make(),
             Actions\RestoreAction::make(),
-//            Actions\Action::make('download_xml')
-//                ->color('gray')
-//                ->icon('heroicon-m-document-arrow-down')
-//                ->label(__('Download :name', ['name' => __('XML')]))
-//                ->url(fn ($record): string => route('filament.company.resources.xmls.download', [
-//                    'tenant' => $record->company_id,
-//                    'id' => $record->id,
-//                ]))
-//                ->openUrlInNewTab(),
+            Actions\Action::make('download_xml')
+                ->color('gray')
+                ->icon('heroicon-m-document-arrow-down')
+                ->label(__('Download :name', ['name' => __('XML')]))
+                ->url(fn ($record): string => route('filament.company.resources.xmls.download', [
+                    'tenant' => $record->company_id,
+                    'id' => $record->id,
+                ]))
+                ->openUrlInNewTab(),
         ];
     }
 
