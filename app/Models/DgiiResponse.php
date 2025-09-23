@@ -56,6 +56,10 @@ class DgiiResponse extends Model
     {
         return new Attribute(
             get: function () {
+                if (!empty($this?->response['response'])) {
+                    return $this?->response['response'];
+                }
+
                 if (empty($this?->response['mensajes']) && empty($this?->response['mensaje'])) {
                     return '';
                 }
