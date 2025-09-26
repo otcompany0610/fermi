@@ -2,12 +2,15 @@
 
 namespace App\Observers;
 
+use DGII\API\Env;
+use App\Models\Xml;
+use DGII\API\Status;
 use App\Enums\XmlType;
 use App\Jobs\SendToDGII;
-use App\Models\Xml;
+use DGII\XML\DGIIXMLManager;
+use App\Services\DGIIAPIService;
 use App\Services\XmlContentService;
-use DGII\API\Env;
-use DGII\API\Status;
+use Illuminate\Support\Facades\Storage;
 
 class XmlObserver
 {
@@ -35,6 +38,40 @@ class XmlObserver
         if ($xml->company->auto_send_dgii) {
             SendToDGII::dispatch($dgiiResponse);
         }
+
+        $DGIIAPIService = app(DGIIAPIService::class);
+
+        $a = Storage::get($xml->signed_xml_path);
+        $xmlContent = simplexml_load_string($a);
+
+        $date = (string)$xmlContent?->Encabezado?->Emisor->FechaEmision;
+        $total = (string)$xmlContent?->Encabezado->Totales->MontoTotal;
+        $buyer = (string)$xmlContent?->Encabezado?->Comprador?->RNCComprador;
+        $security_code = DGIIXMLManager::getSecurityCodeFromSignedXML($a);
+        $signature_date = DGIIXMLManager::getSignatureDateFromSignedXML($a);
+
+        $url = $xml->type === XmlType::rfce ?
+            $DGIIAPIService->getRFCEQRLink(
+                $xml->company->dgii_env->name,
+                $xml->company->identification,
+                $xml?->sequence_number,
+                $total,
+                $security_code,
+            ) :
+            $DGIIAPIService->getQRLink(
+                $xml->company->dgii_env->name,
+                $xml->company->identification,
+                $xml?->sequence_number,
+                $total,
+                $security_code,
+                $date,
+                $signature_date,
+                $buyer,
+            );
+
+        $xml->update([
+            'dgii_qr_url' => $url,
+        ]);
     }
 
     /**
