@@ -14,30 +14,30 @@ use Illuminate\Support\Facades\Storage;
 
 class XmlObserver
 {
-    public function __construct(protected XmlContentService $xmlContentService) {}
+    // public function __construct(protected XmlContentService $xmlContentService) {}
 
-    public function creating(Xml $xml): void
-    {
-        if ($xml->type === XmlType::ecf->value) {
-            $xml->security_code = $this->xmlContentService->getSecurityCodeFromSignedXML($xml->signed_xml_path);
-            $xml->signature_date = $this->xmlContentService->getSignatureDateFromSignedXML($xml->signed_xml_path);
-            $xml->dgii_qr_url = $this->xmlContentService->getQrLinkFromSignedXML($xml->company->dgii_env->name, $xml->signed_xml_path);
-        }
-    }
+    // public function creating(Xml $xml): void
+    // {
+    //     if ($xml->type === XmlType::ecf->value) {
+    //         $xml->security_code = $this->xmlContentService->getSecurityCodeFromSignedXML($xml->signed_xml_path);
+    //         $xml->signature_date = $this->xmlContentService->getSignatureDateFromSignedXML($xml->signed_xml_path);
+    //         $xml->dgii_qr_url = $this->xmlContentService->getQrLinkFromSignedXML($xml->company->dgii_env->name, $xml->signed_xml_path);
+    //     }
+    // }
 
     /**
      * Handle the Xml "created" event.
      */
     public function created(Xml $xml): void
     {
-        $dgiiResponse = $xml->dgiiResponse()->create([
-            'status' => Status::state1,
-            'env' => $model->company->dgii_env ?? Env::testecf,
-        ]);
+        // $dgiiResponse = $xml->dgiiResponse()->create([
+        //     'status' => Status::state1,
+        //     'env' => $model->company->dgii_env ?? Env::testecf,
+        // ]);
 
-        if ($xml->company->auto_send_dgii) {
-            SendToDGII::dispatch($dgiiResponse);
-        }
+        // if ($xml->company->auto_send_dgii) {
+        //     SendToDGII::dispatch($dgiiResponse);
+        // }
 
         $DGIIAPIService = app(DGIIAPIService::class);
 
