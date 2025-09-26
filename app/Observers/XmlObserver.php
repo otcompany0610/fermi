@@ -44,6 +44,10 @@ class XmlObserver
         $a = Storage::get($xml->signed_xml_path);
         $xmlContent = simplexml_load_string($a);
 
+        if ((string)$xmlContent?->Encabezado?->Emisor?->FechaEmision == null) {
+            return;
+        }
+
         $date = (string)$xmlContent?->Encabezado?->Emisor->FechaEmision;
         $total = (string)$xmlContent?->Encabezado->Totales->MontoTotal;
         $buyer = (string)$xmlContent?->Encabezado?->Comprador?->RNCComprador;
