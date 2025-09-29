@@ -72,12 +72,12 @@ class DGIIAPIService
         return DGIIClient::searchTrackIdList($env, $token, $identification, $sequenceNumber);
     }
 
-    public function getQRLink(Env $env, string $senderIdentification, string $sequenceNumber, string $total, string $securityCode, string $date, string $signatureDate, ?string $buyerIdentification = null): string
+    public function getQRLink(Env|string $env, string $senderIdentification, string $sequenceNumber, string $total, string $securityCode, string $date, string $signatureDate, ?string $buyerIdentification = null): string
     {
         return DGIIClient::getQRLink($env, $senderIdentification, $sequenceNumber, $total, $securityCode, $date, $signatureDate, $buyerIdentification);
     }
 
-    public function getRFCEQRLink(Env $env, string $senderIdentification, string $sequenceNumber, string $total, string $securityCode): string
+    public function getRFCEQRLink(Env|string $env, string $senderIdentification, string $sequenceNumber, string $total, string $securityCode): string
     {
         return DGIIClient::getRFCEQRLink($env, $senderIdentification, $sequenceNumber, $total, $securityCode);
     }

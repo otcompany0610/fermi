@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Rules\Invoice;
+namespace App\Rules;
 
 use App\Enums\InvoiceType;
-use App\Enums\PaymentType;
+use App\Enums\TaxType;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 
-class PaymentTypeFiscalInvoice implements ValidationRule
+class ExemptTax implements ValidationRule
 {
     public function __construct(protected string $sequenceNumber) {}
 
@@ -20,12 +20,11 @@ class PaymentTypeFiscalInvoice implements ValidationRule
     {
         $type = InvoiceType::getTypeFromSequenceNumber($this->sequenceNumber);
 
-        $condition1 = $value;
-        $condition2 = $value === PaymentType::free->value;
-        $condition3 = $type === InvoiceType::fiscalInvoice->value;
+        $condition1 = $value !== TaxType::exempt->value;
+        $condition2 = $type === InvoiceType::minorExpense->value;
 
-        if ($condition1 && $condition2 && $condition3) {
-            $fail('Las facturas por entrega gratuita (código 3), no son válidas para crédito fiscal.');
+        if ($condition1 && $condition2) {
+            $fail('Los comprobantes tipo 43 solo permiten impuesto exento (0).');
         }
     }
 }

@@ -41,7 +41,7 @@ class InvoiceResource extends JsonResource
             'dgii_date_received' => $this?->dgii_date_received,
             'dgii_status' => $this?->dgii_status,
             'dgii_message' => $this?->dgii_message,
-            'dgii_qr_url' => $this?->dgii_qr_url,
+            'dgii_qr_url' => $this?->xml->dgii_qr_url,
         ];
     }
 }

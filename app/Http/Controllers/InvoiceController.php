@@ -7,10 +7,14 @@ use App\Http\Requests\Invoice\StoreInvoiceRequest;
 use App\Http\Requests\Invoice\UpdateInvoiceRequest;
 use App\Http\Resources\Invoice\FileConnectorResource;
 use App\Http\Resources\Invoice\InvoiceResource;
+use App\Imports\InvoicesImport;
 use App\Repositories\InvoiceRepository;
 use App\Repositories\XmlRepository;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Http\Discovery\Exception\NotFoundException;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Maatwebsite\Excel\Facades\Excel;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use Throwable;
 
@@ -100,7 +104,7 @@ class InvoiceController extends Controller
 
         $qr = base64_encode(QrCode::format('svg')
             ->size(80)
-            ->generate($model?->dgii_qr_url));
+            ->generate($model?->xml->dgii_qr_url));
 
         $pdf = Pdf::loadView('invoice.pdf', [
             'qr' => $qr,
@@ -121,5 +125,17 @@ class InvoiceController extends Controller
         }
 
         return new FileConnectorResource($models->last());
+    }
+
+    public function import(Request $request, string $tenant)
+    {
+        $file = $request->file('invoices');
+
+        $filename = $file->getClientOriginalName();
+        $path = $file->storeAs('invoices', $filename);
+
+        Excel::import(new InvoicesImport($tenant), Storage::path($path));
+
+        return response()->noContent();
     }
 }

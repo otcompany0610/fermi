@@ -47,6 +47,7 @@ class InvoiceRepository extends BaseRepository
         ];
 
         if (isset($requestData['signed_xml_base64'])) {
+            $data['external_sign'] = true;
             $xml = $this->xmlRepository->storeFromBase64($data, base64_decode($requestData['signed_xml_base64']));
         } else {
             $xml = $this->xmlRepository->store($data);
@@ -63,7 +64,7 @@ class InvoiceRepository extends BaseRepository
 
     public function getDGIIQRLink(Invoice $model): ?string
     {
-        return $model?->signed_xml_source ?
+        return $model?->xml->type === XmlType::rfce ?
             $this->DGIIAPIService->getRFCEQRLink(
                 $model?->company->dgii_env,
                 $model?->company->identification,

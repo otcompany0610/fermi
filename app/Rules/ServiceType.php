@@ -1,12 +1,13 @@
 <?php
 
-namespace App\Rules\Invoice;
+namespace App\Rules;
 
+use App\Enums\InvoiceLineType;
 use App\Enums\InvoiceType;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 
-class PaymentTypeRequired implements ValidationRule
+class ServiceType implements ValidationRule
 {
     public function __construct(protected string $sequenceNumber) {}
 
@@ -19,14 +20,11 @@ class PaymentTypeRequired implements ValidationRule
     {
         $type = InvoiceType::getTypeFromSequenceNumber($this->sequenceNumber);
 
-        $condition1 = ! $value;
-        $condition2 = ! in_array($type, [
-            InvoiceType::minorExpense->value,
-            InvoiceType::electronicForeignPayments->value,
-        ]);
+        $condition1 = $value !== InvoiceLineType::service->value;
+        $condition2 = $type === InvoiceType::electronicForeignPayments->value;
 
         if ($condition1 && $condition2) {
-            $fail(__('validation.required', ['attribute' => $attribute]));
+            $fail('Los comprobantes tipo 47 solo permiten indicador de bien o servicio como servicio (2).');
         }
     }
 }

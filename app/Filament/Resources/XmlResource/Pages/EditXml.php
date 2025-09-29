@@ -43,7 +43,11 @@ class EditXml extends EditRecord
         return $form
             ->schema([
                 Forms\Components\Select::make('type')
-                    ->options(XmlType::class),
+                    ->options(XmlType::class)
+                    ->translateLabel(),
+                Forms\Components\Checkbox::make('external_sign')
+                    ->label(__('External'))
+                    ->inline(false),
                 MarkdownEditor::make('signed_xml')
                     ->columnSpanFull()
                     ->hiddenLabel()
@@ -75,6 +79,6 @@ class EditXml extends EditRecord
      */
     protected function beforeSave(): void
     {
-        app(XmlRepository::class)->signXML($this->record, $this->data['signed_xml']);
+        app(XmlRepository::class)->signXML($this->record, xmlContent: $this->data['signed_xml']);
     }
 }

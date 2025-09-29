@@ -23,11 +23,12 @@ class Invoice extends Model
     use HasUuids,SoftDeletes;
 
     protected $fillable = [
+        'created_at', 'updated_at',
         'modification_code', 'type', 'payment_type', 'company_id',
         'date_release', 'sequence_number', 'buyer_corporate_name', 'buyer_identification',
         'sequence_due_date', 'payment_deadline', 'total_amount_taxed', 'total_taxes', 'total_amount',
         'modified_sequence_number', 'modified_date_release', 'total_itbis_retained', 'total_isr_retained',
-        'buyer_is_foreigner', 'total_discounts', 'total_surcharges',
+        'buyer_is_foreigner', 'total_discounts', 'total_surcharges', 'modification_code',
     ];
 
     protected $casts = [
@@ -39,13 +40,6 @@ class Invoice extends Model
         'modification_code' => ModificationCode::class,
         'payment_type' => PaymentType::class,
         'type' => InvoiceType::class,
-        'total_surcharges' => 'decimal:2',
-        'total_discounts' => 'decimal:2',
-        'total_isr_retained' => 'decimal:2',
-        'total_itbis_retained' => 'decimal:2',
-        'total_amount' => 'decimal:2',
-        'total_taxes' => 'decimal:2',
-        'total_amount_taxed' => 'decimal:2',
     ];
 
     public function lines(): HasMany
@@ -131,11 +125,6 @@ class Invoice extends Model
     public function securityCode(): Attribute
     {
         return new Attribute(get: fn () => $this->xml?->security_code);
-    }
-
-    public function dgiiQrUrl(): Attribute
-    {
-        return new Attribute(get: fn () => app(InvoiceRepository::class)->getDGIIQRLink($this));
     }
 
     public function dgiiEnv(): Attribute
