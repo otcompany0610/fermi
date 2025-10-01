@@ -70,19 +70,19 @@ class InvoiceArrayMapper
         }
 
         if (! empty($invoice?->total_amount_taxed1)) {
-            $data['Totales']['MontoGravadoI1'] = $invoice?->total_amount_taxed1;
+            $data['Totales']['MontoGravadoI1'] = round($invoice?->total_amount_taxed1, 2);
         }
 
         if (! empty($invoice?->total_amount_taxed2)) {
-            $data['Totales']['MontoGravadoI2'] = $invoice?->total_amount_taxed2;
+            $data['Totales']['MontoGravadoI2'] = round($invoice?->total_amount_taxed2, 2);
         }
 
         if (! empty($invoice?->total_amount_taxed3)) {
-            $data['Totales']['MontoGravadoI3'] = $invoice?->total_amount_taxed3;
+            $data['Totales']['MontoGravadoI3'] = round($invoice?->total_amount_taxed3, 2);
         }
 
         if (! empty($invoice?->total_exempt)) {
-            $data['Totales']['MontoExento'] = $invoice?->total_exempt;
+            $data['Totales']['MontoExento'] = round($invoice?->total_exempt, 2);
         }
 
         if (! empty($invoice?->total_taxes1)) {
