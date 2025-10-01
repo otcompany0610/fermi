@@ -75,7 +75,7 @@ class DgiiResponseRepository extends BaseRepository
                     'body' => $exception->response->body(),
                     'response' => $exception->response->json(),
                 ],
-                'status' => Status::state5,
+                'status' => Status::state6,
             ]);
 
             return $model;
@@ -85,7 +85,7 @@ class DgiiResponseRepository extends BaseRepository
                     'error' => $exception->getMessage(),
                     'timestamp' => now(),
                 ],
-                'status' => Status::state5,
+                'status' => Status::state6,
             ]);
 
             return $model;
@@ -97,7 +97,7 @@ class DgiiResponseRepository extends BaseRepository
                     'line' => $exception->getLine(),
                     'timestamp' => now(),
                 ],
-                'status' => Status::state5,
+                'status' => Status::state6,
             ]);
 
             return $model;
