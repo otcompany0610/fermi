@@ -16,6 +16,8 @@ enum Status: string
 
     case state5 = 'Rechazado';
 
+    case state6 = 'Error';
+
     public static function pendingStatus(): array
     {
         return [self::state1, self::state2];
