@@ -102,11 +102,11 @@ class InvoiceArrayMapper
         }
 
         if (! empty($invoice?->total_taxes1)) {
-            $data['Totales']['TotalITBIS1'] = $invoice?->total_taxes1;
+            $data['Totales']['TotalITBIS1'] = round($invoice?->total_taxes1,2);
         }
 
         if (! empty($invoice?->total_taxes2)) {
-            $data['Totales']['TotalITBIS2'] = $invoice?->total_taxes2;
+            $data['Totales']['TotalITBIS2'] = round($invoice?->total_taxes2,2);
         }
 
         if (! empty($invoice?->total_amount_taxed3)) {
