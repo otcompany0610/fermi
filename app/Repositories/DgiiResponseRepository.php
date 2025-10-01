@@ -69,34 +69,37 @@ class DgiiResponseRepository extends BaseRepository
             return $closure();
         } catch (RequestException $exception) {
             $model->update([
-                'response' => [
+                'body' => [
                     'error' => $exception->getMessage(),
                     'response_code' => $exception->getCode(),
                     'body' => $exception->response->body(),
                     'response' => $exception->response->json(),
                 ],
+                                             'response' => $exception->getMessage(),
                 'status' => Status::state6,
             ]);
 
             return $model;
         } catch (ConnectionException $exception) {
             $model->update([
-                'response' => [
+                'body' => [
                     'error' => $exception->getMessage(),
                     'timestamp' => now(),
                 ],
+                                'response' => $exception->getMessage(),
                 'status' => Status::state6,
             ]);
 
             return $model;
         } catch (Throwable $exception) {
             $model->update([
-                'response' => [
+                'body' => [
                     'error' => $exception->getMessage(),
                     'file' => $exception->getFile(),
                     'line' => $exception->getLine(),
                     'timestamp' => now(),
                 ],
+                'response' => $exception->getMessage(),
                 'status' => Status::state6,
             ]);
 
