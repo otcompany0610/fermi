@@ -153,7 +153,8 @@ class StoreInvoiceRequest extends FormRequest
                     ], true);
                 }),
                 'string',
-                'size:13',
+                'min:11',
+                'max:13',
             ],
             'modified_date_release' => [
                 Rule::requiredIf(function () {
