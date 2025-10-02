@@ -104,7 +104,29 @@ class StoreInvoiceRequest extends FormRequest
                 'min:9',
                 'max:11',
             ],
-            'buyer_corporate_name' => ['nullable', 'string', 'max:150'],
+            'buyer_corporate_name' => [
+                'nullable', 'string', 'max:150',
+                Rule::requiredIf(function () {
+                    $type = InvoiceType::getTypeFromSequenceNumber($this->get('sequence_number'));
+                    $value = $this->get('buyer_identification');
+
+                    if ($type === InvoiceType::consumeInvoice->value) {
+                        $condition1 = ! $value;
+                        $condition2 = $this->get('total_amount') >= config('dgii.rules.fc_limit');
+
+                        return $condition1 && $condition2;
+                    }
+
+                    $condition1 = ! $value;
+                    $condition2 = in_array($type, [
+                        InvoiceType::fiscalInvoice->value,
+                        InvoiceType::electronicPurchases->value,
+                        InvoiceType::electronicGovernment->value,
+                    ], true);
+
+                    return $condition1 && $condition2;
+                }),
+            ],
             'buyer_is_foreigner' => ['nullable', 'boolean'],
 
             'total_amount_taxed' => ['required', 'numeric', 'min:0'],
