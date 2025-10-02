@@ -49,15 +49,17 @@ class InvoiceArrayMapper
             'FechaEmision' => date('d-m-Y', strtotime($invoice?->date_release)),
         ];
 
-        if ($invoice?->buyer_identification) {
+        if ($invoice?->buyer_identification && $invoice?->buyer_corporate_name) {
             $data['Comprador'] = [
                 'RazonSocialComprador' => $invoice?->buyer_corporate_name,
             ];
 
+            $cleanedIdentification = str_replace(['-', ' '], '', $invoice?->buyer_identification);
+
             if ($invoice?->buyer_is_foreigner) {
-                $data['Comprador']['IdentificadorExtranjero'] = $invoice?->buyer_identification;
+                $data['Comprador']['IdentificadorExtranjero'] = $cleanedIdentification;
             } else {
-                $data['Comprador']['RNCComprador'] = $invoice?->buyer_identification;
+                $data['Comprador']['RNCComprador'] = $cleanedIdentification;
             }
         }
 
@@ -102,11 +104,11 @@ class InvoiceArrayMapper
         }
 
         if (! empty($invoice?->total_taxes1)) {
-            $data['Totales']['TotalITBIS1'] = round($invoice?->total_taxes1,2);
+            $data['Totales']['TotalITBIS1'] = round($invoice?->total_taxes1, 2);
         }
 
         if (! empty($invoice?->total_taxes2)) {
-            $data['Totales']['TotalITBIS2'] = round($invoice?->total_taxes2,2);
+            $data['Totales']['TotalITBIS2'] = round($invoice?->total_taxes2, 2);
         }
 
         if (! empty($invoice?->total_amount_taxed3)) {

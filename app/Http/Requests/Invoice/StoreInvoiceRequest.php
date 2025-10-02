@@ -104,7 +104,9 @@ class StoreInvoiceRequest extends FormRequest
                 'min:9',
                 'max:11',
             ],
-            'buyer_corporate_name' => ['nullable', 'string', 'max:150'],
+            'buyer_corporate_name' => [
+                'string','nullable', 'max:150',
+            ],
             'buyer_is_foreigner' => ['nullable', 'boolean'],
 
             'total_amount_taxed' => ['required', 'numeric', 'min:0'],
@@ -153,7 +155,8 @@ class StoreInvoiceRequest extends FormRequest
                     ], true);
                 }),
                 'string',
-                'size:13',
+                'min:11',
+                'max:13',
             ],
             'modified_date_release' => [
                 Rule::requiredIf(function () {
