@@ -105,7 +105,7 @@ class StoreInvoiceRequest extends FormRequest
                 'max:11',
             ],
             'buyer_corporate_name' => [
-                'nullable', 'string', 'max:150',
+            'string', 'max:150',
                 Rule::requiredIf(function () {
                     $type = InvoiceType::getTypeFromSequenceNumber($this->get('sequence_number'));
                     $value = $this->get('buyer_identification');
