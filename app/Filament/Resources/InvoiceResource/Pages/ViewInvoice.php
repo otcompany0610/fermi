@@ -145,7 +145,7 @@ class ViewInvoice extends ViewRecord
                                     ->color(fn (Status $state): string => match ($state) {
                                         Status::state1, Status::state2 => 'warning',
                                         Status::state3, Status::state4 => 'success',
-                                        Status::state5 => 'danger',
+                                        Status::state5,Status::state6 => 'danger',
                                     }),
                                 Infolists\Components\TextEntry::make('xml.dgiiResponse.env')
                                     ->label(__('DGII services environment'))
