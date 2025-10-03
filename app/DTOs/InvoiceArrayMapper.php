@@ -57,7 +57,7 @@ class InvoiceArrayMapper
             $cleanedIdentification = str_replace(['-', ' '], '', $invoice?->buyer_identification);
 
             if ($invoice?->buyer_is_foreigner) {
-                $data['Comprador']['IdentificadorExtranjero'] = $cleanedIdentification;
+                $data['Comprador']['IdentificadorExtranjero'] = $invoice?->buyer_identification;
             } else {
                 $data['Comprador']['RNCComprador'] = $cleanedIdentification;
             }
