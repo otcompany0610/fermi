@@ -292,7 +292,7 @@ class InvoiceResource extends Resource
                     ->color(fn (Status $state): string => match ($state) {
                         Status::state1, Status::state2 => 'warning',
                         Status::state3, Status::state4 => 'success',
-                        Status::state5 => 'danger',
+                        Status::state5,Status::state6 => 'danger',
                     }),
                 Tables\Columns\IconColumn::make('xml.dgiiResponse.sequence_consumed')
                     ->label(__('Sequence consumed'))
