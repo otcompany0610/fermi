@@ -93,19 +93,18 @@ class CertificationController extends Controller
         try {
             $token = $request->bearerToken();
             $response = DGIIClient::send($record->company->dgii_env, $token, $record->signed_xml_path);
-
-            $record->dgiiResponse()->create([
-                'response' => $response,
-                'env' => $record->company->dgii_env,
-                'status' => Status::state3,
-                'date_received' => now(),
-            ]);
-
             $status = 0;
         } catch (\Exception $exception) {
             $status = 1;
-            $error = $exception->getMessage();
+            $response = ['error' => $exception->getMessage()];
         }
+
+        $record->dgiiResponse()->create([
+            'response' => $response,
+            'env' => $record->company->dgii_env,
+            'status' => isset($response['error']) ? Status::state3 : Status::state6,
+            'date_received' => now(),
+        ]);
 
         /**
          * Return ACECF
@@ -147,8 +146,8 @@ class CertificationController extends Controller
         $file = $request->file('xml');
         $xmlContent = $file->getContent();
 
-        $filename = date('YmdHmi').'-'.$file->getClientOriginalName();
-        $record->signed_xml_path = 'xmls/'.Str::uuid().'/'.$filename;
+        $filename = date('YmdHmi') . '-' . $file->getClientOriginalName();
+        $record->signed_xml_path = 'xmls/' . Str::uuid() . '/' . $filename;
         \Storage::put($record->signed_xml_path, $xmlContent);
 
         $record->save();
@@ -156,16 +155,16 @@ class CertificationController extends Controller
         try {
             $token = $request->bearerToken();
             $response = DGIIClient::sendACECF($record->company->dgii_env, $token, $record->signed_xml_path);
-
-            $record->dgiiResponse()->create([
-                'response' => $response,
-                'env' => $record->company->dgii_env,
-                'status' => Status::state3,
-                'date_received' => now(),
-            ]);
         } catch (\Exception $exception) {
-
+            $response = ['error' => $exception->getMessage()];
         }
+
+        $record->dgiiResponse()->create([
+            'response' => $response,
+            'env' => $record->company->dgii_env,
+            'status' => isset($response['error']) ? Status::state3 : Status::state6,
+            'date_received' => now(),
+        ]);
 
         return response()->noContent(200);
     }
