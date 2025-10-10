@@ -69,37 +69,52 @@ class DgiiResponseRepository extends BaseRepository
             return $closure();
         } catch (RequestException $exception) {
             $model->update([
-                'body' => [
-                    'error' => $exception->getMessage(),
-                    'response_code' => $exception->getCode(),
-                    'body' => $exception->response->body(),
-                    'response' => $exception->response->json(),
+                'response' => [
+                    'mensajes' => [
+                        ['valor' => 'Ha ocurrido un error inesperado, favor de volver a enviar la factura.'],
+                        ['valor' => 'Detalles: ' . $exception->getMessage()],
+                    ],
+                    'body' => [
+                        'error' => $exception->getMessage(),
+                        'response_code' => $exception->getCode(),
+                        'body' => $exception->response->body(),
+                        'response' => $exception->response->json(),
+                    ],
                 ],
-                                             'response' => $exception->getMessage(),
                 'status' => Status::state6,
             ]);
 
             return $model;
         } catch (ConnectionException $exception) {
             $model->update([
-                'body' => [
-                    'error' => $exception->getMessage(),
-                    'timestamp' => now(),
+                'response' => [
+                    'mensajes' => [
+                        ['valor' => 'Ha ocurrido un error inesperado, favor de volver a enviar la factura.'],
+                        ['valor' => 'Detalles: ' . $exception->getMessage()],
+                    ],
+                    'body' => [
+                        'error' => $exception->getMessage(),
+                        'timestamp' => now(),
+                    ],
                 ],
-                                'response' => $exception->getMessage(),
                 'status' => Status::state6,
             ]);
 
             return $model;
         } catch (Throwable $exception) {
             $model->update([
-                'body' => [
-                    'error' => $exception->getMessage(),
-                    'file' => $exception->getFile(),
-                    'line' => $exception->getLine(),
-                    'timestamp' => now(),
+                'response' => [
+                    'mensajes' => [
+                        ['valor' => 'Ha ocurrido un error inesperado, favor de volver a enviar la factura.'],
+                        ['valor' => 'Detalles: ' . $exception->getMessage()],
+                    ],
+                    'body' => [
+                        'error' => $exception->getMessage(),
+                        'file' => $exception->getFile(),
+                        'line' => $exception->getLine(),
+                        'timestamp' => now(),
+                    ],
                 ],
-                'response' => $exception->getMessage(),
                 'status' => Status::state6,
             ]);
 
