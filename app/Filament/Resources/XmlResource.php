@@ -116,6 +116,7 @@ class XmlResource extends Resource
                         Status::state3->value => Status::state3->value,
                         Status::state4->value => Status::state4->value,
                         Status::state5->value => Status::state5->value,
+                        Status::state6->value => Status::state6->value,
                     ])
                     ->modifyQueryUsing(function ($query, $state) {
                         if (empty($state['values'])) {
