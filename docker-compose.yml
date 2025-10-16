@@ -1,86 +1,74 @@
 services:
-    app:
+    laravel.test:
         build:
-            context: .
+            context: ./docker/8.4
             dockerfile: Dockerfile
             args:
-                USER_ID: ${USER_ID:-1000}
-                GROUP_ID: ${GROUP_ID:-1000}
-                USER_NAME: ${USER_NAME:-laravel}
-                GROUP_NAME: ${GROUP_NAME:-laravel}
-        container_name: ${APP_NAME}-backend
-        restart: unless-stopped
-        environment:
-            USER_ID: ${USER_ID:-1000}
-            GROUP_ID: ${GROUP_ID:-1000}
-            USER_NAME: ${USER_NAME:-laravel}
-            GROUP_NAME: ${GROUP_NAME:-laravel}
-        volumes:
-            - ./:/var/www/html
-            - ./docker/openssl.cnf:/etc/ssl/openssl.cnf
-        networks:
-            - app-network
-        depends_on:
-            - db
-
-    supervisord:
-        build:
-            context: ./docker/supervisord
-            dockerfile: Dockerfile
-            args:
-                USER_ID: ${USER_ID:-1000}
-                GROUP_ID: ${GROUP_ID:-1000}
-                USER_NAME: ${USER_NAME:-laravel}
-                GROUP_NAME: ${GROUP_NAME:-laravel}
-        container_name: ${APP_NAME}-supervisord
-        restart: unless-stopped
-        environment:
-            USER_ID: ${USER_ID:-1000}
-            GROUP_ID: ${GROUP_ID:-1000}
-            USER_NAME: ${USER_NAME:-laravel}
-            GROUP_NAME: ${GROUP_NAME:-laravel}
-        volumes:
-            - ./:/var/www/html
-            - ./docker/openssl.cnf:/etc/ssl/openssl.cnf
-        networks:
-            - app-network
-        depends_on:
-            - app
-            - db
-
-    nginx:
-        build:
-            context: ./docker/nginx
-            dockerfile: Dockerfile
-        container_name: ${APP_NAME}-nginx
-        restart: unless-stopped
+                WWWGROUP: '${WWWGROUP}'
+        image: sail-8.4/app
+        extra_hosts:
+            - 'host.docker.internal:host-gateway'
         ports:
-            - ${APP_PORT:-80}:80
-        volumes:
-            - ./:/var/www/html
-        networks:
-            - app-network
-        depends_on:
-            - app
-
-    db:
-        image: postgres:16.2-alpine
-        container_name: ${APP_NAME}-db
-        restart: unless-stopped
+            - '${APP_PORT:-80}:80'
+            - '${VITE_PORT:-5173}:${VITE_PORT:-5173}'
         environment:
-            POSTGRES_DB: ${DB_DATABASE:-laravel}
-            POSTGRES_USER: ${DB_USERNAME:-postgres}
-            POSTGRES_PASSWORD: ${DB_PASSWORD:-secret}
-        ports:
-            - ${FORWARD_DB_PORT:-5432}:5432
+            WWWUSER: '${WWWUSER}'
+            LARAVEL_SAIL: 1
+            XDEBUG_MODE: '${SAIL_XDEBUG_MODE:-off}'
+            XDEBUG_CONFIG: '${SAIL_XDEBUG_CONFIG:-client_host=host.docker.internal}'
+            IGNITION_LOCAL_SITES_PATH: '${PWD}'
         volumes:
-            - postgres_data:/var/lib/postgresql/data
+            - '.:/var/www/html'
         networks:
-            - app-network
-
+            - sail
+        depends_on:
+            - pgsql
+            - redis
+    pgsql:
+        image: 'postgres:17-alpine'
+        ports:
+            - '${FORWARD_DB_PORT:-5432}:5432'
+        environment:
+            PGPASSWORD: '${DB_PASSWORD:-secret}'
+            POSTGRES_DB: '${DB_DATABASE}'
+            POSTGRES_USER: '${DB_USERNAME}'
+            POSTGRES_PASSWORD: '${DB_PASSWORD:-secret}'
+        volumes:
+            - 'sail-pgsql:/var/lib/postgresql/data'
+            - './docker/pgsql/create-testing-database.sql:/docker-entrypoint-initdb.d/10-create-testing-database.sql'
+        networks:
+            - sail
+        healthcheck:
+            test:
+                - CMD
+                - pg_isready
+                - '-q'
+                - '-d'
+                - '${DB_DATABASE}'
+                - '-U'
+                - '${DB_USERNAME}'
+            retries: 3
+            timeout: 5s
+    redis:
+        image: 'redis:alpine'
+        ports:
+            - '${FORWARD_REDIS_PORT:-6379}:6379'
+        volumes:
+            - 'sail-redis:/data'
+        networks:
+            - sail
+        healthcheck:
+            test:
+                - CMD
+                - redis-cli
+                - ping
+            retries: 3
+            timeout: 5s
 networks:
-    app-network:
+    sail:
         driver: bridge
-
 volumes:
-    postgres_data:
+    sail-pgsql:
+        driver: local
+    sail-redis:
+        driver: local
