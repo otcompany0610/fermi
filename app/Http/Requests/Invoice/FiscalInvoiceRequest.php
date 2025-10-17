@@ -39,7 +39,7 @@ class FiscalInvoiceRequest extends FormRequest
 
             'buyer_identification' => ['required', 'string', 'min:9', 'max:11'],
             'buyer_is_foreigner' => ['nullable', 'declined'],
-            'buyer_corporate_name' => ['required', 'string', 'nullable', 'max:150'],
+            'buyer_corporate_name' => ['required', 'string','max:150'],
 
             'total_amount_taxed' => ['required', 'numeric', 'min:0'],
             'total_taxes' => ['required', 'numeric', 'min:0'],
