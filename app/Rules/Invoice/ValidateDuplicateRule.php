@@ -2,7 +2,6 @@
 
 namespace App\Rules\Invoice;
 
-use App\Models\Invoice;
 use App\Models\Xml;
 use Closure;
 use DGII\API\Status;
@@ -11,14 +10,12 @@ use Illuminate\Database\Eloquent\Builder;
 
 class ValidateDuplicateRule implements ValidationRule
 {
-    public function __construct(protected string $tenant)
-    {
-    }
+    public function __construct(protected string $tenant) {}
 
     /**
      * Run the validation rule.
      *
-     * @param \Closure(string, ?string=): \Illuminate\Translation\PotentiallyTranslatedString $fail
+     * @param  \Closure(string, ?string=): \Illuminate\Translation\PotentiallyTranslatedString  $fail
      */
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {

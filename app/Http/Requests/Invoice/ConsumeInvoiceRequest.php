@@ -3,14 +3,8 @@
 namespace App\Http\Requests\Invoice;
 
 use App\Enums\InvoiceLineType;
-use App\Enums\InvoiceType;
-use App\Enums\ModificationCode;
 use App\Enums\PaymentType;
-use App\Enums\RetentionType;
 use App\Enums\TaxType;
-use App\Rules\Invoice\SequenceConsumed;
-use App\Rules\InvoiceLine\ExemptTax;
-use App\Rules\InvoiceLine\ServiceType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -33,7 +27,7 @@ class ConsumeInvoiceRequest extends FormRequest
     {
         return [
             'payment_type' => ['required', Rule::enum(PaymentType::class)],
-            'payment_deadline' => ['required_if:payment_type,' . PaymentType::credit->value, 'date_format:d-m-Y,Y-m-d'],
+            'payment_deadline' => ['required_if:payment_type,'.PaymentType::credit->value, 'date_format:d-m-Y,Y-m-d'],
 
             'buyer_identification' => ['required', 'string', 'min:9', 'max:11'],
             'buyer_is_foreigner' => ['nullable', 'boolean'],
@@ -41,6 +35,7 @@ class ConsumeInvoiceRequest extends FormRequest
 
             'total_amount_taxed' => ['required', 'numeric', 'min:0'],
             'total_taxes' => ['required', 'numeric', 'min:0'],
+            'total_amount' => ['required', 'numeric', 'min:0'],
 
             'total_discounts' => ['nullable', 'numeric', 'min:0'],
             'total_surcharges' => ['nullable', 'numeric', 'min:0'],

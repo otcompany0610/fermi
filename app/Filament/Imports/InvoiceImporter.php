@@ -82,7 +82,7 @@ class InvoiceImporter extends Importer
         $body = __('The import has been completed successfully. :rows row(s) imported', ['rows' => number_format($import->successful_rows)]);
 
         if ($failedRowsCount = $import->getFailedRowsCount()) {
-            $body .= ' ' . __(':rows row(s) have failed to import', ['rows' => number_format($failedRowsCount)]);
+            $body .= ' '.__(':rows row(s) have failed to import', ['rows' => number_format($failedRowsCount)]);
         }
 
         return $body;
@@ -110,13 +110,13 @@ class InvoiceImporter extends Importer
         $this->record->payment_type = PaymentType::credit;
         $this->record->payment_deadline = Carbon::parse($this->record->date_release)->addDays(30);
 
-        if (!empty($this->data['total_isr_retained'])) {
-            $this->record->total_itbis_retained = (float)$this->data['total_taxes'];
-            $this->record->total_amount += (float)$this->record->total_itbis_retained + (float)$this->data['total_isr_retained'];
+        if (! empty($this->data['total_isr_retained'])) {
+            $this->record->total_itbis_retained = (float) $this->data['total_taxes'];
+            $this->record->total_amount = round((float) $this->record->total_amount + (float) $this->record->total_itbis_retained + (float) $this->data['total_isr_retained'], 2);
         }
 
-        $this->record->total_amount_taxed = (float)$this->data['total_amount_taxed'];
-        $this->record->total_taxes = (float)$this->data['total_taxes'];
+        $this->record->total_amount_taxed = (float) $this->data['total_amount_taxed'];
+        $this->record->total_taxes = (float) $this->data['total_taxes'];
     }
 
     /**

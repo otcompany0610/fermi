@@ -3,14 +3,8 @@
 namespace App\Http\Requests\Invoice;
 
 use App\Enums\InvoiceLineType;
-use App\Enums\InvoiceType;
-use App\Enums\ModificationCode;
 use App\Enums\PaymentType;
-use App\Enums\RetentionType;
 use App\Enums\TaxType;
-use App\Rules\Invoice\SequenceConsumed;
-use App\Rules\InvoiceLine\ExemptTax;
-use App\Rules\InvoiceLine\ServiceType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -34,16 +28,17 @@ class MinorExpenseRequest extends FormRequest
         return [
             'sequence_due_date' => ['required', 'date_format:d-m-Y,Y-m-d', 'after:date_release', 'max:10'],
 
-            'payment_type' => ['nullable', Rule::enum(PaymentType::class), Rule::notIn([PaymentType::free->value])],
+            'payment_type' => ['required', Rule::enum(PaymentType::class)],
 
             'total_amount_taxed' => ['required', 'numeric', 'min:0'],
+            'total_amount' => ['required', 'numeric', 'min:0'],
 
             'total_discounts' => ['nullable', 'numeric', 'min:0'],
             'total_surcharges' => ['nullable', 'numeric', 'min:0'],
 
             'lines.*.name' => ['required', 'string', 'max:80'],
             'lines.*.type' => ['required', Rule::enum(InvoiceLineType::class)],
-            'lines.*.tax_type' => ['required', 'in:' . TaxType::exempt->value],
+            'lines.*.tax_type' => ['required', 'in:'.TaxType::exempt->value],
             'lines.*.unit_price' => ['required', 'numeric', 'min:0'],
             'lines.*.amount_taxed' => ['required', 'numeric', 'min:0'],
             'lines.*.amount' => ['required', 'numeric', 'min:0'],

@@ -6,7 +6,6 @@ use App\Enums\XmlType;
 use App\Models\Xml;
 use App\Services\DGIIAPIService;
 use DGII\XML\DGIIXMLManager;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -19,7 +18,7 @@ class MigrateSeeder extends Seeder
     public function run(): void
     {
         // Obtener el total de registros a procesar
-        $totalRecords = Xml::whereIn('type',[2,4])->count();
+        $totalRecords = Xml::whereIn('type', [2, 4])->count();
 
         $this->command->info("Iniciando migración de {$totalRecords} registros XML...");
 
@@ -28,15 +27,16 @@ class MigrateSeeder extends Seeder
         $skippedCount = 0;
         $errorCount = 0;
 
-        Xml::whereIn('type',[2,4])->chunk(100, function ($xmls) use (&$processedCount, &$successCount, &$skippedCount, &$errorCount, $totalRecords) {
+        Xml::whereIn('type', [2, 4])->chunk(100, function ($xmls) use (&$processedCount, &$successCount, &$skippedCount, &$errorCount, $totalRecords) {
             foreach ($xmls as $xml) {
                 $processedCount++;
 
                 $this->command->info("Procesando registro {$processedCount}/{$totalRecords} - ID: {$xml->id}");
 
-                if (empty($xml?->signed_xml_path) || !Storage::exists($xml?->signed_xml_path)) {
+                if (empty($xml?->signed_xml_path) || ! Storage::exists($xml?->signed_xml_path)) {
                     $skippedCount++;
-                    $this->command->warn("  ⚠️  Archivo XML no encontrado, saltando...");
+                    $this->command->warn('  ⚠️  Archivo XML no encontrado, saltando...');
+
                     continue;
                 }
 
@@ -47,11 +47,11 @@ class MigrateSeeder extends Seeder
                         $a = Storage::get($xml->signed_xml_path);
                         $xmlContent = simplexml_load_string($a);
 
-                        $date = (string)$xmlContent?->Encabezado?->Emisor->FechaEmision;
-                        $total = (string)$xmlContent?->Encabezado->Totales->MontoTotal;
-                        $buyer = (string)$xmlContent?->Encabezado?->Comprador?->RNCComprador;
+                        $date = (string) $xmlContent?->Encabezado?->Emisor->FechaEmision;
+                        $total = (string) $xmlContent?->Encabezado->Totales->MontoTotal;
+                        $buyer = (string) $xmlContent?->Encabezado?->Comprador?->RNCComprador;
                         $security_code = DGIIXMLManager::getSecurityCodeFromSignedXML($a);
-                        $signature_date =DGIIXMLManager::getSignatureDateFromSignedXML($a);
+                        $signature_date = DGIIXMLManager::getSignatureDateFromSignedXML($a);
 
                         $url = $xml->type === XmlType::rfce ?
                             $DGIIAPIService->getRFCEQRLink(
@@ -82,7 +82,7 @@ class MigrateSeeder extends Seeder
 
                 } catch (\Exception $e) {
                     $errorCount++;
-                    $this->command->error("  ❌ Error al procesar: " . $e->getMessage());
+                    $this->command->error('  ❌ Error al procesar: '.$e->getMessage());
                 }
 
                 // Mostrar progreso cada 10 registros
@@ -94,8 +94,8 @@ class MigrateSeeder extends Seeder
         });
 
         // Resumen final
-        $this->command->info("\n" . str_repeat('=', 50));
-        $this->command->info("RESUMEN DE LA MIGRACIÓN:");
+        $this->command->info("\n".str_repeat('=', 50));
+        $this->command->info('RESUMEN DE LA MIGRACIÓN:');
         $this->command->info("Total procesados: {$processedCount}");
         $this->command->info("Exitosos: {$successCount}");
         $this->command->info("Saltados: {$skippedCount}");
@@ -105,7 +105,7 @@ class MigrateSeeder extends Seeder
         if ($errorCount > 0) {
             $this->command->warn("⚠️  Se encontraron {$errorCount} errores durante la migración.");
         } else {
-            $this->command->info("🎉 Migración completada exitosamente!");
+            $this->command->info('🎉 Migración completada exitosamente!');
         }
     }
 }

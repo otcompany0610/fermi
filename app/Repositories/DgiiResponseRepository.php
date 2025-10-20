@@ -72,7 +72,7 @@ class DgiiResponseRepository extends BaseRepository
                 'response' => [
                     'mensajes' => [
                         ['valor' => 'Ha ocurrido un error inesperado, favor de volver a enviar la factura.'],
-                        ['valor' => 'Detalles: ' . $exception->getMessage()],
+                        ['valor' => 'Detalles: '.$exception->getMessage()],
                     ],
                     'body' => [
                         'error' => $exception->getMessage(),
@@ -90,7 +90,7 @@ class DgiiResponseRepository extends BaseRepository
                 'response' => [
                     'mensajes' => [
                         ['valor' => 'Ha ocurrido un error inesperado, favor de volver a enviar la factura.'],
-                        ['valor' => 'Detalles: ' . $exception->getMessage()],
+                        ['valor' => 'Detalles: '.$exception->getMessage()],
                     ],
                     'body' => [
                         'error' => $exception->getMessage(),
@@ -106,7 +106,7 @@ class DgiiResponseRepository extends BaseRepository
                 'response' => [
                     'mensajes' => [
                         ['valor' => 'Ha ocurrido un error inesperado, favor de volver a enviar la factura.'],
-                        ['valor' => 'Detalles: ' . $exception->getMessage()],
+                        ['valor' => 'Detalles: '.$exception->getMessage()],
                     ],
                     'body' => [
                         'error' => $exception->getMessage(),

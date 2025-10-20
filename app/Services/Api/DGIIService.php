@@ -2,7 +2,6 @@
 
 namespace App\Services\Api;
 
-use DGII\API\Env;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
