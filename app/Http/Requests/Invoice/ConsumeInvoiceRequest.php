@@ -26,6 +26,8 @@ class ConsumeInvoiceRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'sequence_due_date' => ['required', 'date_format:d-m-Y,Y-m-d', 'after:date_release', 'max:10'],
+
             'payment_type' => ['required', Rule::enum(PaymentType::class)],
             'payment_deadline' => ['required_if:payment_type,'.PaymentType::credit->value, 'date_format:d-m-Y,Y-m-d'],
 

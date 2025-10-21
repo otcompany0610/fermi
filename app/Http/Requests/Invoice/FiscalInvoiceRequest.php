@@ -30,10 +30,10 @@ class FiscalInvoiceRequest extends FormRequest
             'sequence_due_date' => ['required', 'date_format:d-m-Y,Y-m-d', 'after:date_release', 'max:10'],
 
             'payment_type' => ['required', Rule::enum(PaymentType::class), Rule::notIn([PaymentType::free->value])],
-            'payment_deadline' => ['required_if:payment_type,'.PaymentType::credit->value, 'date_format:d-m-Y,Y-m-d'],
+            'payment_deadline' => ['required_if:payment_type,' . PaymentType::credit->value, 'date_format:d-m-Y,Y-m-d'],
 
             'buyer_identification' => ['required', 'string', 'min:9', 'max:11'],
-            'buyer_is_foreigner' => ['nullable', 'declined'],
+            'buyer_is_foreigner' => ['nullable', 'declined_if:buyer_is_foreigner,true'],
             'buyer_corporate_name' => ['required', 'string', 'max:150'],
 
             'total_amount_taxed' => ['required', 'numeric', 'min:0'],
