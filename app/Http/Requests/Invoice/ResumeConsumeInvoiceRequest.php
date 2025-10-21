@@ -27,7 +27,6 @@ class ResumeConsumeInvoiceRequest extends FormRequest
     {
         return [
             'payment_type' => ['required', Rule::enum(PaymentType::class)],
-            'payment_deadline' => ['required_if:payment_type,'.PaymentType::credit->value, 'date_format:d-m-Y,Y-m-d'],
 
             'total_amount_taxed' => ['required', 'numeric', 'min:0'],
             'total_taxes' => ['required', 'numeric', 'min:0'],
