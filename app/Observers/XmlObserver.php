@@ -2,14 +2,14 @@
 
 namespace App\Observers;
 
-use DGII\API\Env;
-use App\Models\Xml;
-use DGII\API\Status;
 use App\Enums\XmlType;
 use App\Jobs\SendToDGII;
-use DGII\XML\DGIIXMLManager;
+use App\Models\Xml;
 use App\Services\DGIIAPIService;
 use App\Services\XmlContentService;
+use DGII\API\Env;
+use DGII\API\Status;
+use DGII\XML\DGIIXMLManager;
 use Illuminate\Support\Facades\Storage;
 
 class XmlObserver
@@ -44,13 +44,13 @@ class XmlObserver
         $a = Storage::get($xml->signed_xml_path);
         $xmlContent = simplexml_load_string($a);
 
-        if ((string)$xmlContent?->Encabezado?->Emisor?->FechaEmision == null) {
+        if ((string) $xmlContent?->Encabezado?->Emisor?->FechaEmision == null) {
             return;
         }
 
-        $date = (string)$xmlContent?->Encabezado?->Emisor->FechaEmision;
-        $total = (string)$xmlContent?->Encabezado->Totales->MontoTotal;
-        $buyer = (string)$xmlContent?->Encabezado?->Comprador?->RNCComprador;
+        $date = (string) $xmlContent?->Encabezado?->Emisor->FechaEmision;
+        $total = (string) $xmlContent?->Encabezado->Totales->MontoTotal;
+        $buyer = (string) $xmlContent?->Encabezado?->Comprador?->RNCComprador;
         $security_code = DGIIXMLManager::getSecurityCodeFromSignedXML($a);
         $signature_date = DGIIXMLManager::getSignatureDateFromSignedXML($a);
 

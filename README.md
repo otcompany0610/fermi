@@ -43,6 +43,22 @@ sudo docker cp ./database.dump fermi-pgsql-1:/tmp/database.dump
 sudo docker exec -it fermi-pgsql-1 pg_restore -U root -d efeservices -v /tmp/database.dump
 ```
 
+## Insertar el respaldo prod en el sistema:
+
+```bash
+sudo docker exec -it fermi-pgsql-1 rm -f /tmp/database-prod.dump
+```
+
+```bash
+sudo docker exec -it fermi-pgsql-1 dropdb -U root fermi
+sudo docker exec -it fermi-pgsql-1 createdb -U root fermi
+```
+
+```bash
+sudo docker cp ./database-prod.dump fermi-pgsql-1:/tmp/database-prod.dump
+sudo docker exec -it fermi-pgsql-1 pg_restore -U root -d fermi -v /tmp/database-prod.dump
+```
+
 ## Entrar al contenedor de laravel:
 
 ```bash

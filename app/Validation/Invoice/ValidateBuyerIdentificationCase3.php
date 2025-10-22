@@ -21,20 +21,20 @@ class ValidateBuyerIdentificationCase3
         $modifiedSequenceNumber = request()->get('modified_sequence_number');
         $totalAmount = request()->get('total_amount');
 
-        $condition1 = !$buyerIdentification;
+        $condition1 = ! $buyerIdentification;
 
         $condition2 = $sequenceNumber && (
-                str_starts_with($sequenceNumber, 'E' . InvoiceType::fiscalInvoice->value) ||
-                str_starts_with($sequenceNumber, 'E' . InvoiceType::electronicPurchases->value)
-            );
+            str_starts_with($sequenceNumber, 'E'.InvoiceType::fiscalInvoice->value) ||
+            str_starts_with($sequenceNumber, 'E'.InvoiceType::electronicPurchases->value)
+        );
 
         $condition3 = $modifiedSequenceNumber && (
-            str_starts_with($modifiedSequenceNumber, 'E' . InvoiceType::consumeInvoice->value)
-            );
+            str_starts_with($modifiedSequenceNumber, 'E'.InvoiceType::consumeInvoice->value)
+        );
 
         $condition4 = $totalAmount && (
-                $totalAmount >= config('dgii.rules.fc_limit')
-            );
+            $totalAmount >= config('dgii.rules.fc_limit')
+        );
 
         if ($condition1 && $condition2 && $condition3 && $condition4) {
             $validator->errors()->add(

@@ -9,10 +9,9 @@ class BaseRepository
 {
     public function __construct(
         protected Model $model {
-            get
-    {
-        return $this->model;
-    }
+            get {
+                return $this->model;
+            }
             set(Model $value) {
                 $this->model = $value;
             }

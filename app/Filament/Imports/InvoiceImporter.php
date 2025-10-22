@@ -111,12 +111,12 @@ class InvoiceImporter extends Importer
         $this->record->payment_deadline = Carbon::parse($this->record->date_release)->addDays(30);
 
         if (!empty($this->data['total_isr_retained'])) {
-            $this->record->total_itbis_retained = (float)$this->data['total_taxes'];
+            $this->record->total_itbis_retained = (float)$this->data['total_taxes'] ?? 0;
             $this->record->total_amount += (float)$this->record->total_itbis_retained + (float)$this->data['total_isr_retained'];
         }
 
-        $this->record->total_amount_taxed = (float)$this->data['total_amount_taxed'];
-        $this->record->total_taxes = (float)$this->data['total_taxes'];
+        $this->record->total_amount_taxed = (float)$this->data['total_amount_taxed'] ?? 0;
+        $this->record->total_taxes = (float)$this->data['total_taxes'] ?? 0;
     }
 
     /**

@@ -146,8 +146,8 @@ class CertificationController extends Controller
         $file = $request->file('xml');
         $xmlContent = $file->getContent();
 
-        $filename = date('YmdHmi') . '-' . $file->getClientOriginalName();
-        $record->signed_xml_path = 'xmls/' . Str::uuid() . '/' . $filename;
+        $filename = date('YmdHmi').'-'.$file->getClientOriginalName();
+        $record->signed_xml_path = 'xmls/'.Str::uuid().'/'.$filename;
         \Storage::put($record->signed_xml_path, $xmlContent);
 
         $record->save();
