@@ -13,80 +13,125 @@ class DgiiAdapter
      * @throws RequestException
      * @throws ConnectionException
      */
-    public function fetchAuthSeedXML(string $env): string
+    public function fetchAuthSeed(string $env): string
     {
-        $url = config('dgii.domains.ecf').'/'.$env.'/autenticacion/api/autenticacion/semilla';
+        $url = config('dgii.domains.ecf').'/'.$env.config('dgii.endpoints.seed');
 
-        return Http::get($url)
-            ->throw()
-            ->body();
+        $request = Http::timeout(config('dgii.http.timeout'))
+            ->connectTimeout(config('dgii.http.connect_timeout'))
+            ->retry(config('dgii.http.retry.times'), config('dgii.http.retry.sleep'))
+            ->withOptions(['verify' => config('dgii.http.verify')]);
+
+        $response = $request->get($url);
+
+        if (config('dgii.http.throw')) {
+            $response->throw();
+        }
+
+        return $response->body();
     }
 
     /**
      * @throws RequestException
      * @throws ConnectionException
      */
-    public function sendAuthSeed(string $env, string $xmlPath): array
+    public function postAuthSeed(string $env, string $path): array
     {
-        $url = config('dgii.domains.ecf').'/'.$env.'/autenticacion/api/autenticacion/validarsemilla';
+        $url = config('dgii.domains.ecf').'/'.$env.config('dgii.endpoints.validate_seed');
 
-        $contents = fopen(Storage::path($xmlPath), 'rb');
+        $contents = fopen(Storage::path($path), 'rb');
 
-        return Http::attach('xml', $contents)
-            ->post($url)
-            ->throw()
-            ->json();
+        $request = Http::timeout(config('dgii.http.timeout'))
+            ->connectTimeout(config('dgii.http.connect_timeout'))
+            ->retry(config('dgii.http.retry.times'), config('dgii.http.retry.sleep'))
+            ->withOptions(['verify' => config('dgii.http.verify')])
+            ->attach('xml', $contents);
+
+        $response = $request->post($url);
+
+        if (config('dgii.http.throw')) {
+            $response->throw();
+        }
+
+        return $response->json();
     }
 
     /**
      * @throws RequestException
      * @throws ConnectionException
      */
-    public function send(string $env, string $token, string $xmlPath): array
+    public function postEcf(string $env, string $token, string $path): array
     {
-        $url = config('dgii.domains.ecf').'/'.$env.'/recepcion/api/facturaselectronicas';
+        $url = config('dgii.domains.ecf').'/'.$env.config('dgii.endpoints.electronic_invoices');
 
-        $contents = fopen(Storage::path($xmlPath), 'rb');
+        $contents = fopen(Storage::path($path), 'rb');
 
-        return Http::withToken($token)
-            ->attach('xml', $contents)
-            ->post($url)
-            ->throw()
-            ->json();
+        $request = Http::timeout(config('dgii.http.timeout'))
+            ->connectTimeout(config('dgii.http.connect_timeout'))
+            ->retry(config('dgii.http.retry.times'), config('dgii.http.retry.sleep'))
+            ->withOptions(['verify' => config('dgii.http.verify')])
+            ->withToken($token)
+            ->attach('xml', $contents);
+
+        $response = $request->post($url);
+
+        if (config('dgii.http.throw')) {
+            $response->throw();
+        }
+
+        return $response->json();
     }
 
     /**
      * @throws RequestException
      * @throws ConnectionException
      */
-    public function searchByTrackid(string $env, string $token, string $trackId): array
+    public function fetchEcfResultByTrackId(string $env, string $token, string $trackId): array
     {
-        $url = config('dgii.domains.ecf').'/'.$env.'/consultaresultado/api/consultas/estado';
+        $url = config('dgii.domains.ecf').'/'.$env.config('dgii.endpoints.status_query');
 
-        return Http::withToken($token)
-            ->get($url, ['trackid' => $trackId])
-            ->throw()
-            ->json();
+        $request = Http::timeout(config('dgii.http.timeout'))
+            ->connectTimeout(config('dgii.http.connect_timeout'))
+            ->retry(config('dgii.http.retry.times'), config('dgii.http.retry.sleep'))
+            ->withOptions(['verify' => config('dgii.http.verify')])
+            ->withToken($token);
+
+        $response = $request->get($url, ['trackid' => $trackId]);
+
+        if (config('dgii.http.throw')) {
+            $response->throw();
+        }
+
+        return $response->json();
     }
 
     /**
      * @throws RequestException
      * @throws ConnectionException
      */
-    public function searchTrackIdList(string $env, string $token, string $issuerIdentification, string $sequenceNumber): array
+    public function fetchTrackIds(string $env, string $token, string $issuerIdentification, string $sequenceNumber): array
     {
-        $url = config('dgii.domains.ecf').'/'.$env.'/consultatrackids/api/trackids/consulta';
+        $url = config('dgii.domains.ecf').'/'.$env.config('dgii.endpoints.trackids_query');
 
-        return Http::withToken($token)
-            ->get($url, [
-                'RncEmisor' => $issuerIdentification,
-                'Encf' => $sequenceNumber,
-            ])
-            ->throw()
-            ->json();
+        $request = Http::timeout(config('dgii.http.timeout'))
+            ->connectTimeout(config('dgii.http.connect_timeout'))
+            ->retry(config('dgii.http.retry.times'), config('dgii.http.retry.sleep'))
+            ->withOptions(['verify' => config('dgii.http.verify')])
+            ->withToken($token);
+
+        $response = $request->get($url, [
+            'RncEmisor' => $issuerIdentification,
+            'Encf' => $sequenceNumber,
+        ]);
+
+        if (config('dgii.http.throw')) {
+            $response->throw();
+        }
+
+        return $response->json();
     }
 
-    public function fetchQRLink(string $env, string $issuerIdentification, string $sequenceNumber, string $total, string $securityCode, string $date, string $signatureDate, ?string $buyerIdentification = null): string
+    public function fetchEcfQrLink(string $env, string $issuerIdentification, string $sequenceNumber, string $total, string $securityCode, string $date, string $signatureDate, ?string $buyerIdentification = null): string
     {
         $parameters = [
             'RncEmisor' => $issuerIdentification,
@@ -114,20 +159,29 @@ class DgiiAdapter
     /**
      * @throws ConnectionException
      */
-    public function sendRFCE(string $env, string $token, string $xmlPath): array
+    public function postRfce(string $env, string $token, string $path): array
     {
-        $url = config('dgii.domains.fc').'/'.$env.'/recepcionfc/api/recepcion/ecf';
+        $url = config('dgii.domains.fc').'/'.$env.config('dgii.endpoints.ecf_reception');
 
-        $contents = fopen(Storage::path($xmlPath), 'rb');
+        $contents = fopen(Storage::path($path), 'rb');
 
-        return Http::withToken($token)
-            ->attach('xml', $contents)
-            ->post($url)
-            // ->throw()
-            ->json();
+        $request = Http::timeout(config('dgii.http.timeout'))
+            ->connectTimeout(config('dgii.http.connect_timeout'))
+            ->retry(config('dgii.http.retry.times'), config('dgii.http.retry.sleep'))
+            ->withOptions(['verify' => config('dgii.http.verify')])
+            ->withToken($token)
+            ->attach('xml', $contents);
+
+        $response = $request->post($url);
+
+        if (config('dgii.http.throw')) {
+            $response->throw();
+        }
+
+        return $response->json();
     }
 
-    public function fetchRFCEQRLink(string $env, string $issuerIdentification, string $sequenceNumber, string $total, string $securityCode): string
+    public function fetchRfceQrLink(string $env, string $issuerIdentification, string $sequenceNumber, string $total, string $securityCode): string
     {
         $parameters = [
             'RncEmisor' => $issuerIdentification,
@@ -150,16 +204,25 @@ class DgiiAdapter
      * @throws RequestException
      * @throws ConnectionException
      */
-    public function sendACECF(string $env, string $token, string $xmlPath): array
+    public function postAcecf(string $env, string $token, string $path): array
     {
-        $url = config('dgii.domains.ecf').'/'.$env.'/aprobacioncomercial/api/aprobacioncomercial';
+        $url = config('dgii.domains.ecf').'/'.$env.config('dgii.endpoints.commercial_approval');
 
-        $contents = fopen(Storage::path($xmlPath), 'rb');
+        $contents = fopen(Storage::path($path), 'rb');
 
-        return Http::withToken($token)
-            ->attach('xml', $contents)
-            ->post($url)
-            ->throw()
-            ->json();
+        $request = Http::timeout(config('dgii.http.timeout'))
+            ->connectTimeout(config('dgii.http.connect_timeout'))
+            ->retry(config('dgii.http.retry.times'), config('dgii.http.retry.sleep'))
+            ->withOptions(['verify' => config('dgii.http.verify')])
+            ->withToken($token)
+            ->attach('xml', $contents);
+
+        $response = $request->post($url);
+
+        if (config('dgii.http.throw')) {
+            $response->throw();
+        }
+
+        return $response->json();
     }
 }
