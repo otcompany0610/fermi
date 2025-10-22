@@ -156,64 +156,54 @@ phpunit.xml config:
 - public/
 - resources/ — views, JS, CSS (Vite inputs at resources/css/app.css and resources/js/app.js)
 - routes/
-  - web.php (includes web/filament.php and web/passport.php)
 - storage/
 - tests/
-- packages/
-  - dgii/api
-  - dgii/xml-signer
-  - dgii/xml-manager
+- packages/ — owner packages
 - vite.config.js
 - composer.json, package.json, phpunit.xml, docker-compose.yml
 
-## Database backup/restore (existing notes)
-
-### Credentials (example):
-
-```bash
-DB_CONNECTION=pgsql
-DB_HOST=pgsql
-DB_PORT=5432
-DB_DATABASE=efeservices
-DB_USERNAME=root
-DB_PASSWORD=password
-```
-
-### Create backup
-
-```bash
-sudo docker exec -it fermi-pgsql-1 rm -f /tmp/database.dump
-sudo docker exec -it fermi-pgsql-1 bash
-pg_dump -U root -d efeservices -Fc -f /tmp/database.dump
-exit
-sudo docker cp fermi-pgsql-1:/tmp/database.dump ./database.dump
-```
-
-### Insert the backup into the system
-
-```bash
-sudo docker exec -it fermi-pgsql-1 rm -f /tmp/database.dump
-sudo docker exec -it fermi-pgsql-1 dropdb -U root efeservices
-sudo docker exec -it fermi-pgsql-1 createdb -U root efeservices
-sudo docker cp ./database.dump fermi-pgsql-1:/tmp/database.dump
-sudo docker exec -it fermi-pgsql-1 pg_restore -U root -d efeservices -v /tmp/database.dump
-```
-
-### Insert the prod backup into the system
-
-```bash
-sudo docker exec -it fermi-pgsql-1 rm -f /tmp/database-prod.dump
-sudo docker exec -it fermi-pgsql-1 dropdb -U root fermi
-sudo docker exec -it fermi-pgsql-1 createdb -U root fermi
-sudo docker cp ./database-prod.dump fermi-pgsql-1:/tmp/database-prod.dump
-sudo docker exec -it fermi-pgsql-1 pg_restore -U root -d fermi -v /tmp/database-prod.dump
-```
-
 ### Enter the Laravel container
+
+#### Testing
 
 ```bash
 sudo docker exec -u 1000 -it fermi-laravel.test-1 bash
 ```
+
+## Production Nginx (Docker)
+
+A minimal Nginx image for Laravel production is provided:
+- Dockerfile: docker/nginx/Dockerfile-prod
+- Site config: docker/nginx/laravel.conf
+
+Notes:
+- Assumes PHP-FPM is reachable at php-fpm:9000 (service name php-fpm in your compose or ECS task).
+- Document root is /var/www/html/public. Mount your app there.
+- TLS/SSL termination is expected to be handled by AWS (ALB/ELB/CloudFront), so the container listens on port 80 only.
+
+Example docker-compose service (adjust to your setup):
+
+  nginx:
+    build:
+      context: ./docker/nginx
+      dockerfile: Dockerfile-prod
+    image: fermi-nginx
+    ports:
+      - "80:80"
+    depends_on:
+      - php-fpm
+    volumes:
+      - ./:/var/www/html:ro
+
+  php-fpm:
+    build:
+      context: ./docker/8.4
+      dockerfile: Dockerfile-prod
+    image: fermi-php-fpm
+    expose:
+      - "9000"
+    volumes:
+      - ./:/var/www/html
 
 ## License
 

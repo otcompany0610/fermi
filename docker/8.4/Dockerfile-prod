@@ -1,0 +1,73 @@
+# Production Dockerfile for Laravel (PHP-FPM on Alpine)
+# Lightweight, only runtime essentials
+
+FROM php:8.4-fpm-alpine AS base
+
+# Set timezone (can be overridden at runtime)
+ENV TZ=UTC
+
+# System dependencies (runtime only)
+RUN apk add --no-cache \
+    bash \
+    tzdata \
+    icu-libs \
+    oniguruma \
+    libzip \
+    libpng \
+    libjpeg-turbo \
+    git \
+    unzip \
+    postgresql-client
+
+# Build dependencies for PHP extensions (removed after build)
+RUN apk add --no-cache --virtual .build-deps \
+    $PHPIZE_DEPS \
+    icu-dev \
+    oniguruma-dev \
+    libzip-dev \
+    libpng-dev \
+    libjpeg-turbo-dev \
+    postgresql-dev
+
+# PHP extensions commonly required by Laravel in production
+RUN docker-php-ext-configure gd --with-jpeg \
+    && docker-php-ext-install -j"$(nproc)" \
+        gd \
+        pdo_mysql \
+        pdo_pgsql \
+        mbstring \
+        bcmath \
+        exif \
+        pcntl \
+        opcache \
+        zip \
+    && pecl install redis \
+    && docker-php-ext-enable redis \
+    && apk del .build-deps
+
+# Timezone setup
+RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
+
+WORKDIR /var/www/html
+
+# Use provided production PHP settings
+# Note: This file exists in repo at docker/8.4/php.ini
+COPY php.ini /usr/local/etc/php/conf.d/99-custom.ini
+# Provide custom OpenSSL configuration within the image (requested)
+COPY openssl.cnf /etc/ssl/openssl.cnf
+ENV OPENSSL_CONF=/etc/ssl/openssl.cnf
+
+# Database backup/restore helpers (read DB_* from /var/www/html/.env)
+COPY db-backup.sh /usr/local/bin/db-backup
+COPY db-restore.sh /usr/local/bin/db-restore
+RUN chmod +x /usr/local/bin/db-backup /usr/local/bin/db-restore
+
+# Ensure runtime write permissions for Laravel
+RUN mkdir -p storage bootstrap/cache \
+    && chown -R www-data:www-data storage bootstrap/cache
+
+# Expose PHP-FPM port
+EXPOSE 9000
+
+# Default command provided by base image is php-fpm
+CMD ["php-fpm"]

@@ -1,0 +1,67 @@
+# Supervisor-based PHP worker image (Alpine)
+# Runs Supervisor to manage app processes (e.g., artisan serve, queue, schedule)
+
+FROM php:8.4-cli-alpine
+
+# Defaults (can be overridden at runtime)
+ENV TZ=UTC \
+    SUPERVISOR_PHP_COMMAND="php -d variables_order=EGPCS /var/www/html/artisan serve --host=0.0.0.0 --port=80" \
+    SUPERVISOR_PHP_USER="sail" \
+    LARAVEL_SAIL=1
+
+# Runtime deps
+RUN apk add --no-cache \
+    bash \
+    tzdata \
+    supervisor \
+    icu-libs \
+    oniguruma \
+    libzip \
+    libpng \
+    libjpeg-turbo \
+    git \
+    unzip
+
+# Build deps for PHP extensions (removed after build)
+RUN apk add --no-cache --virtual .build-deps \
+    $PHPIZE_DEPS \
+    icu-dev \
+    oniguruma-dev \
+    libzip-dev \
+    libpng-dev \
+    libjpeg-turbo-dev \
+    postgresql-dev \
+ && docker-php-ext-configure gd --with-jpeg \
+ && docker-php-ext-install -j"$(nproc)" \
+      gd \
+      pdo_mysql \
+      pdo_pgsql \
+      mbstring \
+      bcmath \
+      exif \
+      pcntl \
+      zip \
+ && pecl install redis \
+ && docker-php-ext-enable redis \
+ && apk del .build-deps
+
+# Timezone
+RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
+
+WORKDIR /var/www/html
+
+# Create the 'sail' user referenced in supervisord.conf
+RUN adduser -D -u 1337 sail
+
+# Copy supervisor config and startup script
+COPY supervisord.conf /etc/supervisor/conf.d/supervisord.conf
+COPY start-container-prod /usr/local/bin/start-container
+RUN chmod +x /usr/local/bin/start-container
+
+# Optional: permissions for Laravel writeable dirs (if you mount the code, this may be managed by host)
+RUN mkdir -p storage bootstrap/cache || true
+
+# For the default SUPERVISOR_PHP_COMMAND (artisan serve)
+EXPOSE 80
+
+ENTRYPOINT ["start-container"]
