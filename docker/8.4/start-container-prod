@@ -1,16 +1,26 @@
 #!/usr/bin/env sh
 set -e
 
-# Defaults (overridable via environment)
-: "${SUPERVISOR_PHP_COMMAND:=php -d variables_order=EGPCS /var/www/html/artisan serve --host=0.0.0.0 --port=80}"
-: "${SUPERVISOR_PHP_USER:=sail}"
+# This script mirrors Laravel Sail behavior for runtime permissions in production (php-fpm)
+# It ensures the writable directories are owned by the FPM user and have proper permissions
 
-# Ensure runtime dirs
-mkdir -p /var/log/supervisor /var/run
+: "${FPM_USER:=www-data}"
 
-# Print effective command for visibility
-echo "[start-container] SUPERVISOR_PHP_COMMAND=$SUPERVISOR_PHP_COMMAND"
-echo "[start-container] SUPERVISOR_PHP_USER=$SUPERVISOR_PHP_USER"
+# Ensure directories exist
+mkdir -p /var/www/html/storage/logs /var/www/html/bootstrap/cache || true
 
-# Start supervisord in foreground
-exec /usr/bin/supervisord -n -c /etc/supervisor/conf.d/supervisord.conf
+# Create the log file if missing to avoid first-run permission errors
+if [ ! -f /var/www/html/storage/logs/laravel.log ]; then
+  touch /var/www/html/storage/logs/laravel.log || true
+fi
+
+# Adjust ownership and permissions similar to Sail's expectations
+# Bind mounts override image-time chown, so do it at container start
+chown -R "$FPM_USER":"$FPM_USER" /var/www/html/storage /var/www/html/bootstrap/cache || true
+chmod -R ug+rwX /var/www/html/storage /var/www/html/bootstrap/cache || true
+
+# Show effective user for debugging
+echo "[start-container-fpm] Using FPM user: $FPM_USER"
+
+# Start PHP-FPM in foreground (the base image provides php-fpm)
+exec php-fpm
