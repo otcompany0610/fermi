@@ -19,6 +19,7 @@ RUN apk add --no-cache \
     libzip \
     libpng \
     libjpeg-turbo \
+    postgresql-libs \
     git \
     unzip
 
@@ -39,6 +40,7 @@ RUN apk add --no-cache --virtual .build-deps \
       mbstring \
       bcmath \
       exif \
+      intl \
       pcntl \
       zip \
  && pecl install redis \
@@ -55,8 +57,10 @@ RUN adduser -D -u 1337 sail
 
 # Copy supervisor config and startup script
 COPY supervisord.conf /etc/supervisor/conf.d/supervisord.conf
-COPY start-container-prod /usr/local/bin/start-container
+COPY start-container-supervisor /usr/local/bin/start-container
 RUN chmod +x /usr/local/bin/start-container
+# Normalize line endings to avoid '/usr/bin/env: sh\r: No such file or directory'
+RUN sed -i 's/\r$//' /usr/local/bin/start-container
 
 # Optional: permissions for Laravel writeable dirs (if you mount the code, this may be managed by host)
 RUN mkdir -p storage bootstrap/cache || true

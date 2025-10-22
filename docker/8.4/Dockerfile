@@ -67,11 +67,8 @@ COPY start-container /usr/local/bin/start-container
 COPY supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 COPY php.ini /etc/php/8.4/cli/conf.d/99-sail.ini
 COPY openssl.cnf /etc/ssl/openssl.cnf
-# Database backup/restore helpers (read DB_* from /var/www/html/.env)
-COPY db-backup.sh /usr/local/bin/db-backup
-COPY db-restore.sh /usr/local/bin/db-restore
 ENV OPENSSL_CONF=/etc/ssl/openssl.cnf
-RUN chmod +x /usr/local/bin/start-container /usr/local/bin/db-backup /usr/local/bin/db-restore
+RUN chmod +x /usr/local/bin/start-container
 
 EXPOSE 80/tcp
 

@@ -15,9 +15,9 @@ RUN apk add --no-cache \
     libzip \
     libpng \
     libjpeg-turbo \
+    postgresql-libs \
     git \
-    unzip \
-    postgresql-client
+    unzip
 
 # Build dependencies for PHP extensions (removed after build)
 RUN apk add --no-cache --virtual .build-deps \
@@ -38,6 +38,7 @@ RUN docker-php-ext-configure gd --with-jpeg \
         mbstring \
         bcmath \
         exif \
+        intl \
         pcntl \
         opcache \
         zip \
@@ -57,11 +58,6 @@ COPY php.ini /usr/local/etc/php/conf.d/99-custom.ini
 COPY openssl.cnf /etc/ssl/openssl.cnf
 ENV OPENSSL_CONF=/etc/ssl/openssl.cnf
 
-# Database backup/restore helpers (read DB_* from /var/www/html/.env)
-COPY db-backup.sh /usr/local/bin/db-backup
-COPY db-restore.sh /usr/local/bin/db-restore
-RUN chmod +x /usr/local/bin/db-backup /usr/local/bin/db-restore
-
 # Ensure runtime write permissions for Laravel
 RUN mkdir -p storage bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache
@@ -69,5 +65,10 @@ RUN mkdir -p storage bootstrap/cache \
 # Expose PHP-FPM port
 EXPOSE 9000
 
-# Default command provided by base image is php-fpm
-CMD ["php-fpm"]
+# Copy and use startup script to fix permissions at runtime (mirrors Sail behavior)
+COPY start-container-prod /usr/local/bin/start-container
+RUN chmod +x /usr/local/bin/start-container
+# Normalize line endings to avoid '/usr/bin/env: sh\r: No such file or directory'
+RUN sed -i 's/\r$//' /usr/local/bin/start-container
+
+ENTRYPOINT ["start-container"]
