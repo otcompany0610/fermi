@@ -13,7 +13,7 @@ class DgiiAdapter
      * @throws RequestException
      * @throws ConnectionException
      */
-    public function getAuthSeedXML(string $env): string
+    public function fetchAuthSeedXML(string $env): string
     {
         $url = config('dgii.domains.ecf').'/'.$env.'/autenticacion/api/autenticacion/semilla';
 
@@ -86,7 +86,7 @@ class DgiiAdapter
             ->json();
     }
 
-    public function getQRLink(string $env, string $issuerIdentification, string $sequenceNumber, string $total, string $securityCode, string $date, string $signatureDate, ?string $buyerIdentification = null): string
+    public function fetchQRLink(string $env, string $issuerIdentification, string $sequenceNumber, string $total, string $securityCode, string $date, string $signatureDate, ?string $buyerIdentification = null): string
     {
         $parameters = [
             'RncEmisor' => $issuerIdentification,
@@ -127,7 +127,7 @@ class DgiiAdapter
             ->json();
     }
 
-    public function getRFCEQRLink(string $env, string $issuerIdentification, string $sequenceNumber, string $total, string $securityCode): string
+    public function fetchRFCEQRLink(string $env, string $issuerIdentification, string $sequenceNumber, string $total, string $securityCode): string
     {
         $parameters = [
             'RncEmisor' => $issuerIdentification,
