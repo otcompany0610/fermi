@@ -170,6 +170,12 @@ phpunit.xml config:
 sudo docker exec -u 1000 -it fermi-laravel.test-1 bash
 ```
 
+#### Prod
+
+```bash
+sudo docker exec -u 1000 -it fermi-php-fpm-1 bash
+```
+
 ## Production Nginx (Docker)
 
 A minimal Nginx image for Laravel production is provided:
