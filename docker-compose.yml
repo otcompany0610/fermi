@@ -24,21 +24,6 @@ services:
         depends_on:
             - pgsql
             - redis
-    db:
-        image: postgres:16.2-alpine
-        container_name: ${APP_NAME}-db
-        restart: unless-stopped
-        environment:
-            POSTGRES_DB: ${DB_DATABASE:-laravel}
-            POSTGRES_USER: ${DB_USERNAME:-postgres}
-            POSTGRES_PASSWORD: ${DB_PASSWORD:-secret}
-        ports:
-            - ${FORWARD_DB_PORT:-5432}:5432
-        volumes:
-            - postgres_data:/var/lib/postgresql/data
-        networks:
-            - app-network
-
     pgsql:
         image: 'postgres:17-alpine'
         ports:
@@ -82,11 +67,8 @@ services:
 networks:
     sail:
         driver: bridge
-    app-network:
-        driver: bridge
 volumes:
     sail-pgsql:
         driver: local
     sail-redis:
         driver: local
-    postgres_data:
