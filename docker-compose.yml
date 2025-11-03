@@ -24,31 +24,20 @@ services:
         depends_on:
             - pgsql
             - redis
-    pgsql:
-        image: 'postgres:17-alpine'
-        ports:
-            - '${FORWARD_DB_PORT:-5432}:5432'
+    db:
+        image: postgres:16.2-alpine
+        container_name: ${APP_NAME}-db
+        restart: unless-stopped
         environment:
-            PGPASSWORD: '${DB_PASSWORD:-secret}'
-            POSTGRES_DB: '${DB_DATABASE}'
-            POSTGRES_USER: '${DB_USERNAME}'
-            POSTGRES_PASSWORD: '${DB_PASSWORD:-secret}'
+            POSTGRES_DB: ${DB_DATABASE:-laravel}
+            POSTGRES_USER: ${DB_USERNAME:-postgres}
+            POSTGRES_PASSWORD: ${DB_PASSWORD:-secret}
+        ports:
+            - ${FORWARD_DB_PORT:-5432}:5432
         volumes:
-            - 'sail-pgsql:/var/lib/postgresql/data'
-            - './docker/pgsql/create-testing-database.sql:/docker-entrypoint-initdb.d/10-create-testing-database.sql'
+            - postgres_data:/var/lib/postgresql/data
         networks:
-            - sail
-        healthcheck:
-            test:
-                - CMD
-                - pg_isready
-                - '-q'
-                - '-d'
-                - '${DB_DATABASE}'
-                - '-U'
-                - '${DB_USERNAME}'
-            retries: 3
-            timeout: 5s
+            - app-network
     redis:
         image: 'redis:alpine'
         ports:
@@ -67,8 +56,11 @@ services:
 networks:
     sail:
         driver: bridge
+    app-network:
+        driver: bridge
 volumes:
     sail-pgsql:
         driver: local
     sail-redis:
         driver: local
+    postgres_data:
