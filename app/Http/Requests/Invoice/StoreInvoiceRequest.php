@@ -32,7 +32,6 @@ class StoreInvoiceRequest extends FormRequest
      */
     public function rules(): array
     {
-        dd($this->all());
         $rules = [
             'sequence_number' => ['required', 'string', 'size:13', new SequenceConsumed($this->tenant), new ValidateDuplicateRule($this->tenant)],
             'total_amount' => ['required', 'numeric', 'min:0'],
