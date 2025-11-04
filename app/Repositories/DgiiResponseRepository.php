@@ -71,9 +71,7 @@ class DgiiResponseRepository extends BaseRepository
             $model->update([
                 'response' => [
                     'mensajes' => [
-                        ['valor' => 'Ha ocurrido un error inesperado, favor de volver a enviar la factura.'],
-                        ['valor' => 'Detalles: '.$exception->getMessage()],
-                    ],
+                        ['valor' => 'Error en la validación de datos. Por favor, verifique la información suministrada e intente nuevamente.']                    ],
                     'body' => [
                         'error' => $exception->getMessage(),
                         'response_code' => $exception->getCode(),
@@ -89,8 +87,7 @@ class DgiiResponseRepository extends BaseRepository
             $model->update([
                 'response' => [
                     'mensajes' => [
-                        ['valor' => 'Ha ocurrido un error inesperado, favor de volver a enviar la factura.'],
-                        ['valor' => 'Detalles: '.$exception->getMessage()],
+                        ['valor' => 'No es posible comunicarse con la DGII, favor de volver a intentar más tarde.'],
                     ],
                     'body' => [
                         'error' => $exception->getMessage(),
@@ -105,8 +102,7 @@ class DgiiResponseRepository extends BaseRepository
             $model->update([
                 'response' => [
                     'mensajes' => [
-                        ['valor' => 'Ha ocurrido un error inesperado, favor de volver a enviar la factura.'],
-                        ['valor' => 'Detalles: '.$exception->getMessage()],
+                        ['valor' => 'Ha ocurrido un error inesperado, favor contactar al administrador del sistema.'],
                     ],
                     'body' => [
                         'error' => $exception->getMessage(),
