@@ -1,6 +1,6 @@
 <?php
 
-namespace PlatinumPlace\DgiiXmlSigner\Helpers;
+namespace Modules\Xml\Infrastructure\Helpers;
 
 use Selective\XmlDSig\Algorithm;
 use Selective\XmlDSig\CryptoSigner;
