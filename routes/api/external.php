@@ -23,4 +23,5 @@ Route::middleware([
         Route::get('invoices/{id}', [InvoiceController::class, 'show']);
         Route::get('invoices/sequence-number/{sequenceNumber}', [InvoiceController::class, 'searchBySequenceNumber']);
         Route::post('invoices/import', [InvoiceController::class, 'import']);
+        Route::get('invoices/{id}/xml', [InvoiceController::class, 'invoiceXml']);
     });

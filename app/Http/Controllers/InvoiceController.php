@@ -20,7 +20,9 @@ use Throwable;
 
 class InvoiceController extends Controller
 {
-    public function __construct(protected InvoiceRepository $repository, protected XmlRepository $xmlRepository) {}
+    public function __construct(protected InvoiceRepository $repository, protected XmlRepository $xmlRepository)
+    {
+    }
 
     /**
      * Display a listing of the resource.
@@ -137,5 +139,16 @@ class InvoiceController extends Controller
         Excel::import(new InvoicesImport($tenant), Storage::path($path));
 
         return response()->noContent();
+    }
+
+    public function invoiceXml(string $tenant, string $id)
+    {
+        $model = $this->repository->getById($id);
+
+        $xml = \Storage::get($model->xml->signed_xml_path);
+
+        return [
+            'xml' => base64_encode($xml),
+        ];
     }
 }
