@@ -272,7 +272,7 @@ class StoreInvoiceRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'buyer_is_foreigner.declined' => 'El tipo de comprobante no acepta compradores extranjeros.',
+            'buyer_is_foreigner.declined_if' => 'El tipo de identificación no acepta compradores extranjeros. Favor, cambie el tipo de identificación o de comprobante.',
         ];
     }
 }
