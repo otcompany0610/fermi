@@ -1,14 +1,16 @@
 <?php
 
-namespace App\Http\Requests\Invoice;
+namespace Modules\Dgii\Presentation\Http\Requests\Invoice\InvoiceTypes;
 
 use App\Enums\InvoiceLineType;
+use App\Enums\ModificationCode;
 use App\Enums\PaymentType;
+use App\Enums\RetentionType;
 use App\Enums\TaxType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class SpecialRegimeRequest extends FormRequest
+class CreditNoteRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -36,18 +38,27 @@ class SpecialRegimeRequest extends FormRequest
             'buyer_corporate_name' => ['required', 'string', 'max:150'],
 
             'total_amount_taxed' => ['required', 'numeric', 'min:0'],
+            'total_taxes' => ['required', 'numeric', 'min:0'],
             'total_amount' => ['required', 'numeric', 'min:0'],
+
+            'total_itbis_retained' => ['nullable', 'numeric', 'min:0'],
+            'total_isr_retained' => ['nullable', 'numeric', 'min:0'],
 
             'total_discounts' => ['nullable', 'numeric', 'min:0'],
             'total_surcharges' => ['nullable', 'numeric', 'min:0'],
 
             'lines.*.name' => ['required', 'string', 'max:80'],
             'lines.*.type' => ['required', Rule::enum(InvoiceLineType::class)],
-            'lines.*.tax_type' => ['required', 'in:'.TaxType::exempt->value],
+            'lines.*.tax_type' => ['required', Rule::enum(TaxType::class)],
             'lines.*.unit_price' => ['required', 'numeric', 'min:0'],
             'lines.*.amount_taxed' => ['required', 'numeric', 'min:0'],
+            'lines.*.taxes' => ['required', 'numeric', 'min:0'],
             'lines.*.amount' => ['required', 'numeric', 'min:0'],
             'lines.*.quantity' => ['required', 'integer', 'min:1'],
+
+            'lines.*.retention_type' => ['nullable', Rule::enum(RetentionType::class)],
+            'lines.*.itbis_amount_retained' => ['nullable', 'numeric', 'min:0'],
+            'lines.*.isr_amount_retained' => ['nullable', 'numeric', 'min:0'],
 
             'lines.*.total_discounts' => ['nullable', 'numeric', 'min:0'],
             'lines.*.discounts_table' => ['nullable', 'array'],
@@ -56,6 +67,10 @@ class SpecialRegimeRequest extends FormRequest
             'lines.*.total_surcharges' => ['nullable', 'numeric', 'min:0'],
             'lines.*.surcharges_table' => ['nullable', 'array'],
             'lines.*.surcharges_table.*.amount' => ['required_with:surcharges_table', 'numeric'],
+
+            'modified_sequence_number' => ['required', 'string', 'min:11', 'max:13'],
+            'modified_date_release' => ['required', 'date_format:d-m-Y,Y-m-d'],
+            'modification_code' => ['required', Rule::enum(ModificationCode::class)],
         ];
     }
 }

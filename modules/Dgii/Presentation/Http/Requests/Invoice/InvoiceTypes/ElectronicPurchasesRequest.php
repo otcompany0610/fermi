@@ -1,16 +1,15 @@
 <?php
 
-namespace App\Http\Requests\Invoice;
+namespace Modules\Dgii\Presentation\Http\Requests\Invoice\InvoiceTypes;
 
 use App\Enums\InvoiceLineType;
-use App\Enums\ModificationCode;
 use App\Enums\PaymentType;
 use App\Enums\RetentionType;
 use App\Enums\TaxType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class CreditNoteRequest extends FormRequest
+class ElectronicPurchasesRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -34,15 +33,15 @@ class CreditNoteRequest extends FormRequest
             'payment_deadline' => ['required_if:payment_type,'.PaymentType::credit->value, 'date_format:d-m-Y,Y-m-d'],
 
             'buyer_identification' => ['required', 'string', 'min:9', 'max:11'],
-            'buyer_is_foreigner' => ['nullable', 'boolean'],
+            'buyer_is_foreigner' => ['nullable', 'declined_if:buyer_is_foreigner,true'],
             'buyer_corporate_name' => ['required', 'string', 'max:150'],
 
             'total_amount_taxed' => ['required', 'numeric', 'min:0'],
             'total_taxes' => ['required', 'numeric', 'min:0'],
             'total_amount' => ['required', 'numeric', 'min:0'],
 
-            'total_itbis_retained' => ['nullable', 'numeric', 'min:0'],
-            'total_isr_retained' => ['nullable', 'numeric', 'min:0'],
+            'total_itbis_retained' => ['required', 'numeric', 'min:0'],
+            'total_isr_retained' => ['required', 'numeric', 'min:0'],
 
             'total_discounts' => ['nullable', 'numeric', 'min:0'],
             'total_surcharges' => ['nullable', 'numeric', 'min:0'],
@@ -56,9 +55,9 @@ class CreditNoteRequest extends FormRequest
             'lines.*.amount' => ['required', 'numeric', 'min:0'],
             'lines.*.quantity' => ['required', 'integer', 'min:1'],
 
-            'lines.*.retention_type' => ['nullable', Rule::enum(RetentionType::class)],
-            'lines.*.itbis_amount_retained' => ['nullable', 'numeric', 'min:0'],
-            'lines.*.isr_amount_retained' => ['nullable', 'numeric', 'min:0'],
+            'lines.*.retention_type' => ['required', Rule::enum(RetentionType::class)],
+            'lines.*.itbis_amount_retained' => ['required', 'numeric', 'min:0'],
+            'lines.*.isr_amount_retained' => ['required', 'numeric', 'min:0'],
 
             'lines.*.total_discounts' => ['nullable', 'numeric', 'min:0'],
             'lines.*.discounts_table' => ['nullable', 'array'],
@@ -67,10 +66,6 @@ class CreditNoteRequest extends FormRequest
             'lines.*.total_surcharges' => ['nullable', 'numeric', 'min:0'],
             'lines.*.surcharges_table' => ['nullable', 'array'],
             'lines.*.surcharges_table.*.amount' => ['required_with:surcharges_table', 'numeric'],
-
-            'modified_sequence_number' => ['required', 'string', 'min:11', 'max:13'],
-            'modified_date_release' => ['required', 'date_format:d-m-Y,Y-m-d'],
-            'modification_code' => ['required', Rule::enum(ModificationCode::class)],
         ];
     }
 }

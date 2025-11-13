@@ -1,16 +1,15 @@
 <?php
 
-namespace App\Http\Requests\Invoice;
+namespace Modules\Dgii\Presentation\Http\Requests\Invoice\InvoiceTypes;
 
 use App\Enums\InvoiceLineType;
-use App\Enums\ModificationCode;
 use App\Enums\PaymentType;
 use App\Enums\RetentionType;
 use App\Enums\TaxType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class DebitNoteRequest extends FormRequest
+class FiscalInvoiceRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -30,11 +29,11 @@ class DebitNoteRequest extends FormRequest
         return [
             'sequence_due_date' => ['required', 'date_format:d-m-Y,Y-m-d', 'after:date_release', 'max:10'],
 
-            'payment_type' => ['required', Rule::enum(PaymentType::class)],
+            'payment_type' => ['required', Rule::enum(PaymentType::class), Rule::notIn([PaymentType::free->value])],
             'payment_deadline' => ['required_if:payment_type,'.PaymentType::credit->value, 'date_format:d-m-Y,Y-m-d'],
 
             'buyer_identification' => ['required', 'string', 'min:9', 'max:11'],
-            'buyer_is_foreigner' => ['nullable', 'boolean'],
+            'buyer_is_foreigner' => ['nullable', 'declined_if:buyer_is_foreigner,true'],
             'buyer_corporate_name' => ['required', 'string', 'max:150'],
 
             'total_amount_taxed' => ['required', 'numeric', 'min:0'],
@@ -67,10 +66,6 @@ class DebitNoteRequest extends FormRequest
             'lines.*.total_surcharges' => ['nullable', 'numeric', 'min:0'],
             'lines.*.surcharges_table' => ['nullable', 'array'],
             'lines.*.surcharges_table.*.amount' => ['required_with:surcharges_table', 'numeric'],
-
-            'modified_sequence_number' => ['required', 'string', 'min:11', 'max:13'],
-            'modified_date_release' => ['required', 'date_format:d-m-Y,Y-m-d'],
-            'modification_code' => ['required', Rule::in([ModificationCode::amountCorrection->value, ModificationCode::textCorrection->value, ModificationCode::referencingConsume->value])],
         ];
     }
 }

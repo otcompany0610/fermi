@@ -1,15 +1,14 @@
 <?php
 
-namespace App\Http\Requests\Invoice;
+namespace Modules\Dgii\Presentation\Http\Requests\Invoice\InvoiceTypes;
 
 use App\Enums\InvoiceLineType;
 use App\Enums\PaymentType;
-use App\Enums\RetentionType;
 use App\Enums\TaxType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class ElectronicPurchasesRequest extends FormRequest
+class ElectronicGovernmentRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -40,9 +39,6 @@ class ElectronicPurchasesRequest extends FormRequest
             'total_taxes' => ['required', 'numeric', 'min:0'],
             'total_amount' => ['required', 'numeric', 'min:0'],
 
-            'total_itbis_retained' => ['required', 'numeric', 'min:0'],
-            'total_isr_retained' => ['required', 'numeric', 'min:0'],
-
             'total_discounts' => ['nullable', 'numeric', 'min:0'],
             'total_surcharges' => ['nullable', 'numeric', 'min:0'],
 
@@ -54,10 +50,6 @@ class ElectronicPurchasesRequest extends FormRequest
             'lines.*.taxes' => ['required', 'numeric', 'min:0'],
             'lines.*.amount' => ['required', 'numeric', 'min:0'],
             'lines.*.quantity' => ['required', 'integer', 'min:1'],
-
-            'lines.*.retention_type' => ['required', Rule::enum(RetentionType::class)],
-            'lines.*.itbis_amount_retained' => ['required', 'numeric', 'min:0'],
-            'lines.*.isr_amount_retained' => ['required', 'numeric', 'min:0'],
 
             'lines.*.total_discounts' => ['nullable', 'numeric', 'min:0'],
             'lines.*.discounts_table' => ['nullable', 'array'],

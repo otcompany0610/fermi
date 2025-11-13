@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Rules\Invoice;
+namespace Modules\Dgii\Presentation\Rules;
 
 use App\Repositories\XmlRepository;
 use Closure;

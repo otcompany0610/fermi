@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Invoice;
+namespace Modules\Dgii\Presentation\Http\Requests\Invoice\InvoiceTypes;
 
 use App\Enums\InvoiceLineType;
 use App\Enums\PaymentType;
@@ -8,7 +8,7 @@ use App\Enums\TaxType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class MinorExpenseRequest extends FormRequest
+class ResumeConsumeInvoiceRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -31,6 +31,7 @@ class MinorExpenseRequest extends FormRequest
             'payment_type' => ['required', Rule::enum(PaymentType::class)],
 
             'total_amount_taxed' => ['required', 'numeric', 'min:0'],
+            'total_taxes' => ['required', 'numeric', 'min:0'],
             'total_amount' => ['required', 'numeric', 'min:0'],
 
             'total_discounts' => ['nullable', 'numeric', 'min:0'],
@@ -38,9 +39,10 @@ class MinorExpenseRequest extends FormRequest
 
             'lines.*.name' => ['required', 'string', 'max:80'],
             'lines.*.type' => ['required', Rule::enum(InvoiceLineType::class)],
-            'lines.*.tax_type' => ['required', 'in:'.TaxType::exempt->value],
+            'lines.*.tax_type' => ['required', Rule::enum(TaxType::class)],
             'lines.*.unit_price' => ['required', 'numeric', 'min:0'],
             'lines.*.amount_taxed' => ['required', 'numeric', 'min:0'],
+            'lines.*.taxes' => ['required', 'numeric', 'min:0'],
             'lines.*.amount' => ['required', 'numeric', 'min:0'],
             'lines.*.quantity' => ['required', 'integer', 'min:1'],
 

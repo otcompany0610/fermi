@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Rules\Invoice;
+namespace Modules\Dgii\Presentation\Rules;
 
 use App\Models\Xml;
 use Closure;
@@ -8,7 +8,7 @@ use DGII\API\Status;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Database\Eloquent\Builder;
 
-class ValidateDuplicateRule implements ValidationRule
+class ValidateDuplicate implements ValidationRule
 {
     public function __construct(protected string $tenant) {}
 

@@ -1,10 +1,10 @@
 <?php
 
-use App\Http\Controllers\InvoiceController;
 use App\Http\Middleware\EnsureTenantIsValid;
 use App\Http\Middleware\EnsureWhitelist;
 use Illuminate\Support\Facades\Route;
 use Laravel\Passport\Http\Middleware\EnsureClientIsResourceOwner;
+use Modules\Dgii\Presentation\Http\Controllers\Api\DgiiInvoiceController;
 
 Route::middleware([
     EnsureTenantIsValid::class,
@@ -13,5 +13,5 @@ Route::middleware([
 ])
     ->prefix('company/{tenant}')
     ->group(function () {
-        Route::post('invoices', [InvoiceController::class, 'store'])->middleware('throttle:100,1');
+        Route::post('invoices', [DgiiInvoiceController::class, 'store'])->middleware('throttle:100,1');
     });

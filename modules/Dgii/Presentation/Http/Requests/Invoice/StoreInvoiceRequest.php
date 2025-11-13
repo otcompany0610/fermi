@@ -1,19 +1,22 @@
 <?php
 
-namespace App\Http\Requests\Invoice;
+namespace Modules\Dgii\Presentation\Http\Requests\Invoice;
 
-use App\Enums\InvoiceLineType;
 use App\Enums\InvoiceType;
-use App\Enums\ModificationCode;
-use App\Enums\PaymentType;
-use App\Enums\RetentionType;
-use App\Enums\TaxType;
-use App\Rules\Invoice\SequenceConsumed;
-use App\Rules\Invoice\ValidateDuplicateRule;
-use App\Rules\InvoiceLine\ExemptTax;
-use App\Rules\InvoiceLine\ServiceType;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
+use Modules\Dgii\Presentation\Http\Requests\Invoice\InvoiceTypes\ConsumeInvoiceRequest;
+use Modules\Dgii\Presentation\Http\Requests\Invoice\InvoiceTypes\CreditNoteRequest;
+use Modules\Dgii\Presentation\Http\Requests\Invoice\InvoiceTypes\DebitNoteRequest;
+use Modules\Dgii\Presentation\Http\Requests\Invoice\InvoiceTypes\ElectronicExportsRequest;
+use Modules\Dgii\Presentation\Http\Requests\Invoice\InvoiceTypes\ElectronicForeignPaymentsRequest;
+use Modules\Dgii\Presentation\Http\Requests\Invoice\InvoiceTypes\ElectronicGovernmentRequest;
+use Modules\Dgii\Presentation\Http\Requests\Invoice\InvoiceTypes\ElectronicPurchasesRequest;
+use Modules\Dgii\Presentation\Http\Requests\Invoice\InvoiceTypes\FiscalInvoiceRequest;
+use Modules\Dgii\Presentation\Http\Requests\Invoice\InvoiceTypes\MinorExpenseRequest;
+use Modules\Dgii\Presentation\Http\Requests\Invoice\InvoiceTypes\ResumeConsumeInvoiceRequest;
+use Modules\Dgii\Presentation\Http\Requests\Invoice\InvoiceTypes\SpecialRegimeRequest;
+use Modules\Dgii\Presentation\Rules\SequenceConsumed;
+use Modules\Dgii\Presentation\Rules\ValidateDuplicate;
 
 class StoreInvoiceRequest extends FormRequest
 {
@@ -33,7 +36,7 @@ class StoreInvoiceRequest extends FormRequest
     public function rules(): array
     {
         $rules = [
-            'sequence_number' => ['required', 'string', 'size:13', new SequenceConsumed($this->tenant), new ValidateDuplicateRule($this->tenant)],
+            'sequence_number' => ['required', 'string', 'size:13', new SequenceConsumed($this->tenant), new ValidateDuplicate($this->tenant)],
             'total_amount' => ['required', 'numeric', 'min:0'],
             'date_release' => ['required', 'date'],
             'lines' => ['array', 'required', 'max:200'],
