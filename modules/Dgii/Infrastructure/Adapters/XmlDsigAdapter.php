@@ -1,8 +1,8 @@
 <?php
 
-namespace Modules\Xml\Infrastructure\Adapters;
+namespace Modules\Dgii\Infrastructure\Adapters;
 
-use Modules\Xml\Infrastructure\Helpers\SignManager;
+use Modules\Dgii\Infrastructure\Helpers\SignManager;
 
 class XmlDsigAdapter
 {

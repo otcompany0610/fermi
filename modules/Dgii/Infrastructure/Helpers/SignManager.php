@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\Xml\Infrastructure\Helpers;
+namespace Modules\Dgii\Infrastructure\Helpers;
 
 use Selective\XmlDSig\Algorithm;
 use Selective\XmlDSig\CryptoSigner;

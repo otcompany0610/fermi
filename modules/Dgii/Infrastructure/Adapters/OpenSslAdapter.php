@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\Xml\Infrastructure\Adapters;
+namespace Modules\Dgii\Infrastructure\Adapters;
 
 use Exception;
 
