@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\CertController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Middleware\EnsureTenantIsValid;
 use App\Http\Middleware\EnsureWhitelist;

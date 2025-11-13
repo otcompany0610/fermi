@@ -3,7 +3,6 @@
 namespace Modules\Dgii\Infrastructure\Persistence\Models;
 
 use App\Models\BaseModel;
-use App\Models\Catalog\ConstructionType;
 use App\Models\Cert;
 use App\Models\Company;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;

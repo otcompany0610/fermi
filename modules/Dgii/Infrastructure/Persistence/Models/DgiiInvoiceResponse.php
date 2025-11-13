@@ -4,17 +4,15 @@ namespace Modules\Dgii\Infrastructure\Persistence\Models;
 
 use App\Models\BaseModel;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Modules\Dgii\Infrastructure\Persistence\Observers\DgiiInvoiceResponseObserver;
-use Modules\Dgii\Infrastructure\Persistence\Observers\DgiiInvoiceTypeObserver;
 
 #[ObservedBy([DgiiInvoiceResponseObserver::class])]
 class DgiiInvoiceResponse extends BaseModel
 {
     protected $fillable = [
         'dgii_invoice_response_status_id', 'dgii_environment_id', 'dgii_invoice_id',
-        'response','track_id', 'sequence_consumed', 'date_received',
+        'response', 'track_id', 'sequence_consumed', 'date_received',
         'created_by', 'updated_by', 'deleted_by',
     ];
 

@@ -4,8 +4,6 @@ namespace Modules\Dgii\Infrastructure\Persistence\Models;
 
 use App\Models\BaseModel;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
-use Illuminate\Database\Eloquent\Model;
-use Modules\Dgii\Infrastructure\Persistence\Observers\DgiiInvoiceObserver;
 use Modules\Dgii\Infrastructure\Persistence\Observers\DgiiInvoiceTypeObserver;
 
 #[ObservedBy([DgiiInvoiceTypeObserver::class])]

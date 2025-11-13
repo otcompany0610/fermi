@@ -72,19 +72,19 @@ class InvoiceArrayMapper
         }
 
         if (! empty($invoice?->total_amount_taxed1)) {
-            $data['Totales']['MontoGravadoI1'] = number_format($invoice?->total_amount_taxed1, 2,'.','');
+            $data['Totales']['MontoGravadoI1'] = number_format($invoice?->total_amount_taxed1, 2, '.', '');
         }
 
         if (! empty($invoice?->total_amount_taxed2)) {
-            $data['Totales']['MontoGravadoI2'] = number_format($invoice?->total_amount_taxed2, 2,'.','');
+            $data['Totales']['MontoGravadoI2'] = number_format($invoice?->total_amount_taxed2, 2, '.', '');
         }
 
         if (! empty($invoice?->total_amount_taxed3)) {
-            $data['Totales']['MontoGravadoI3'] = number_format($invoice?->total_amount_taxed3, 2,'.','');
+            $data['Totales']['MontoGravadoI3'] = number_format($invoice?->total_amount_taxed3, 2, '.', '');
         }
 
         if (! empty($invoice?->total_exempt)) {
-            $data['Totales']['MontoExento'] = number_format($invoice?->total_exempt, 2,'.','');
+            $data['Totales']['MontoExento'] = number_format($invoice?->total_exempt, 2, '.', '');
         }
 
         if (! empty($invoice?->total_taxes1)) {
@@ -104,11 +104,11 @@ class InvoiceArrayMapper
         }
 
         if (! empty($invoice?->total_taxes1)) {
-            $data['Totales']['TotalITBIS1'] = number_format($invoice?->total_taxes1, 2,'.','');
+            $data['Totales']['TotalITBIS1'] = number_format($invoice?->total_taxes1, 2, '.', '');
         }
 
         if (! empty($invoice?->total_taxes2)) {
-            $data['Totales']['TotalITBIS2'] = number_format($invoice?->total_taxes2, 2,'.','');
+            $data['Totales']['TotalITBIS2'] = number_format($invoice?->total_taxes2, 2, '.', '');
         }
 
         if (! empty($invoice?->total_amount_taxed3)) {

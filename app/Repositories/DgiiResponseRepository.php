@@ -71,7 +71,7 @@ class DgiiResponseRepository extends BaseRepository
             $model->update([
                 'response' => [
                     'mensajes' => [
-                        ['valor' => 'Error en la validación de datos. Por favor, verifique la información suministrada e intente nuevamente.']                    ],
+                        ['valor' => 'Error en la validación de datos. Por favor, verifique la información suministrada e intente nuevamente.']],
                     'body' => [
                         'error' => $exception->getMessage(),
                         'response_code' => $exception->getCode(),

@@ -4,7 +4,6 @@ namespace App\Http\Requests\Invoice;
 
 use App\Enums\InvoiceLineType;
 use App\Enums\PaymentType;
-use App\Enums\RetentionType;
 use App\Enums\TaxType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;

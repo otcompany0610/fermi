@@ -19,11 +19,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        $this->loadRoutesFrom(__DIR__ . '/../../Presentation/Routes/api.php');
-        $this->loadRoutesFrom(__DIR__ . '/../../Presentation/Routes/web.php');
+        $this->loadRoutesFrom(__DIR__.'/../../Presentation/Routes/api.php');
+        $this->loadRoutesFrom(__DIR__.'/../../Presentation/Routes/web.php');
 
-        $this->loadMigrationsFrom(__DIR__ . '/../Persistence/Migrations');
+        $this->loadMigrationsFrom(__DIR__.'/../Persistence/Migrations');
 
-        //$this->mergeConfigFrom(__DIR__ . '/../Config/dgii.php', 'dgii');
+        // $this->mergeConfigFrom(__DIR__ . '/../Config/dgii.php', 'dgii');
     }
 }
