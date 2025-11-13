@@ -20,7 +20,7 @@ class DgiiResponseRepository extends BaseRepository
 
     public function validateResponseInDGII(DgiiResponse|Model $model): ?DgiiResponse
     {
-        if ($model->track_id === null && ! in_array($model->status, Status::pendingStatus())) {
+        if ($model->track_id === null && !in_array($model->status, Status::pendingStatus())) {
             return null;
         }
 
@@ -71,7 +71,8 @@ class DgiiResponseRepository extends BaseRepository
             $model->update([
                 'response' => [
                     'mensajes' => [
-                        ['valor' => 'Error en la validación de datos. Por favor, verifique la información suministrada e intente nuevamente.']                    ],
+                        ['valor' => 'Ha ocurrido un error inesperado, favor contactar al administrador del sistema.'],
+                    ],
                     'body' => [
                         'error' => $exception->getMessage(),
                         'response_code' => $exception->getCode(),
