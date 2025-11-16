@@ -20,7 +20,7 @@ class DgiiResponseRepository extends BaseRepository
 
     public function validateResponseInDGII(DgiiResponse|Model $model): ?DgiiResponse
     {
-        if ($model->track_id === null && !in_array($model->status, Status::pendingStatus())) {
+        if ($model->track_id === null && ! in_array($model->status, Status::pendingStatus())) {
             return null;
         }
 

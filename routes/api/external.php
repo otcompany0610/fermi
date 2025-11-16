@@ -18,8 +18,8 @@ Route::middleware([
         Route::get('certs/check-cert-status', [CertController::class, 'checkCertStatus']);
 
         Route::get('invoices', [InvoiceController::class, 'index']);
-//        Route::post('invoices', [InvoiceController::class, 'store'])
-//            ->middleware('throttle:100,1');
+        //        Route::post('invoices', [InvoiceController::class, 'store'])
+        //            ->middleware('throttle:100,1');
         Route::get('invoices/{id}', [InvoiceController::class, 'show']);
         Route::get('invoices/sequence-number/{sequenceNumber}', [InvoiceController::class, 'searchBySequenceNumber']);
         Route::post('invoices/import', [InvoiceController::class, 'import']);

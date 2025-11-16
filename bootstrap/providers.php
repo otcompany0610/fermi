@@ -6,5 +6,5 @@ return [
     App\Providers\Filament\CompanyPanelProvider::class,
     App\Providers\PassportServiceProvider::class,
 
-    \App\Infrastructure\Dgii\Providers\AppServiceProvider::class,
+    \Infrastructure\Providers\AppServiceProvider::class,
 ];
