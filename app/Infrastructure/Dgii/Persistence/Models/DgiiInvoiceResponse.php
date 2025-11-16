@@ -1,11 +1,11 @@
 <?php
 
-namespace Modules\Dgii\Infrastructure\Persistence\Models;
+namespace App\Infrastructure\Dgii\Persistence\Models;
 
+use App\Infrastructure\Dgii\Persistence\Observers\DgiiInvoiceResponseObserver;
 use App\Models\BaseModel;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Modules\Dgii\Infrastructure\Persistence\Observers\DgiiInvoiceResponseObserver;
 
 #[ObservedBy([DgiiInvoiceResponseObserver::class])]
 class DgiiInvoiceResponse extends BaseModel

@@ -1,22 +1,22 @@
 <?php
 
-namespace Modules\Dgii\Presentation\Http\Requests\Invoice;
+namespace App\Presentation\Dgii\Http\Requests\Invoice;
 
 use App\Enums\InvoiceType;
+use App\Presentation\Dgii\Http\Requests\Invoice\InvoiceTypes\ConsumeInvoiceRequest;
+use App\Presentation\Dgii\Http\Requests\Invoice\InvoiceTypes\CreditNoteRequest;
+use App\Presentation\Dgii\Http\Requests\Invoice\InvoiceTypes\DebitNoteRequest;
+use App\Presentation\Dgii\Http\Requests\Invoice\InvoiceTypes\ElectronicExportsRequest;
+use App\Presentation\Dgii\Http\Requests\Invoice\InvoiceTypes\ElectronicForeignPaymentsRequest;
+use App\Presentation\Dgii\Http\Requests\Invoice\InvoiceTypes\ElectronicGovernmentRequest;
+use App\Presentation\Dgii\Http\Requests\Invoice\InvoiceTypes\ElectronicPurchasesRequest;
+use App\Presentation\Dgii\Http\Requests\Invoice\InvoiceTypes\FiscalInvoiceRequest;
+use App\Presentation\Dgii\Http\Requests\Invoice\InvoiceTypes\MinorExpenseRequest;
+use App\Presentation\Dgii\Http\Requests\Invoice\InvoiceTypes\ResumeConsumeInvoiceRequest;
+use App\Presentation\Dgii\Http\Requests\Invoice\InvoiceTypes\SpecialRegimeRequest;
+use App\Presentation\Dgii\Rules\SequenceConsumed;
+use App\Presentation\Dgii\Rules\ValidateDuplicate;
 use Illuminate\Foundation\Http\FormRequest;
-use Modules\Dgii\Presentation\Http\Requests\Invoice\InvoiceTypes\ConsumeInvoiceRequest;
-use Modules\Dgii\Presentation\Http\Requests\Invoice\InvoiceTypes\CreditNoteRequest;
-use Modules\Dgii\Presentation\Http\Requests\Invoice\InvoiceTypes\DebitNoteRequest;
-use Modules\Dgii\Presentation\Http\Requests\Invoice\InvoiceTypes\ElectronicExportsRequest;
-use Modules\Dgii\Presentation\Http\Requests\Invoice\InvoiceTypes\ElectronicForeignPaymentsRequest;
-use Modules\Dgii\Presentation\Http\Requests\Invoice\InvoiceTypes\ElectronicGovernmentRequest;
-use Modules\Dgii\Presentation\Http\Requests\Invoice\InvoiceTypes\ElectronicPurchasesRequest;
-use Modules\Dgii\Presentation\Http\Requests\Invoice\InvoiceTypes\FiscalInvoiceRequest;
-use Modules\Dgii\Presentation\Http\Requests\Invoice\InvoiceTypes\MinorExpenseRequest;
-use Modules\Dgii\Presentation\Http\Requests\Invoice\InvoiceTypes\ResumeConsumeInvoiceRequest;
-use Modules\Dgii\Presentation\Http\Requests\Invoice\InvoiceTypes\SpecialRegimeRequest;
-use Modules\Dgii\Presentation\Rules\SequenceConsumed;
-use Modules\Dgii\Presentation\Rules\ValidateDuplicate;
 
 class StoreInvoiceRequest extends FormRequest
 {
@@ -168,8 +168,8 @@ class StoreInvoiceRequest extends FormRequest
         //            'lines.*.amount' => ['required', 'numeric', 'min:0'],
         //            'lines.*.quantity' => ['required', 'integer', 'min:1'],
         //            'lines.*.name' => ['required', 'string', 'max:80'],
-        //            'lines.*.itbis_amount_retained' => ['nullable', 'numeric', 'min:0'],
-        //            'lines.*.isr_amount_retained' => ['nullable', 'numeric', 'min:0'],
+        //            'lines.*.itbis_amount_retained' => ['required_with:lines.*.retention_type', 'numeric', 'min:0'],
+        //            'lines.*.isr_amount_retained'   => ['required_with:lines.*.retention_type', 'numeric', 'min:0'],
         //
         //            'lines.*.total_discounts' => ['nullable', 'numeric', 'min:0'],
         //            'lines.*.discounts_table' => ['nullable', 'array'],

@@ -17,14 +17,14 @@ class AppServiceProvider extends ServiceProvider
             'prefix' => 'api',
             'namespace' => 'Modules\Dgii\Presentation\Http\Controllers',
         ], function () {
-            $this->loadRoutesFrom(__DIR__ . '/../../Presentation/Routes/api.php');
+            $this->loadRoutesFrom(__DIR__ . '/../../../Presentation/Dgii/Routes/api.php');
         });
 
         Route::group([
             'middleware' => 'web',
             'namespace' => 'Modules\Dgii\Presentation\Http\Controllers',
         ], function () {
-            $this->loadRoutesFrom(__DIR__ . '/../../Presentation/Routes/web.php');
+            $this->loadRoutesFrom(__DIR__ . '/../../../Presentation/Dgii/Routes/web.php');
         });
     }
 

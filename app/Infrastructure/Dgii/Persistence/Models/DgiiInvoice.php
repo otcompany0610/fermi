@@ -1,7 +1,8 @@
 <?php
 
-namespace Modules\Dgii\Infrastructure\Persistence\Models;
+namespace App\Infrastructure\Dgii\Persistence\Models;
 
+use App\Infrastructure\Dgii\Persistence\Observers\DgiiInvoiceObserver;
 use App\Models\BaseModel;
 use App\Models\Cert;
 use App\Models\Company;
@@ -10,7 +11,6 @@ use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Modules\Dgii\Infrastructure\Persistence\Observers\DgiiInvoiceObserver;
 
 #[ObservedBy([DgiiInvoiceObserver::class])]
 class DgiiInvoice extends BaseModel

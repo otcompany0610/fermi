@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\Dgii\Presentation\Http\Requests\Invoice\InvoiceTypes;
+namespace App\Presentation\Dgii\Http\Requests\Invoice\InvoiceTypes;
 
 use App\Enums\InvoiceLineType;
 use App\Enums\ModificationCode;
@@ -31,7 +31,7 @@ class CreditNoteRequest extends FormRequest
             'sequence_due_date' => ['required', 'date_format:d-m-Y,Y-m-d', 'after:date_release', 'max:10'],
 
             'payment_type' => ['required', Rule::enum(PaymentType::class)],
-            'payment_deadline' => ['required_if:payment_type,'.PaymentType::credit->value, 'date_format:d-m-Y,Y-m-d'],
+            'payment_deadline' => ['required_if:payment_type,' . PaymentType::credit->value, 'date_format:d-m-Y,Y-m-d'],
 
             'buyer_identification' => ['required', 'string', 'min:9', 'max:11'],
             'buyer_is_foreigner' => ['nullable', 'boolean'],
@@ -57,8 +57,8 @@ class CreditNoteRequest extends FormRequest
             'lines.*.quantity' => ['required', 'integer', 'min:1'],
 
             'lines.*.retention_type' => ['nullable', Rule::enum(RetentionType::class)],
-            'lines.*.itbis_amount_retained' => ['nullable', 'numeric', 'min:0'],
-            'lines.*.isr_amount_retained' => ['nullable', 'numeric', 'min:0'],
+            'lines.*.itbis_amount_retained' => ['required_with:lines.*.retention_type', 'numeric', 'min:0'],
+            'lines.*.isr_amount_retained'   => ['required_with:lines.*.retention_type', 'numeric', 'min:0'],
 
             'lines.*.total_discounts' => ['nullable', 'numeric', 'min:0'],
             'lines.*.discounts_table' => ['nullable', 'array'],

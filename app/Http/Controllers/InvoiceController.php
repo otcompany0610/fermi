@@ -7,6 +7,7 @@ use App\Http\Requests\Invoice\UpdateInvoiceRequest;
 use App\Http\Resources\Invoice\FileConnectorResource;
 use App\Http\Resources\Invoice\InvoiceResource;
 use App\Imports\InvoicesImport;
+use App\Presentation\Dgii\Http\Requests\Invoice\StoreInvoiceRequest;
 use App\Repositories\InvoiceRepository;
 use App\Repositories\XmlRepository;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -14,7 +15,6 @@ use Http\Discovery\Exception\NotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
-use Modules\Dgii\Presentation\Http\Requests\Invoice\StoreInvoiceRequest;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use Throwable;
 

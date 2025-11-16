@@ -1,9 +1,9 @@
 <?php
 
-namespace Modules\Dgii\Infrastructure\Persistence\Observers;
+namespace App\Infrastructure\Dgii\Persistence\Observers;
 
+use App\Infrastructure\Dgii\Persistence\Models\DgiiInvoiceType;
 use App\Observers\BaseObserver;
-use Modules\Dgii\Infrastructure\Persistence\Models\DgiiInvoiceType;
 
 class DgiiInvoiceTypeObserver extends BaseObserver
 {

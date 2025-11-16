@@ -1,8 +1,8 @@
 <?php
 
-namespace Modules\Dgii\Application\DTOs;
+namespace App\Application\Dgii\DTOs;
 
-readonly class DiscountDTO
+ readonly class SurchargeDTO
 {
     /**
      * Create a new class instance.

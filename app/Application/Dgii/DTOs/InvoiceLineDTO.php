@@ -1,7 +1,9 @@
 <?php
 
-namespace Modules\Dgii\Application\DTOs;
+namespace App\Application\Dgii\DTOs;
 
+use App\Application\Dgii\Collections\DiscountCollection;
+use App\Application\Dgii\Collections\SurchargeDTOCollection;
 use Illuminate\Support\Collection;
 
 readonly class InvoiceLineDTO
@@ -24,10 +26,10 @@ readonly class InvoiceLineDTO
         public string|float|null  $isrAmountRetained = null,
 
         public string|float|null  $totalDiscounts = null,
-        public ?Collection  $discountsTable = null,
+        public ?DiscountCollection  $discountsTable = null,
 
         public string|float|null  $totalSurcharges = null,
-        public ?Collection  $surchargesTable = null
+        public ?SurchargeDTOCollection  $surchargesTable = null
     )
     {
         //

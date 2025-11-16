@@ -1,10 +1,8 @@
 <?php
 
-namespace Modules\Dgii\Domain\Enums;
+namespace App\Domain\Dgii\Enums;
 
-use Filament\Support\Contracts\HasLabel;
-
-enum InvoiceType: int
+enum DgiiInvoiceTypeEnum: int
 {
     case fiscalInvoice = 31;
 

@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\Dgii\Presentation\Http\Requests\Invoice\InvoiceTypes;
+namespace App\Presentation\Dgii\Http\Requests\Invoice\InvoiceTypes;
 
 use App\Enums\InvoiceLineType;
 use App\Enums\PaymentType;

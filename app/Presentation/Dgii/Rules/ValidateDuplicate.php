@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\Dgii\Presentation\Rules;
+namespace App\Presentation\Dgii\Rules;
 
 use App\Models\Xml;
 use Closure;

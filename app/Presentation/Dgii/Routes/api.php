@@ -2,9 +2,9 @@
 
 use App\Http\Middleware\EnsureTenantIsValid;
 use App\Http\Middleware\EnsureWhitelist;
+use App\Presentation\Dgii\Http\Controllers\Api\DgiiInvoiceController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Passport\Http\Middleware\EnsureClientIsResourceOwner;
-use Modules\Dgii\Presentation\Http\Controllers\Api\DgiiInvoiceController;
 
 Route::middleware([
     EnsureTenantIsValid::class,

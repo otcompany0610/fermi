@@ -1,10 +1,10 @@
 <?php
 
-namespace Modules\Dgii\Infrastructure\Persistence\Models;
+namespace App\Infrastructure\Dgii\Persistence\Models;
 
+use App\Infrastructure\Dgii\Persistence\Observers\DgiiEnvironmentObserver;
 use App\Models\BaseModel;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
-use Modules\Dgii\Infrastructure\Persistence\Observers\DgiiEnvironmentObserver;
 
 #[ObservedBy([DgiiEnvironmentObserver::class])]
 class DgiiEnvironment extends BaseModel

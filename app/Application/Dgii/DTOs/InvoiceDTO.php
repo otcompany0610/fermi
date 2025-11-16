@@ -1,7 +1,8 @@
 <?php
 
-namespace Modules\Dgii\Application\DTOs;
+namespace App\Application\Dgii\DTOs;
 
+use App\Application\Dgii\Collections\InvoiceLineCollection;
 use Illuminate\Support\Collection;
 
 readonly class InvoiceDTO
@@ -22,7 +23,7 @@ readonly class InvoiceDTO
         public float      $totalTaxes,
         public float      $totalAmount,
 
-        public Collection $lines,
+        public InvoiceLineCollection $lines,
 
         public ?string    $paymentDeadline = null,
 
