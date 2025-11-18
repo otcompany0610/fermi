@@ -51,7 +51,11 @@
             "App\\": "app/",
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/",
-            "Dgii\\": "src/Dgii"
+            "Application\\": "src/Application",
+            "Domain\\": "src/Domain",
+            "Infrastructure\\": "src/Infrastructure",
+            "Presentation\\": "src/Presentation",
+            "Modules\\": "src/Modules"
         },
         "files": [
             "helpers.php"

@@ -10,11 +10,11 @@ use App\Imports\InvoicesImport;
 use App\Repositories\InvoiceRepository;
 use App\Repositories\XmlRepository;
 use Barryvdh\DomPDF\Facade\Pdf;
-use Dgii\Presentation\Http\Requests\Invoice\StoreInvoiceRequest;
 use Http\Discovery\Exception\NotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
+use Presentation\Http\Requests\Invoice\StoreInvoiceRequest;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use Throwable;
 
