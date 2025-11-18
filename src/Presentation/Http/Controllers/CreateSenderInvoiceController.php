@@ -6,9 +6,8 @@ use App\Http\Controllers\Controller;
 use Application\Assemblers\BuyerAssembler;
 use Application\Assemblers\InvoiceAssembler;
 use Application\Assemblers\SenderAssembler;
-use Application\DTOs\SignedXmlDTO;
+use Application\Assemblers\SignedXmlAssembler;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 
 class CreateSenderInvoiceController extends Controller
 {
@@ -16,6 +15,7 @@ class CreateSenderInvoiceController extends Controller
         protected SenderAssembler $senderAssembler,
         protected BuyerAssembler $buyerAssembler,
         protected InvoiceAssembler $invoiceAssembler,
+        protected SignedXmlAssembler $signedXmlAssembler,
     ) {
         //
     }
@@ -29,14 +29,12 @@ class CreateSenderInvoiceController extends Controller
 
         $filename = $file->getClientOriginalName();
         $xmlContent = $file->getContent();
-        //        $xmlPath = 'xmls/' . Str::uuid() . '/' . $filename . '.xml';
-        //        \Storage::put($xmlPath, $xmlContent);
 
         $sender = $this->senderAssembler->fromSignedXml($xmlContent);
         $buyer = $this->buyerAssembler->fromSignedXml($xmlContent);
         $invoice = $this->invoiceAssembler->fromSignedXml($xmlContent);
-        $signedXml = new SignedXmlDTO($xmlContent);
+        $signedXml = $this->signedXmlAssembler->fromSignedXml($xmlContent, $tenant, $filename);
 
-        dd($sender, $buyer, $invoice);
+        dd($sender, $buyer, $invoice,$signedXml);
     }
 }

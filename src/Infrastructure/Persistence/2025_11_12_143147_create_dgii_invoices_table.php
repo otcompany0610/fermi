@@ -1,6 +1,6 @@
 <?php
 
-namespace Infrastructure\Persistence\Migrations;
+namespace Infrastructure\Persistence;
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;

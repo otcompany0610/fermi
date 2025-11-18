@@ -2,7 +2,7 @@
 
 namespace Infrastructure\Adapters;
 
-use Domain\Enums\DgiiInvoiceTypeEnum;
+use Domain\Enums\InvoiceTypeEnum;
 
 class DgiiRuleAdapter
 {
@@ -21,7 +21,7 @@ class DgiiRuleAdapter
 
     public function isRfce(string $sequenceNumber, string|float $totalAmount): bool
     {
-        return $this->getType($sequenceNumber) === DgiiInvoiceTypeEnum::consumeInvoice->value &&
+        return $this->getType($sequenceNumber) === InvoiceTypeEnum::CONSUME_INVOICE->value &&
             $totalAmount <= config('dgii.rules.fc_limit');
     }
 }

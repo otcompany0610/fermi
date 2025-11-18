@@ -9,7 +9,11 @@ readonly class SignedXmlDTO
      */
     public function __construct(
         public string $signedXml,
+        public string $signedXmlPath,
+        public ?string $securityCode = null,
+        public ?string $signatureDate = null,
         public ?string $integralSignedXml = null,
+        public ?string $integralSignedXmlPath = null,
     ) {
         //
     }

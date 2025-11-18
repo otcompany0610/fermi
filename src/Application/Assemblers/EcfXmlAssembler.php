@@ -4,7 +4,7 @@ namespace Application\Assemblers;
 
 use Application\DTOs\InvoiceDTO;
 use Application\DTOs\SenderDTO;
-use Domain\Enums\DgiiInvoiceTypeEnum;
+use Domain\Enums\InvoiceTypeEnum;
 use Infrastructure\Adapters\DgiiRuleAdapter;
 use Infrastructure\Adapters\SimpleXmlAdapter;
 
@@ -64,7 +64,7 @@ class EcfXmlAssembler
             ],
         ];
 
-        if ($type == DgiiInvoiceTypeEnum::creditNote->value) {
+        if ($type == InvoiceTypeEnum::CREDIT_NOTE->value) {
             $mod_date = $invoice->modifiedDateRelease;
             $date_release = $invoice->dateRelease;
             $mod_timestamp = strtotime($mod_date);
