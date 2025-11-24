@@ -55,7 +55,7 @@
             "Domain\\": "src/Domain",
             "Infrastructure\\": "src/Infrastructure",
             "Presentation\\": "src/Presentation",
-            "Modules\\": "src/Modules"
+            "Modules\\": "modules"
         },
         "files": [
             "helpers.php"

@@ -14,6 +14,7 @@ class AdminUserSeeder extends Seeder
     {
         $user = User::factory()->create([
             'username' => 'admin',
+            'password' => 'EZ93xQV57YgygLqnvwU',
         ]);
 
         $user->assignRole(\App\Enums\Role::ADMIN);

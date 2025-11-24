@@ -42,6 +42,13 @@ class StoreInvoiceRequest extends FormRequest
             'lines' => ['array', 'required', 'max:200'],
             'company_id' => ['required', 'uuid'],
             'signed_xml_base64' => ['nullable', 'string'],
+            'total_amount_taxed_1' => ['nullable', 'numeric', 'min:0'],
+            'total_amount_taxed_2' => ['nullable', 'numeric', 'min:0'],
+            'total_amount_taxed_3' => ['nullable', 'numeric', 'min:0'],
+            'total_exempt' => ['nullable', 'numeric', 'min:0'],
+            'total_taxes_1' => ['nullable', 'numeric', 'min:0'],
+            'total_taxes_2' => ['nullable', 'numeric', 'min:0'],
+            'total_taxes_3' => ['nullable', 'numeric', 'min:0'],
         ];
 
         $sequenceNumberType = InvoiceType::getTypeFromSequenceNumber($this->get('sequence_number'));
