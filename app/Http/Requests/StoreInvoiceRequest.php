@@ -132,8 +132,8 @@ class StoreInvoiceRequest extends FormRequest
             'lines.*.amount' => ['required', 'numeric', 'min:0'],
             'lines.*.quantity' => ['required', 'integer', 'min:1'],
             'lines.*.name' => ['required', 'string', 'max:80'],
-            'lines.*.itbis_amount_retained' => ['nullable', 'numeric', 'min:0'],
-            'lines.*.isr_amount_retained' => ['nullable', 'numeric', 'min:0'],
+            'lines.*.itbis_amount_retained' => ['required_with:lines.*.retention_type', 'numeric', 'min:0'],
+            'lines.*.isr_amount_retained' => ['required_with:lines.*.retention_type', 'numeric', 'min:0'],
 
             'lines.*.total_discounts' => ['nullable', 'numeric', 'min:0'],
             'lines.*.discounts_table' => ['nullable', 'array'],

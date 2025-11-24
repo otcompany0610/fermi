@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Invoice\SearchInvoicesRequest;
-use App\Http\Requests\Invoice\StoreInvoiceRequest;
 use App\Http\Requests\Invoice\UpdateInvoiceRequest;
 use App\Http\Resources\Invoice\FileConnectorResource;
 use App\Http\Resources\Invoice\InvoiceResource;
@@ -15,14 +14,13 @@ use Http\Discovery\Exception\NotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
+use Presentation\Http\Requests\Invoice\StoreInvoiceRequest;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use Throwable;
 
 class InvoiceController extends Controller
 {
-    public function __construct(protected InvoiceRepository $repository, protected XmlRepository $xmlRepository)
-    {
-    }
+    public function __construct(protected InvoiceRepository $repository, protected XmlRepository $xmlRepository) {}
 
     /**
      * Display a listing of the resource.

@@ -17,7 +17,7 @@ class Company extends Model implements HasCurrentTenantLabel
     use HasFactory, HasUuids, SoftDeletes;
 
     protected $fillable = [
-        'id', 'name', 'identification', 'corporate_name', 'address',
+        'name', 'identification', 'corporate_name', 'address',
         'dgii_env', 'auto_send_dgii',
     ];
 

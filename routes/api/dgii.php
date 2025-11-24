@@ -11,6 +11,6 @@ Route::middleware(EnsureTenantIsValid::class)
         Route::post('fe/autenticacion/api/ValidacionCertificado', [CertificationController::class, 'validateAuthSeed']);
         Route::post('fe/autenticacion/api/validacionCertificado', [CertificationController::class, 'validateAuthSeed']);
         Route::post('fe/autenticacion/api/validacioncertificado', [CertificationController::class, 'validateAuthSeed']);
-        Route::post('fe/recepcion/api/ecf', [CertificationController::class, 'validateECF']);
+                Route::post('fe/recepcion/api/ecf', [CertificationController::class, 'validateECF']);
         Route::post('fe/aprobacioncomercial/api/ecf', [CertificationController::class, 'validateARECF']);
     });
