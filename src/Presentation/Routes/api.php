@@ -13,7 +13,7 @@ use Presentation\Http\Controllers\CreateSenderInvoiceController;
 //        Route::post('invoices', [DgiiInvoiceController::class, 'store'])->middleware('throttle:100,1');
 //    });
 
-//Route::middleware(EnsureTenantIsValid::class)
+// Route::middleware(EnsureTenantIsValid::class)
 //    ->prefix('company/{tenant}')
 //    ->group(function () {
 //        Route::post('fe/recepcion/api/ecf', CreateSenderInvoiceController::class);

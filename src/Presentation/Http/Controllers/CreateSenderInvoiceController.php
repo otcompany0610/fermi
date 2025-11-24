@@ -35,6 +35,6 @@ class CreateSenderInvoiceController extends Controller
         $invoice = $this->invoiceAssembler->fromSignedXml($xmlContent);
         $signedXml = $this->signedXmlAssembler->fromSignedXml($xmlContent, $tenant, $filename);
 
-        dd($sender, $buyer, $invoice,$signedXml);
+        dd($sender, $buyer, $invoice, $signedXml);
     }
 }

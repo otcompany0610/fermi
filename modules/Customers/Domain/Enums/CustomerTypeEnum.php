@@ -1,6 +1,6 @@
 <?php
 
-namespace Domain\Enums;
+namespace Modules\Customers\Domain\Enums;
 
 enum CustomerTypeEnum: int
 {

@@ -11,15 +11,15 @@ class InvoiceArrayMapper
 {
     public function map(Invoice|Model $invoice, ?array $requestData = []): array
     {
-        $totalAmountTaxed1 = !isset($requestData['total_amount_taxed_1']) ? $invoice?->total_amount_taxed1 : $requestData['total_amount_taxed_1'];
-        $totalAmountTaxed2 = !isset($requestData['total_amount_taxed_2']) ? $invoice?->total_amount_taxed2 : $requestData['total_amount_taxed_2'];
-        $totalAmountTaxed3 = !isset($requestData['total_amount_taxed_3']) ? $invoice?->total_amount_taxed3 : $requestData['total_amount_taxed_3'];
+        $totalAmountTaxed1 = ! isset($requestData['total_amount_taxed_1']) ? $invoice?->total_amount_taxed1 : $requestData['total_amount_taxed_1'];
+        $totalAmountTaxed2 = ! isset($requestData['total_amount_taxed_2']) ? $invoice?->total_amount_taxed2 : $requestData['total_amount_taxed_2'];
+        $totalAmountTaxed3 = ! isset($requestData['total_amount_taxed_3']) ? $invoice?->total_amount_taxed3 : $requestData['total_amount_taxed_3'];
 
-        $totalTaxes1 = !isset($requestData['total_taxes_1']) ? $invoice?->total_taxes1 : $requestData['total_taxes_1'];
-        $totalTaxes2 = !isset($requestData['total_taxes_2']) ? $invoice?->total_taxes2 : $requestData['total_taxes_2'];
-        $totalTaxes3 = !isset($requestData['total_taxes_3']) ? 0 : $requestData['total_taxes_3'];
+        $totalTaxes1 = ! isset($requestData['total_taxes_1']) ? $invoice?->total_taxes1 : $requestData['total_taxes_1'];
+        $totalTaxes2 = ! isset($requestData['total_taxes_2']) ? $invoice?->total_taxes2 : $requestData['total_taxes_2'];
+        $totalTaxes3 = ! isset($requestData['total_taxes_3']) ? 0 : $requestData['total_taxes_3'];
 
-        $totalExempt = !isset($requestData['total_exempt']) ? $invoice?->total_exempt : $requestData['total_exempt'];
+        $totalExempt = ! isset($requestData['total_exempt']) ? $invoice?->total_exempt : $requestData['total_exempt'];
 
         $data = [
             'IdDoc' => [
@@ -48,7 +48,7 @@ class InvoiceArrayMapper
             $data['IdDoc']['IndicadorMontoGravado'] = '0';
         }
 
-        if (!empty($invoice?->payment_deadline)) {
+        if (! empty($invoice?->payment_deadline)) {
             $data['IdDoc']['FechaLimitePago'] = date('d-m-Y', strtotime($invoice?->payment_deadline));
         }
 
@@ -81,31 +81,31 @@ class InvoiceArrayMapper
             $data['Totales']['MontoGravadoTotal'] = number_format($requestData['total_amount_taxed'], 2, '.', '');
         }
 
-        if (!empty($totalAmountTaxed1)) {
+        if (! empty($totalAmountTaxed1)) {
             $data['Totales']['MontoGravadoI1'] = number_format($totalAmountTaxed1, 2, '.', '');
         }
 
-        if (!empty($totalAmountTaxed2)) {
+        if (! empty($totalAmountTaxed2)) {
             $data['Totales']['MontoGravadoI2'] = number_format($totalAmountTaxed2, 2, '.', '');
         }
 
-        if (!empty($totalAmountTaxed3)) {
+        if (! empty($totalAmountTaxed3)) {
             $data['Totales']['MontoGravadoI3'] = number_format($totalAmountTaxed3, 2, '.', '');
         }
 
-        if (!empty($totalExempt)) {
+        if (! empty($totalExempt)) {
             $data['Totales']['MontoExento'] = number_format($totalExempt, 2, '.', '');
         }
 
-        if (!empty($totalTaxes1)) {
+        if (! empty($totalTaxes1)) {
             $data['Totales']['ITBIS1'] = 18;
         }
 
-        if (!empty($totalTaxes2)) {
+        if (! empty($totalTaxes2)) {
             $data['Totales']['ITBIS2'] = 16;
         }
 
-        if (!empty($totalAmountTaxed3)) {
+        if (! empty($totalAmountTaxed3)) {
             $data['Totales']['ITBIS3'] = 0;
         }
 
@@ -113,27 +113,27 @@ class InvoiceArrayMapper
             $data['Totales']['TotalITBIS'] = $requestData['total_taxes'];
         }
 
-        if (!empty($totalTaxes1)) {
+        if (! empty($totalTaxes1)) {
             $data['Totales']['TotalITBIS1'] = number_format($totalTaxes1, 2, '.', '');
         }
 
-        if (!empty($totalTaxes2)) {
+        if (! empty($totalTaxes2)) {
             $data['Totales']['TotalITBIS2'] = number_format($totalTaxes2, 2, '.', '');
         }
 
-        if (!empty($totalAmountTaxed3)) {
-            $data['Totales']['TotalITBIS3'] = "0.00";
+        if (! empty($totalAmountTaxed3)) {
+            $data['Totales']['TotalITBIS3'] = '0.00';
         }
 
         if ($invoice?->type == InvoiceType::electronicPurchases) {
             $data['Totales']['TotalITBISRetenido'] = 0;
         }
 
-        if (!empty($invoice?->total_itbis_retained)) {
+        if (! empty($invoice?->total_itbis_retained)) {
             $data['Totales']['TotalITBISRetenido'] = $invoice?->total_itbis_retained;
         }
 
-        if (!empty($invoice?->total_isr_retained)) {
+        if (! empty($invoice?->total_isr_retained)) {
             $data['Totales']['TotalISRRetencion'] = $invoice?->total_isr_retained;
         }
 
@@ -161,7 +161,7 @@ class InvoiceArrayMapper
                 $item['IndicadorFacturacion'] = TaxType::itbis0?->value;
             }
 
-            if (!empty($line?->retention_type)) {
+            if (! empty($line?->retention_type)) {
                 $item['Retencion'] = [
                     'IndicadorAgenteRetencionoPercepcion' => $line?->retention_type?->value,
                 ];
@@ -170,16 +170,16 @@ class InvoiceArrayMapper
                     $item['Retencion']['MontoITBISRetenido'] = 0;
                 }
 
-                if (!empty($line?->itbis_amount_retained)) {
+                if (! empty($line?->itbis_amount_retained)) {
                     $item['Retencion']['MontoITBISRetenido'] = $line?->itbis_amount_retained;
                 }
 
-                if (!empty($line?->isr_amount_retained)) {
+                if (! empty($line?->isr_amount_retained)) {
                     $item['Retencion']['MontoISRRetenido'] = $line?->isr_amount_retained;
                 }
             }
 
-            if (!empty($line?->total_discounts) and !empty($line?->discounts_table)) {
+            if (! empty($line?->total_discounts) and ! empty($line?->discounts_table)) {
                 $item['DescuentoMonto'] = $line?->total_discounts;
                 $item['TablaSubDescuento'] = [];
                 foreach ($line?->discounts_table as $discount) {
@@ -190,7 +190,7 @@ class InvoiceArrayMapper
                 }
             }
 
-            if (!empty($line?->total_surcharges) and !empty($line?->surcharges_table)) {
+            if (! empty($line?->total_surcharges) and ! empty($line?->surcharges_table)) {
                 $item['RecargoMonto'] = $line?->total_surcharges;
                 $item['TablaSubRecargo'] = [];
                 foreach ($line?->surcharges_table as $surcharge) {
@@ -204,7 +204,7 @@ class InvoiceArrayMapper
             $data['DetallesItems'][] = $item;
         }
 
-        if (!empty($invoice?->modification_code)) {
+        if (! empty($invoice?->modification_code)) {
             $data['InformacionReferencia'] = [
                 'NCFModificado' => $invoice?->modified_sequence_number,
                 'FechaNCFModificado' => date('d-m-Y', strtotime($invoice?->modified_date_release)),

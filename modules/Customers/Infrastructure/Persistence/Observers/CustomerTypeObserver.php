@@ -1,9 +1,9 @@
 <?php
 
-namespace Infrastructure\Persistence\Observers;
+namespace Modules\Customers\Infrastructure\Persistence\Observers;
 
 use App\Observers\BaseObserver;
-use Infrastructure\Persistence\Models\CustomerType;
+use Modules\Customers\Infrastructure\Persistence\Models\CustomerType;
 
 class CustomerTypeObserver extends BaseObserver
 {

@@ -15,6 +15,12 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RoleSeeder::class,
             AdminUserSeeder::class,
+
+
+            /**
+             * Modules Seeders
+             */
+            \Modules\Customers\Infrastructure\Persistence\Seeders\DatabaseSeeder::class,
         ]);
     }
 }

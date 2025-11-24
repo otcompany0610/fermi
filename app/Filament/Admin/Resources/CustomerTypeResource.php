@@ -3,8 +3,6 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\CustomerTypeResource\Pages;
-use App\Filament\Admin\Resources\CustomerTypeResource\RelationManagers;
-use Infrastructure\Persistence\Models\CustomerType;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -12,6 +10,7 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Modules\Customers\Infrastructure\Persistence\Models\CustomerType;
 
 class CustomerTypeResource extends Resource
 {

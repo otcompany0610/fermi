@@ -1,10 +1,10 @@
 <?php
 
-namespace Infrastructure\Persistence\Seeders;
+namespace Modules\Customers\Infrastructure\Persistence\Seeders;
 
-use Domain\Enums\CustomerTypeEnum;
 use Illuminate\Database\Seeder;
-use Infrastructure\Persistence\Models\CustomerType;
+use Modules\Customers\Domain\Enums\CustomerTypeEnum;
+use Modules\Customers\Infrastructure\Persistence\Models\CustomerType;
 
 class CustomerTypeSeeder extends Seeder
 {

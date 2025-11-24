@@ -6,5 +6,9 @@ return [
     App\Providers\Filament\CompanyPanelProvider::class,
     App\Providers\PassportServiceProvider::class,
 
+    /**
+     * Modules
+     */
+    \Modules\Customers\Infrastructure\Providers\AppServiceProvider::class,
     \Infrastructure\Providers\AppServiceProvider::class,
 ];

@@ -1,10 +1,10 @@
 <?php
 
-namespace Infrastructure\Persistence\Models;
+namespace Modules\Customers\Infrastructure\Persistence\Models;
 
 use App\Models\BaseModel;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
-use Infrastructure\Persistence\Observers\CustomerTypeObserver;
+use Modules\Customers\Infrastructure\Persistence\Observers\CustomerTypeObserver;
 
 #[ObservedBy([CustomerTypeObserver::class])]
 class CustomerType extends BaseModel
