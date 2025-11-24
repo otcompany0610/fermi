@@ -15,11 +15,10 @@ class CustomerService implements CustomerInterface
      * Create a new class instance.
      */
     public function __construct(
-        protected CreateCustomerUseCase      $createCustomerUseCase,
+        protected CreateCustomerUseCase $createCustomerUseCase,
         protected CreateSenderFromXmlUseCase $createSenderFromXmlUseCase,
         protected CreateBuyerFromXmlUseCase $createBuyerFromXmlUseCase,
-    )
-    {
+    ) {
         //
     }
 

@@ -9,6 +9,7 @@ class AppServiceProvider extends ServiceProvider
     protected array $providers = [
         RepositoryServiceProvider::class,
         RouteServiceProvider::class,
+        ContractServiceProvider::class,
     ];
 
     /**

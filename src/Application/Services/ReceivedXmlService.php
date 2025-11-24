@@ -2,12 +2,13 @@
 
 namespace Application\Services;
 
+use Application\Contracts\ReceivedXmlInterface;
 use Application\DTOs\CreateReceivedXmlDTO;
 use Application\UseCases\CreateReceivedXmlFromXmlUseCase;
 use Application\UseCases\CreateReceivedXmlUseCase;
 use Domain\Entities\ReceivedXmlEntity;
 
-class ReceivedXmlService
+class ReceivedXmlService implements ReceivedXmlInterface
 {
     /**
      * Create a new class instance.
@@ -15,8 +16,7 @@ class ReceivedXmlService
     public function __construct(
         protected CreateReceivedXmlUseCase $createReceivedXmlUseCase,
         protected CreateReceivedXmlFromXmlUseCase $createReceivedXmlFromXmlUseCase,
-    )
-    {
+    ) {
         //
     }
 
@@ -25,8 +25,8 @@ class ReceivedXmlService
         return $this->createReceivedXmlUseCase->handle($dto);
     }
 
-    public function createReceivedXmlFromXml(string $xmlContent,string $tenant, string $filename): ReceivedXmlEntity
+    public function createReceivedXmlFromXml(string $xmlContent, string $tenant, string $filename): ReceivedXmlEntity
     {
-        return $this->createReceivedXmlFromXmlUseCase->handle( $xmlContent, $tenant,  $filename);
+        return $this->createReceivedXmlFromXmlUseCase->handle($xmlContent, $tenant, $filename);
     }
 }

@@ -5,7 +5,6 @@ namespace Modules\Customers\Application\UseCases;
 use Modules\Customers\Application\DTOs\CreateCustomerUseCaseDTO;
 use Modules\Customers\Domain\Entities\CustomerEntity;
 use Modules\Xml\Application\Contracts\SimpleXmlInterface;
-use Modules\Xml\Infrastructure\Adapters\SimpleXmlAdapter;
 
 class CreateBuyerFromXmlUseCase
 {
@@ -14,9 +13,8 @@ class CreateBuyerFromXmlUseCase
      */
     public function __construct(
         protected SimpleXmlInterface $simpleXmlInterface,
-        protected CreateCustomerUseCase  $createCustomerUseCase
-    )
-    {
+        protected CreateCustomerUseCase $createCustomerUseCase
+    ) {
         //
     }
 
