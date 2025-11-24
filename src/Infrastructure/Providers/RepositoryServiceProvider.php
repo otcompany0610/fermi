@@ -2,14 +2,14 @@
 
 namespace Infrastructure\Providers;
 
-use Domain\Repositories\ReceivedXmlRepositoryInterface;
 use Illuminate\Support\ServiceProvider;
-use Infrastructure\Persistence\Repositories\ReceivedXmlRepository;
+use Modules\ReceivedXml\Domain\Repositories\ReceivedXmlRepositoryInterface;
+use Modules\ReceivedXml\Infrastructure\Persistence\Repositories\ReceivedXmlRepository;
 
 class RepositoryServiceProvider extends ServiceProvider
 {
     protected array $repositories = [
-        ReceivedXmlRepositoryInterface::class => ReceivedXmlRepository::class,
+        //
     ];
 
     /**

@@ -11,5 +11,4 @@ return [
      */
     \Modules\Xml\Infrastructure\Providers\AppServiceProvider::class,
     \Modules\Customers\Infrastructure\Providers\AppServiceProvider::class,
-    \Infrastructure\Providers\AppServiceProvider::class,
 ];

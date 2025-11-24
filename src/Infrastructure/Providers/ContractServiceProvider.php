@@ -2,14 +2,12 @@
 
 namespace Infrastructure\Providers;
 
-use Application\Contracts\ReceivedXmlInterface;
-use Application\Services\ReceivedXmlService;
 use Illuminate\Support\ServiceProvider;
 
 class ContractServiceProvider extends ServiceProvider
 {
     protected array $contracts = [
-        ReceivedXmlInterface::class => ReceivedXmlService::class,
+        //
     ];
 
     /**

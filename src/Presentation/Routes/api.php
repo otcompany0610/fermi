@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureTenantIsValid;
-use Presentation\Http\Controllers\CreateSenderInvoiceController;
+use Modules\ReceivedXml\Presentation\Http\Controllers\CreateReceivedXmlController;
 
 // Route::middleware([
 //    EnsureTenantIsValid::class,
@@ -12,9 +12,3 @@ use Presentation\Http\Controllers\CreateSenderInvoiceController;
 //    ->group(function () {
 //        Route::post('invoices', [DgiiInvoiceController::class, 'store'])->middleware('throttle:100,1');
 //    });
-
-Route::middleware(EnsureTenantIsValid::class)
-    ->prefix('company/{tenant}')
-    ->group(function () {
-        Route::post('fe/recepcion/api/ecf', CreateSenderInvoiceController::class);
-    });

@@ -6,7 +6,7 @@ use Application\Assemblers\RfceXmlAssembler;
 use Application\DTOs\CertP12DTO;
 use Application\DTOs\InvoiceDTO;
 use Application\DTOs\SenderDTO;
-use Infrastructure\Adapters\XmlDsigAdapter;
+use Modules\Xml\Infrastructure\Adapters\XmlDsigAdapter;
 
 class SignRfceXmlUseCase
 {
