@@ -132,6 +132,11 @@ class SimpleXmlAdapter
         return null;
     }
 
+    public function getBuyerIsForeigner():bool
+    {
+        return ! empty($this->signedXml->Encabezado->Comprador->IdentificadorExtranjero);
+    }
+
     public function getReleaseDate(): ?string
     {
         if (! empty($this->signedXml->Encabezado->Emisor->FechaEmision)) {
@@ -398,6 +403,42 @@ class SimpleXmlAdapter
     {
         if (! empty($line->Item->Retencion->MontoISRRetenido)) {
             return (string) $line->Item->Retencion->MontoISRRetenido;
+        }
+
+        return null;
+    }
+
+    public function getLineTotalDiscount(SimpleXMLElement $line): ?string
+    {
+        if (! empty($line->Item->DescuentoMonto)) {
+            return (string) $line->Item->DescuentoMonto;
+        }
+
+        return null;
+    }
+
+    public function getLineTotalSurcharge(SimpleXMLElement $line): ?string
+    {
+        if (! empty($line->Item->RecargoMonto)) {
+            return (string) $line->Item->RecargoMonto;
+        }
+
+        return null;
+    }
+
+    public function getLineDiscountCollection(SimpleXMLElement $line): ?SimpleXMLElement
+    {
+        if (! empty($line->Item->TablaSubDescuento)) {
+            return $line->Item->TablaSubDescuento;
+        }
+
+        return null;
+    }
+
+    public function getLineSurchargeCollection(SimpleXMLElement $line): ?SimpleXMLElement
+    {
+        if (! empty($line->Item->TablaSubRecargo)) {
+            return $line->Item->TablaSubRecargo;
         }
 
         return null;

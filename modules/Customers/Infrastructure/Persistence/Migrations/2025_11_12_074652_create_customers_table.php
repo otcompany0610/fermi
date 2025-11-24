@@ -22,9 +22,10 @@ return new class extends Migration
 
             $table->foreignId('customer_type_id')->constrained('customer_types');
 
-            $table->string('corporate_name');
-            $table->string('identification');
+            $table->string('name');
+            $table->string('identification')->unique();
             $table->string('address')->nullable();
+            $table->boolean('is_foreign')->default(false);
         });
     }
 

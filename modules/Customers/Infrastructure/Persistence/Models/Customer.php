@@ -11,7 +11,8 @@ use Modules\Customers\Infrastructure\Persistence\Observers\CustomerObserver;
 class Customer extends BaseModel
 {
     protected $fillable = [
-        'identification', 'corporate_name', 'address', 'customer_type_id',
+        'identification', 'name', 'address',
+        'is_foreign', 'customer_type_id',
         'created_by', 'updated_by', 'deleted_by',
     ];
 

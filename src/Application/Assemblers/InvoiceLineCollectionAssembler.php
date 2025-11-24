@@ -77,25 +77,33 @@ class InvoiceLineCollectionAssembler
         $lines = new InvoiceLineCollection;
 
         foreach ($simpleXmlAdapter->getLines() as $line) {
-            //            $discounts = new DiscountCollection;
-            //
-            //            foreach ($line['discounts_table'] ?? [] as $discount) {
-            //                $discounts->add(
-            //                    new DiscountDTO(
-            //                        $discount['amount'],
-            //                    )
-            //                );
-            //            }
-            //
-            //            $surcharges = new SurchargeDTOCollection;
-            //
-            //            foreach ($line['surcharges_table'] ?? [] as $surcharge) {
-            //                $surcharges->add(
-            //                    new SurchargeDTO(
-            //                        $surcharge['amount'],
-            //                    )
-            //                );
-            //            }
+            $discounts = new DiscountCollection;
+            $discountTable = $simpleXmlAdapter->getLineDiscountCollection($line);
+            if ($discountTable) {
+                foreach ($discountTable->SubDescuento as $discount) {
+                    $discounts->add(
+                        new DiscountDTO(
+                            (string) $discount->TipoSubDescuento,
+                            (string) $discount->SubDescuentoPorcentaje,
+                            (string) $discount->MontoSubDescuento,
+                        )
+                    );
+                }
+            }
+
+            $surcharges = new SurchargeDTOCollection;
+            $surchargeTable = $simpleXmlAdapter->getLineSurchargeCollection($line);
+            if ($surchargeTable) {
+                foreach ($surchargeTable->SubDescuento as $surcharge) {
+                    $surcharges->add(
+                        new SurchargeDTO(
+                            (string) $surcharge->TipoSubRecargo,
+                            (string) $surcharge->SubRecargoPorcentaje,
+                            (string) $surcharge->MontoSubRecargo,
+                        )
+                    );
+                }
+            }
 
             $lines->add(
                 new InvoiceLineDTO(
@@ -109,6 +117,12 @@ class InvoiceLineCollectionAssembler
                     $simpleXmlAdapter->getLineRetentionType($line),
                     $simpleXmlAdapter->getLineItbisAmountRetained($line),
                     $simpleXmlAdapter->getLineIsrAmountRetained($line),
+
+                    $simpleXmlAdapter->getLineTotalDiscount($line),
+                    $discounts,
+
+                    $simpleXmlAdapter->getLineTotalSurcharge($line),
+                    $surcharges
                 )
             );
         }

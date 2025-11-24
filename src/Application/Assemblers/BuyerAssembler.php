@@ -22,7 +22,8 @@ class BuyerAssembler
         return new BuyerDTO(
             $this->simpleXmlAdapter->getBuyerIdentification(),
             $this->simpleXmlAdapter->getBuyerCorporateName(),
-            $this->simpleXmlAdapter->getBuyerAddress()
+            $this->simpleXmlAdapter->getBuyerAddress(),
+            $this->simpleXmlAdapter->getBuyerIsForeigner(),
         );
     }
 }

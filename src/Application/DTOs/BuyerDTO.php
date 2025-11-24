@@ -11,6 +11,7 @@ readonly class BuyerDTO
         public string $identification,
         public string $corporateName,
         public ?string $address = null,
+        public bool $isForeigner = false,
     ) {
         //
     }
