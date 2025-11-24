@@ -3,7 +3,6 @@
 namespace Infrastructure\Persistence\Seeders;
 
 use Illuminate\Database\Seeder;
-use Modules\Customers\Infrastructure\Persistence\Seeders\CustomerTypeSeeder;
 
 class DatabaseSeeder extends Seeder
 {

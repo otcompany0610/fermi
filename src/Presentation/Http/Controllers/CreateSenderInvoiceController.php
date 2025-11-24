@@ -25,6 +25,10 @@ class CreateSenderInvoiceController extends Controller
      */
     public function __invoke(Request $request, string $tenant)
     {
+        $request->validate([
+            'xml' => 'required', 'file', 'mimes:xml',
+        ]);
+
         $file = $request->file('xml');
 
         $filename = $file->getClientOriginalName();

@@ -168,10 +168,73 @@ class SimpleXmlAdapter
         return null;
     }
 
+    public function getTotalAmountTaxed1(): ?string
+    {
+        if (! empty($this->signedXml->Encabezado->Totales->MontoGravadoI1)) {
+            return (string) $this->signedXml->Encabezado->Totales->MontoGravadoI1;
+        }
+
+        return null;
+    }
+
+    public function getTotalAmountTaxed2(): ?string
+    {
+        if (! empty($this->signedXml->Encabezado->Totales->MontoGravadoI2)) {
+            return (string) $this->signedXml->Encabezado->Totales->MontoGravadoI2;
+        }
+
+        return null;
+    }
+
+    public function getTotalAmountTaxed3(): ?string
+    {
+        if (! empty($this->signedXml->Encabezado->Totales->MontoGravadoI3)) {
+            return (string) $this->signedXml->Encabezado->Totales->MontoGravadoI3;
+        }
+
+        return null;
+    }
+
     public function getTotalTaxes(): ?string
     {
         if (! empty($this->signedXml->Encabezado->Totales->TotalITBIS)) {
             return (string) $this->signedXml->Encabezado->Totales->TotalITBIS;
+        }
+
+        return null;
+    }
+
+    public function getTotalTaxes1(): ?string
+    {
+        if (! empty($this->signedXml->Encabezado->Totales->TotalITBIS1)) {
+            return (string) $this->signedXml->Encabezado->Totales->TotalITBIS1;
+        }
+
+        return null;
+    }
+
+    public function getTotalTaxes2(): ?string
+    {
+        if (! empty($this->signedXml->Encabezado->Totales->TotalITBIS2)) {
+            return (string) $this->signedXml->Encabezado->Totales->TotalITBIS2;
+        }
+
+        return null;
+    }
+
+    public function getTotalTaxes3(): ?string
+    {
+        if (! empty($this->signedXml->Encabezado->Totales->TotalITBIS3)) {
+            return (string) $this->signedXml->Encabezado->Totales->TotalITBIS3;
+        }
+
+        return null;
+    }
+
+    public function getTotalExempt(): ?string
+    {
+        if (! empty($this->signedXml->Encabezado->Totales->MontoExento)) {
+            return (string) $this->signedXml->Encabezado->Totales->MontoExento;
         }
 
         return null;

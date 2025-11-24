@@ -59,7 +59,19 @@ class InvoiceAssembler
             $this->simpleXmlAdapter->getPaymentType(),
 
             $this->simpleXmlAdapter->getTotalAmountTaxed(),
+
+            $this->simpleXmlAdapter->getTotalAmountTaxed1(),
+            $this->simpleXmlAdapter->getTotalAmountTaxed2(),
+            $this->simpleXmlAdapter->getTotalAmountTaxed3(),
+
             $this->simpleXmlAdapter->getTotalTaxes(),
+
+            $this->simpleXmlAdapter->getTotalTaxes1(),
+            $this->simpleXmlAdapter->getTotalTaxes2(),
+            $this->simpleXmlAdapter->getTotalTaxes3(),
+
+            $this->simpleXmlAdapter->getTotalExempt(),
+
             $this->simpleXmlAdapter->getTotalAmount(),
 
             $this->invoiceLineCollectionAssembler->fromSignedXml($signedXml, $this->simpleXmlAdapter),
