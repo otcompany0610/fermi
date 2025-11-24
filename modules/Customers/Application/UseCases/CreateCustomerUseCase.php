@@ -17,15 +17,17 @@ class CreateCustomerUseCase
         //
     }
 
-    public function handle(CreateCustomerUseCaseDTO $dto)
+    public function handle(CreateCustomerUseCaseDTO $dto): CustomerEntity
     {
-        return $this->customerRepository->create(new CustomerEntity(
-            null,
-            $dto->identification,
-            $dto->name,
-            $dto->address,
-            CustomerTypeEnum::from($dto->type),
-            $dto->isForeigner,
-        ));
+        return $this->customerRepository->create(
+            new CustomerEntity(
+                null,
+                $dto->identification,
+                $dto->name,
+                $dto->address,
+                CustomerTypeEnum::from($dto->type),
+                $dto->isForeigner,
+            )
+        );
     }
 }

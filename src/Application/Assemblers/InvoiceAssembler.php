@@ -3,7 +3,7 @@
 namespace Application\Assemblers;
 
 use Application\DTOs\InvoiceDTO;
-use Infrastructure\Adapters\SimpleXmlAdapter;
+use Modules\Xml\Infrastructure\Adapters\SimpleXmlAdapter;
 use Presentation\Http\Requests\Invoice\StoreInvoiceRequest;
 
 class InvoiceAssembler

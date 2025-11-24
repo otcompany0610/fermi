@@ -5,20 +5,22 @@ namespace Presentation\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Application\Assemblers\BuyerAssembler;
 use Application\Assemblers\InvoiceAssembler;
-use Application\Assemblers\SenderAssembler;
 use Application\Assemblers\SignedXmlAssembler;
+use Application\DTOs\CreateReceivedXmlDTO;
+use Application\Services\ReceivedXmlService;
 use Illuminate\Http\Request;
+use Modules\Customers\Application\Contracts\CustomerInterface;
 use Modules\Customers\Application\DTOs\CreateCustomerUseCaseDTO;
 use Modules\Customers\Application\Services\CustomerService;
+use Modules\Customers\Application\UseCases\CreateSenderFromXmlUseCase;
 
 class CreateSenderInvoiceController extends Controller
 {
     public function __construct(
-        protected CustomerService    $customerService,
-        protected SenderAssembler    $senderAssembler,
-        protected BuyerAssembler     $buyerAssembler,
-        protected InvoiceAssembler   $invoiceAssembler,
-        protected SignedXmlAssembler $signedXmlAssembler,
+        protected ReceivedXmlService         $receivedXmlService,
+
+        protected InvoiceAssembler           $invoiceAssembler,
+        protected SignedXmlAssembler         $signedXmlAssembler,
     )
     {
         //
@@ -35,33 +37,11 @@ class CreateSenderInvoiceController extends Controller
 
         $file = $request->file('xml');
 
-        $filename = $file->getClientOriginalName();
         $xmlContent = $file->getContent();
+        $filename = $file->getClientOriginalName();
 
-        $sender = $this->senderAssembler->fromSignedXml($xmlContent);
-        $this->customerService->createCustomer(
-            new CreateCustomerUseCaseDTO(
-                $sender->identification,
-                $sender->corporateName,
-                1,
-                $sender->address,
-            )
-        );
+        $receivedXml = $this->receivedXmlService->createReceivedXmlFromXml( $xmlContent, $tenant, $filename);
 
-        $buyer = $this->buyerAssembler->fromSignedXml($xmlContent);
-        $this->customerService->createCustomer(
-            new CreateCustomerUseCaseDTO(
-                $buyer->identification,
-                $buyer->corporateName,
-                2,
-                $buyer->address,
-                $buyer->isForeigner,
-            )
-        );
-
-        $invoice = $this->invoiceAssembler->fromSignedXml($xmlContent);
-        $signedXml = $this->signedXmlAssembler->fromSignedXml($xmlContent, $tenant, $filename);
-
-        dd($sender, $buyer, $invoice, $signedXml);
+        dd($receivedXml);
     }
 }

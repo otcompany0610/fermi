@@ -3,8 +3,7 @@
 namespace Application\Assemblers;
 
 use Application\DTOs\SignedXmlDTO;
-use Illuminate\Support\Str;
-use Infrastructure\Adapters\SimpleXmlAdapter;
+use Modules\Xml\Infrastructure\Adapters\SimpleXmlAdapter;
 
 class SignedXmlAssembler
 {
@@ -17,16 +16,13 @@ class SignedXmlAssembler
         //
     }
 
-    public function fromSignedXml(string $signedXml, string $companyId, ?string $filename = null): SignedXmlDTO
+    public function fromSignedXml(string $signedXml): SignedXmlDTO
     {
         $this->simpleXmlAdapter->loadData($signedXml);
 
-        $xmlPath = 'companies/'.$companyId.'/xmls/'.Str::uuid().'/'.$filename.'.xml';
-        \Storage::put($xmlPath, $signedXml);
-
         return new SignedXmlDTO(
             $signedXml,
-            $xmlPath,
+            $this->simpleXmlAdapter->getSecurityCode(),
             $this->simpleXmlAdapter->getSecurityCode(),
             $this->simpleXmlAdapter->getSignatureDate(),
         );
