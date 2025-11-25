@@ -6,7 +6,7 @@ use Application\DTOs\InvoiceDTO;
 use Application\DTOs\SenderDTO;
 use Domain\Enums\InvoiceTypeEnum;
 use Infrastructure\Adapters\DgiiRuleAdapter;
-use Infrastructure\Adapters\SimpleXmlAdapter;
+use Modules\Xml\Infrastructure\Adapters\SimpleXmlAdapter;
 
 class EcfXmlAssembler
 {

@@ -8,8 +8,8 @@ use Application\DTOs\InvoiceDTO;
 use Application\DTOs\SenderDTO;
 use Application\DTOs\SignedXmlDTO;
 use Infrastructure\Adapters\DgiiRuleAdapter;
-use Infrastructure\Adapters\SimpleXmlAdapter;
-use Infrastructure\Adapters\XmlDsigAdapter;
+use Modules\Xml\Infrastructure\Adapters\SimpleXmlAdapter;
+use Modules\Xml\Infrastructure\Adapters\XmlDsigAdapter;
 
 class SignEcfXmlUseCase
 {

@@ -6,8 +6,8 @@ use Application\DTOs\DgiiInvoiceDTO;
 use Application\DTOs\SignedXmlDTO;
 use Domain\Repositories\DgiiInvoiceRepositoryInterface;
 use Infrastructure\Adapters\DgiiRuleAdapter;
-use Infrastructure\Adapters\SimpleXmlAdapter;
 use Infrastructure\Persistence\Models\DgiiInvoice;
+use Modules\Xml\Infrastructure\Adapters\SimpleXmlAdapter;
 
 class CreateDgiiInvoiceUseCase
 {

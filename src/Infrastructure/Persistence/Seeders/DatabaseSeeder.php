@@ -2,8 +2,6 @@
 
 namespace Infrastructure\Persistence\Seeders;
 
-use Database\Seeders\AdminUserSeeder;
-use Database\Seeders\RoleSeeder;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -14,7 +12,6 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            CustomerTypeSeeder::class,
         ]);
     }
 }

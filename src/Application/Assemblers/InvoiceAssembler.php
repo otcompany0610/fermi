@@ -3,8 +3,8 @@
 namespace Application\Assemblers;
 
 use Application\DTOs\InvoiceDTO;
-use Infrastructure\Adapters\SimpleXmlAdapter;
-use Presentation\Http\Requests\Invoice\StoreInvoiceRequest;
+use Modules\SentXml\Presentation\Http\Requests\StoreInvoiceRequest;
+use Modules\Xml\Infrastructure\Adapters\SimpleXmlAdapter;
 
 class InvoiceAssembler
 {
@@ -59,7 +59,19 @@ class InvoiceAssembler
             $this->simpleXmlAdapter->getPaymentType(),
 
             $this->simpleXmlAdapter->getTotalAmountTaxed(),
+
+            $this->simpleXmlAdapter->getTotalAmountTaxed1(),
+            $this->simpleXmlAdapter->getTotalAmountTaxed2(),
+            $this->simpleXmlAdapter->getTotalAmountTaxed3(),
+
             $this->simpleXmlAdapter->getTotalTaxes(),
+
+            $this->simpleXmlAdapter->getTotalTaxes1(),
+            $this->simpleXmlAdapter->getTotalTaxes2(),
+            $this->simpleXmlAdapter->getTotalTaxes3(),
+
+            $this->simpleXmlAdapter->getTotalExempt(),
+
             $this->simpleXmlAdapter->getTotalAmount(),
 
             $this->invoiceLineCollectionAssembler->fromSignedXml($signedXml, $this->simpleXmlAdapter),

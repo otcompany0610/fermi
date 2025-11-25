@@ -15,7 +15,19 @@ readonly class InvoiceDTO
         public string|int $paymentType,
 
         public float $totalAmountTaxed,
+
+        public ?float $totalAmountTaxed1,
+        public ?float $totalAmountTaxed2,
+        public ?float $totalAmountTaxed3,
+
         public float $totalTaxes,
+
+        public ?float $totalTaxes1,
+        public ?float $totalTaxes2,
+        public ?float $totalTaxes3,
+
+        public ?float $totalExempt,
+
         public float $totalAmount,
 
         public InvoiceLineCollection $lines,
