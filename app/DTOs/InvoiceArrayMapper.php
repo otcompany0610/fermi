@@ -74,7 +74,7 @@ class InvoiceArrayMapper
         }
 
         $data['Totales'] = [
-            'MontoTotal' => $requestData['total_amount_taxed'],
+            'MontoTotal' => $requestData['total_amount'],
         ];
 
         if ($totalAmountTaxed1 != null || $totalAmountTaxed2 != null || $totalAmountTaxed3 != null) {

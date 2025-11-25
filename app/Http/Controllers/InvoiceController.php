@@ -6,6 +6,7 @@ use App\Http\Requests\Invoice\SearchInvoicesRequest;
 use App\Http\Requests\Invoice\UpdateInvoiceRequest;
 use App\Http\Resources\Invoice\FileConnectorResource;
 use App\Http\Resources\Invoice\InvoiceResource;
+use App\Imports\InvoiceImport;
 use App\Imports\InvoicesImport;
 use App\Repositories\InvoiceRepository;
 use App\Repositories\XmlRepository;
@@ -127,17 +128,17 @@ class InvoiceController extends Controller
         return new FileConnectorResource($models->last());
     }
 
-    public function import(Request $request, string $tenant)
-    {
-        $file = $request->file('invoices');
-
-        $filename = $file->getClientOriginalName();
-        $path = $file->storeAs('invoices', $filename);
-
-        Excel::import(new InvoicesImport($tenant), Storage::path($path));
-
-        return response()->noContent();
-    }
+//    public function import(Request $request, string $tenant)
+//    {
+//        $file = $request->file('invoices');
+//
+//        $filename = $file->getClientOriginalName();
+//        $path = $file->storeAs('invoices', $filename);
+//
+//        Excel::import(new InvoicesImport($tenant), Storage::path($path));
+//
+//        return response()->noContent();
+//    }
 
     public function invoiceXml(string $tenant, string $id)
     {
@@ -148,5 +149,17 @@ class InvoiceController extends Controller
         return [
             'xml' => base64_encode($xml),
         ];
+    }
+
+    public function import(Request $request, string $tenant)
+    {
+        $file = $request->file('invoices');
+
+        $filename = $file->getClientOriginalName();
+        $path = $file->storeAs('invoices', $filename);
+
+        Excel::import(new InvoiceImport($tenant), Storage::path($path));
+
+        return response()->noContent();
     }
 }
