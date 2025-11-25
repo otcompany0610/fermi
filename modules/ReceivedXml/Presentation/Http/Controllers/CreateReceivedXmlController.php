@@ -3,13 +3,17 @@
 namespace Modules\ReceivedXml\Presentation\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\Company;
+use DGII\API\DGIIClient;
 use Illuminate\Http\Request;
+use Modules\Dgii\Application\Contracts\DgiiInterface;
 use Modules\ReceivedXml\Application\Contracts\ReceivedXmlInterface;
 
 class CreateReceivedXmlController extends Controller
 {
     public function __construct(
         protected ReceivedXmlInterface $receivedXmlInterface,
+        protected DgiiInterface $dgiiInterface,
     ) {
         //
     }
@@ -30,6 +34,11 @@ class CreateReceivedXmlController extends Controller
 
         $receivedXml = $this->receivedXmlInterface->createReceivedXmlFromXml($xmlContent, $tenant, $filename);
 
-        dd($receivedXml);
+        $company = Company::findOrFail($tenant);
+
+        $token = $request->bearerToken();
+        $response = $this->dgiiInterface->sendEcf($company->dgii_env, $token, $receivedXml->xmlPath);
+
+        dd($response);
     }
 }
