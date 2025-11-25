@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CancelSequenceNumberController;
 use App\Http\Controllers\CertController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Middleware\EnsureTenantIsValid;
@@ -24,4 +25,6 @@ Route::middleware([
         Route::get('invoices/sequence-number/{sequenceNumber}', [InvoiceController::class, 'searchBySequenceNumber']);
         Route::post('invoices/import', [InvoiceController::class, 'import']);
         Route::get('invoices/{id}/xml', [InvoiceController::class, 'invoiceXml']);
+
+        Route::post('sequence-numbers/cancel', CancelSequenceNumberController::class);
     });

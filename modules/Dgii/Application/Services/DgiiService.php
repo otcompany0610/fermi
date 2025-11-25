@@ -28,7 +28,7 @@ class DgiiService implements DgiiInterface
         //
     }
 
-    public function sendEcf(string $env, string $token, string $xmlPath): EcfResponseDTO
+    public function sendEcf(string $env, string $xmlPath, ?string $token = null): EcfResponseDTO
     {
         return $this->sendEcfUseCase->handle($env, $token, $xmlPath);
     }

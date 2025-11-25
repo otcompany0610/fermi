@@ -36,8 +36,7 @@ class CreateReceivedXmlController extends Controller
 
         $company = Company::findOrFail($tenant);
 
-        $token = $request->bearerToken();
-        $response = $this->dgiiInterface->sendEcf($company->dgii_env, $token, $receivedXml->xmlPath);
+        $response = $this->dgiiInterface->sendEcf($company->dgii_env, $receivedXml->xmlPath,$request->bearerToken());
 
         dd($response);
     }

@@ -35,15 +35,7 @@
     "repositories": [
         {
             "type": "path",
-            "url": "packages/dgii/xml-signer"
-        },
-        {
-            "type": "path",
-            "url": "packages/dgii/api"
-        },
-        {
-            "type": "path",
-            "url": "packages/dgii/xml-manager"
+            "url": "packages/*/*"
         }
     ],
     "autoload": {
