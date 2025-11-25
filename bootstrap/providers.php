@@ -9,8 +9,9 @@ return [
     /**
      * Modules
      */
-    \Modules\Xml\Infrastructure\Providers\AppServiceProvider::class,
-    \Modules\Dgii\Infrastructure\Providers\AppServiceProvider::class,
     \Modules\Customers\Infrastructure\Providers\AppServiceProvider::class,
+    \Modules\Companies\Infrastructure\Providers\AppServiceProvider::class,
     \Modules\ReceivedXml\Infrastructure\Providers\AppServiceProvider::class,
+    \Modules\SentXml\Infrastructure\Providers\AppServiceProvider::class,
+    \Modules\Cancellations\Infrastructure\Providers\AppServiceProvider::class,
 ];

@@ -8,8 +8,8 @@ use Application\Collections\SurchargeDTOCollection;
 use Application\DTOs\DiscountDTO;
 use Application\DTOs\InvoiceLineDTO;
 use Application\DTOs\SurchargeDTO;
+use Modules\SentXml\Presentation\Http\Requests\StoreInvoiceRequest;
 use Modules\Xml\Infrastructure\Adapters\SimpleXmlAdapter;
-use Presentation\Http\Requests\Invoice\StoreInvoiceRequest;
 
 class InvoiceLineCollectionAssembler
 {

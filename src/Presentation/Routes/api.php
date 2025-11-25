@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Middleware\EnsureTenantIsValid;
-use Modules\ReceivedXml\Presentation\Http\Controllers\CreateReceivedXmlController;
 
 // Route::middleware([
 //    EnsureTenantIsValid::class,

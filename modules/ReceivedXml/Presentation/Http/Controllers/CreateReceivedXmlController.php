@@ -4,7 +4,6 @@ namespace Modules\ReceivedXml\Presentation\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Company;
-use DGII\API\DGIIClient;
 use Illuminate\Http\Request;
 use Modules\Dgii\Application\Contracts\DgiiInterface;
 use Modules\ReceivedXml\Application\Contracts\ReceivedXmlInterface;
@@ -36,7 +35,7 @@ class CreateReceivedXmlController extends Controller
 
         $company = Company::findOrFail($tenant);
 
-        $response = $this->dgiiInterface->sendEcf($company->dgii_env, $receivedXml->xmlPath,$request->bearerToken());
+        $response = $this->dgiiInterface->sendEcf($company->dgii_env, $receivedXml->xmlPath, $request->bearerToken());
 
         dd($response);
     }

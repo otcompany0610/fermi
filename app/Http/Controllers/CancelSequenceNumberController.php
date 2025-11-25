@@ -45,7 +45,7 @@ class CancelSequenceNumberController extends Controller
         $cert = app(CertRepository::class)->getCert($tenant);
         $signedXml = DGIISigner::sing($cert->content, $cert->password, $xmlContent);
 
-        $xmlPath = 'companies/' . $tenant . '/xmls/cancellations/' . now()->timestamp . '.xml';
+        $xmlPath = 'companies/'.$tenant.'/xmls/cancellations/'.now()->timestamp.'.xml';
         \Storage::put($xmlPath, $signedXml);
 
         return response()->json(['xml' => $signedXml]);

@@ -3,8 +3,6 @@
 namespace Infrastructure\Providers;
 
 use Illuminate\Support\ServiceProvider;
-use Modules\ReceivedXml\Domain\Repositories\ReceivedXmlRepositoryInterface;
-use Modules\ReceivedXml\Infrastructure\Persistence\Repositories\ReceivedXmlRepository;
 
 class RepositoryServiceProvider extends ServiceProvider
 {

@@ -15,7 +15,6 @@ class RouteServiceProvider extends ServiceProvider
         Route::group([
             'middleware' => 'api',
             'prefix' => 'api',
-            'namespace' => 'Presentation\Http\Controllers',
         ], function () {
             $this->loadRoutesFrom(__DIR__.'/../../Presentation/Routes/api.php');
         });

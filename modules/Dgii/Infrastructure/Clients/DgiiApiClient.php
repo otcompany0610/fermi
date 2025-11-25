@@ -2,7 +2,6 @@
 
 namespace Modules\Dgii\Infrastructure\Clients;
 
-use DGII\API\Env;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
@@ -24,7 +23,7 @@ class DgiiApiClient
      */
     public function fetchAuthSeed(string $env): string
     {
-        $url = config('dgii.domains.ecf') . '/' . $env . '/autenticacion/api/autenticacion/semilla';
+        $url = config('dgii.domains.ecf').'/'.$env.'/autenticacion/api/autenticacion/semilla';
 
         return Http::get($url)
             ->throw()
@@ -37,7 +36,7 @@ class DgiiApiClient
      */
     public function sendAuthSeed(string $env, string $xmlPath): array
     {
-        $url = config('dgii.domains.ecf') . '/' . $env . '/autenticacion/api/autenticacion/validarsemilla';
+        $url = config('dgii.domains.ecf').'/'.$env.'/autenticacion/api/autenticacion/validarsemilla';
 
         $contents = fopen(Storage::path($xmlPath), 'rb');
 
@@ -53,7 +52,7 @@ class DgiiApiClient
      */
     public function sendECF(string $env, string $token, string $xmlPath): array
     {
-        $url = config('dgii.domains.ecf') . '/' . $env . '/recepcion/api/facturaselectronicas';
+        $url = config('dgii.domains.ecf').'/'.$env.'/recepcion/api/facturaselectronicas';
 
         $contents = fopen(Storage::path($xmlPath), 'rb');
 
@@ -70,7 +69,7 @@ class DgiiApiClient
      */
     public function searchByTrackid(string $env, string $token, string $trackId): array
     {
-        $url = config('dgii.domains.ecf') . '/' . $env . '/consultaresultado/api/consultas/estado';
+        $url = config('dgii.domains.ecf').'/'.$env.'/consultaresultado/api/consultas/estado';
 
         return Http::withToken($token)
             ->get($url, ['trackid' => $trackId])
@@ -84,7 +83,7 @@ class DgiiApiClient
      */
     public function searchTrackIdList(string $env, string $token, string $senderIdentification, string $sequenceNumber): array
     {
-        $url = config('dgii.domains.ecf') . '/' . $env . '/consultatrackids/api/trackids/consulta';
+        $url = config('dgii.domains.ecf').'/'.$env.'/consultatrackids/api/trackids/consulta';
 
         return Http::withToken($token)
             ->get($url, [
@@ -126,7 +125,7 @@ class DgiiApiClient
      */
     public function sendRFCE(string $env, string $token, string $xmlPath): array
     {
-        $url = config('dgii.domains.fc') . '/' . $env . '/recepcionfc/api/recepcion/ecf';
+        $url = config('dgii.domains.fc').'/'.$env.'/recepcionfc/api/recepcion/ecf';
 
         $contents = fopen(Storage::path($xmlPath), 'rb');
 
@@ -162,7 +161,7 @@ class DgiiApiClient
      */
     public function sendACECF(string $env, string $token, string $xmlPath): array
     {
-        $url = config('dgii.domains.ecf') . '/' . $env . '/aprobacioncomercial/api/aprobacioncomercial';
+        $url = config('dgii.domains.ecf').'/'.$env.'/aprobacioncomercial/api/aprobacioncomercial';
 
         $contents = fopen(Storage::path($xmlPath), 'rb');
 

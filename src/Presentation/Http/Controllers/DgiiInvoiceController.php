@@ -13,7 +13,7 @@ use Application\DTOs\SignedXmlDTO;
 use Application\UseCases\CreateDgiiInvoiceUseCase;
 use Application\UseCases\SignEcfXmlUseCase;
 use Illuminate\Http\Request;
-use Presentation\Http\Requests\Invoice\StoreInvoiceRequest;
+use Modules\SentXml\Presentation\Http\Requests\StoreInvoiceRequest;
 
 class DgiiInvoiceController extends Controller
 {

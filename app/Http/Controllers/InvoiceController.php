@@ -14,7 +14,7 @@ use Http\Discovery\Exception\NotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
-use Presentation\Http\Requests\Invoice\StoreInvoiceRequest;
+use Modules\SentXml\Presentation\Http\Requests\StoreInvoiceRequest;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use Throwable;
 
