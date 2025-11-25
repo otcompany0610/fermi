@@ -29,7 +29,7 @@ class InvoiceImport implements ToModel, WithHeadingRow
             "company_id" => $this->tenant,
             "sequence_number" => $row['ncf'],
             "date_release" => \Carbon\Carbon::createFromFormat('d/m/Y', $row['fecha'])->format('d-m-Y'),
-            "sequence_due_date" => "31-12-2025",
+            "sequence_due_date" => "31-12-2026",
             "payment_type" => 2,
             "payment_deadline" => \Carbon\Carbon::createFromFormat('d/m/Y', $row['fecha'])->addDays(30)->format('d-m-Y'),
             "buyer_corporate_name" => $row['nombre_cliente'],

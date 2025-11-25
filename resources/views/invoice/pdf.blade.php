@@ -205,19 +205,19 @@
         <tr>
             <td>{{ $line->quantity }}</td>
             <td>{{ $line->name }}</td>
-            <td style="text-align: right;">{{ $line->unit_price }}</td>
-            <td style="text-align: right;">{{ $line->taxes }}</td>
-            <td style="text-align: right; background-color: #e0e0e0;">{{ $line->amount }}</td>
+            <td style="text-align: right;">{{ number_format($line->unit_price,2) }}</td>
+            <td style="text-align: right;">{{ number_format($line->taxes,2) }}</td>
+            <td style="text-align: right; background-color: #e0e0e0;">{{ number_format($line->amount,2) }}</td>
         </tr>
     @endforeach
     <tr>
         <td colspan="3" style="text-align: left;"><b>Subtotal Gravado</b></td>
-        <td style="text-align: right;">{{ $invoice->total_taxes }}</td>
-        <td style="text-align: right; background-color: #e0e0e0;">{{ $invoice->total_amount_taxed }}</td>
+        <td style="text-align: right;">{{ number_format($invoice->total_taxes,2) }}</td>
+        <td style="text-align: right; background-color: #e0e0e0;">{{ number_format($invoice->total_amount_taxed,2) }}</td>
     </tr>
     <tr>
         <td colspan="4" style="text-align: left;"><b>Total</b></td>
-        <td style="text-align: right; background-color: #e0e0e0;">{{ $invoice->total_amount }}</td>
+        <td style="text-align: right; background-color: #e0e0e0;">{{ number_format($invoice->total_amount,2) }}</td>
     </tr>
     </tbody>
 </table>
@@ -225,23 +225,25 @@
 <div class="divider"></div>
 
 
-
 <table width="100%" style="margin-top: 20px;">
+    <tr>
+        <td style="width: 50%; vertical-align: top; text-align: right;">
+            <p style="font-size: 12px;">
+                <b>Observaciones</b><br>
+                {{ $invoice?->observations ?? '' }}
+            </p>
+        </td>
+    </tr>
+
     <tr>
         <td style="width: 50%; vertical-align: top; text-align: left;">
             <div style="text-align: left; margin-top: 20px;">
                 <img src="data:image/png;base64,{{ $qr }}" alt="QR Code">
                 <p style="font-size: 12px; margin-top: 5px;"><b>Código de Seguridad:</b> {{ $invoice?->security_code }}
                 </p>
-                <p style="font-size: 12px; margin-top: 5px;"><b>Fecha de Firma Digital:</b> {{ date('d-m-Y H:i:s',strtotime($invoice?->signature_date)) }}</p>
+                <p style="font-size: 12px; margin-top: 5px;"><b>Fecha de Firma
+                        Digital:</b> {{ date('d-m-Y H:i:s',strtotime($invoice?->signature_date)) }}</p>
             </div>
-        </td>
-
-        <td style="width: 50%; vertical-align: top; text-align: right;">
-            <p style="font-size: 12px;">
-                <b>Observaciones</b><br>
-                {{ $invoice?->observations ?? '' }}
-            </p>
         </td>
     </tr>
 </table>
