@@ -107,14 +107,25 @@ class InvoiceController extends Controller
             ->size(80)
             ->generate($model?->xml->dgii_qr_url));
 
+        $logoBase64 = null;
+
+        if ($model->company->logo) {
+            $path = storage_path('app/private/' . $model->company->logo);
+
+            if (file_exists($path)) {
+                $logoBase64 = base64_encode(file_get_contents($path));
+            }
+        }
+
         $pdf = Pdf::loadView('invoice.pdf', [
             'qr' => $qr,
             'invoice' => $model,
+            'logoBase64' => $logoBase64,
         ]);
 
         $pdf->setPaper('A4');
 
-        return $pdf->download("{$model->sequence_number}.pdf");
+        return $pdf->stream("{$model->sequence_number}.pdf");
     }
 
     public function searchVoxelBySequenceNumber(string $tenant, string $sequenceNumber)

@@ -10,6 +10,8 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Form;
 use Filament\Pages\Tenancy\EditTenantProfile;
+use Filament\Forms\Components\FileUpload;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class EditCompanyProfile extends EditTenantProfile
 {
@@ -22,6 +24,16 @@ class EditCompanyProfile extends EditTenantProfile
     {
         return $form
             ->schema([
+                FileUpload::make('logo')
+                    ->image()
+                    ->disk('local')
+                    ->directory(function () {
+                        return 'companies/' . Filament::getTenant()->id . '/logos';
+                    })
+                    ->getUploadedFileNameForStorageUsing(function (TemporaryUploadedFile $file) {
+                        return (string)str($file->getClientOriginalName())->prepend(date('YmdHis') . '-');
+                    })
+                    ->columnSpanFull(),
                 TextInput::make('name')
                     ->translateLabel()
                     ->required()

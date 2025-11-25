@@ -23,7 +23,7 @@ class InvoiceImport implements ToModel, WithHeadingRow
     public function model(array $row)
     {
         $data = [
-            $row['fecha'],
+            "observations" => $row['observacion'],
             "total_taxes_1" => $row['total_iva'],
             "total_amount_taxed_1" => $row['base'],
             "company_id" => $this->tenant,

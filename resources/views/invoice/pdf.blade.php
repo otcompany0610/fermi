@@ -143,12 +143,15 @@
 <body>
 
 <table class="table">
-    <tr class="spacer-row">
-        <td colspan="2"></td>
-    </tr>
     <tr>
         <td colspan="2" class="company-title">
-            {{ $invoice->company->corporate_name }}
+            @if ($logoBase64)
+                <img src="data:image/jpeg;base64,{{ $logoBase64 }}"
+                     alt="Logo"
+                     style="width: 170px; height:auto;">
+            @else
+                {{ $invoice->company->corporate_name }}
+            @endif
         </td>
     </tr>
     <tr>
@@ -221,13 +224,27 @@
 
 <div class="divider"></div>
 
-<div style="text-align: left; margin-top: 20px;">
-    <img src="data:image/png;base64,{{ $qr }}" alt="QR Code">
-    <p style="font-size: 12px; margin-top: 5px;"><b>Código de Seguridad:</b> {{ $invoice?->security_code }}
-    </p>
-    <p style="font-size: 12px; margin-top: 5px;"><b>Fecha de Firma
-            Digital:</b> {{ date('d-m-Y H:i:s',strtotime($invoice?->signature_date)) }}</p>
-</div>
+
+
+<table width="100%" style="margin-top: 20px;">
+    <tr>
+        <td style="width: 50%; vertical-align: top; text-align: left;">
+            <div style="text-align: left; margin-top: 20px;">
+                <img src="data:image/png;base64,{{ $qr }}" alt="QR Code">
+                <p style="font-size: 12px; margin-top: 5px;"><b>Código de Seguridad:</b> {{ $invoice?->security_code }}
+                </p>
+                <p style="font-size: 12px; margin-top: 5px;"><b>Fecha de Firma Digital:</b> {{ date('d-m-Y H:i:s',strtotime($invoice?->signature_date)) }}</p>
+            </div>
+        </td>
+
+        <td style="width: 50%; vertical-align: top; text-align: right;">
+            <p style="font-size: 12px;">
+                <b>Observaciones</b><br>
+                {{ $invoice?->observations ?? '' }}
+            </p>
+        </td>
+    </tr>
+</table>
 
 </body>
 </html>
