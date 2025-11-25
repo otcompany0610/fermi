@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace Modules\Cancellations\Presentation\Http\Controllers;
 
+use App\Http\Controllers\Controller;
 use App\Models\Company;
 use App\Repositories\CertRepository;
 use DGII\Signer\DGIISigner;
@@ -40,7 +41,7 @@ class CancelSequenceNumberController extends Controller
             $xml['DetalleAnulacion'][] = $item;
         }
 
-        $xmlContent = view('dgii::anecf', $xml)->render();
+        $xmlContent = view('dgii-xml-signer::anecf', $xml)->render();
 
         $cert = app(CertRepository::class)->getCert($tenant);
         $signedXml = DGIISigner::sing($cert->content, $cert->password, $xmlContent);
