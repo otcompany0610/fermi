@@ -53,4 +53,10 @@ interface ElectronicBillingApiInterface
      * @throws ConnectionException
      */
     public function sendAcecf(string $env, string $token, string $xmlPath): array;
+
+    /**
+     * @throws RequestException
+     * @throws ConnectionException
+     */
+    public function sendAnecf(string $env, string $token, string $xmlPath): array;
 }

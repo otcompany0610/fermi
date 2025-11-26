@@ -175,4 +175,21 @@ class ElectronicBillingApiAdapter implements ElectronicBillingApiInterface
             ->throw()
             ->json();
     }
+
+    /**
+     * @throws RequestException
+     * @throws ConnectionException
+     */
+    public function sendAnecf(string $env, string $token, string $xmlPath): array
+    {
+        $url = config('dgii-xml-signer.domains.ecf').'/'.$env.'/anulacionrangos/api/operaciones/anularrango';
+
+        $contents = fopen(Storage::path($xmlPath), 'rb');
+
+        return Http::withToken($token)
+            ->attach('xml', $contents)
+            ->post($url)
+            ->throw()
+            ->json();
+    }
 }

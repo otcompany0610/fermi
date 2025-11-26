@@ -3,7 +3,7 @@
 namespace PlatinumPlace\DgiiXmlSigner\Application\UseCases;
 
 use PlatinumPlace\DgiiXmlSigner\Application\Contracts\XmlSignerInterface;
-use PlatinumPlace\DgiiXmlSigner\Application\DTOs\SignXmlDTO;
+use PlatinumPlace\DgiiXmlSigner\Application\DTOs\CertificateSignerDTO;
 
 class SignXmlUseCase
 {
@@ -15,7 +15,7 @@ class SignXmlUseCase
         //
     }
 
-    public function execute(SignXmlDTO $signXmlDTO, string $xmlContent): string
+    public function execute(CertificateSignerDTO $signXmlDTO, string $xmlContent): string
     {
         return $this->xmlSigner->sign($signXmlDTO->certStore, $signXmlDTO->password, $xmlContent);
     }

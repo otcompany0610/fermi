@@ -10,7 +10,7 @@ use PlatinumPlace\DgiiXmlSigner\Application\Contracts\ElectronicBillingApiInterf
 use PlatinumPlace\DgiiXmlSigner\Application\Contracts\FileStorageInterface;
 use PlatinumPlace\DgiiXmlSigner\Application\Contracts\SignManagerInterface;
 use PlatinumPlace\DgiiXmlSigner\Application\DTOs\SenderProfileDTO;
-use PlatinumPlace\DgiiXmlSigner\Application\DTOs\SignXmlDTO;
+use PlatinumPlace\DgiiXmlSigner\Application\DTOs\CertificateSignerDTO;
 use Throwable;
 
 class DgiiApiService implements DgiiApiInterface
@@ -33,7 +33,7 @@ class DgiiApiService implements DgiiApiInterface
      * @throws Throwable
      * @throws ConnectionException
      */
-    public function fetchAccessToken(SenderProfileDTO $senderProfileDTO, SignXmlDTO $signXmlDTO): string
+    public function fetchAccessToken(SenderProfileDTO $senderProfileDTO, CertificateSignerDTO $signXmlDTO): string
     {
         if ($this->cacheManager->has("{$senderProfileDTO->identification}_dgii_access_token")) {
             return $this->cacheManager->get("{$senderProfileDTO->identification}_dgii_access_token");
@@ -50,5 +50,10 @@ class DgiiApiService implements DgiiApiInterface
         $this->cacheManager->put("{$senderProfileDTO->identification}_dgii_access_token", $response->token, 1800/** 3600 */);
 
         return $response->token;
+    }
+
+    public function ()
+    {
+
     }
 }

@@ -20,7 +20,6 @@
         "laravel/passport": "^13.0",
         "laravel/tinker": "^2.10.1",
         "maatwebsite/excel": "^3.1",
-        "platinum-place/dgii-xml-signer": "^1.0",
         "simplesoftwareio/simple-qrcode": "^4.2",
         "spatie/laravel-permission": "^6.19"
     },

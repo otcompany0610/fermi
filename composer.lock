@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "32df2fb4d119856a9e90742fe4085b31",
+    "content-hash": "919b9b50dc9ef78a0514946e1c8082be",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -7335,43 +7335,6 @@
                 }
             ],
             "time": "2025-10-06T01:07:24+00:00"
-        },
-        {
-            "name": "platinum-place/dgii-xml-signer",
-            "version": "1.0.0",
-            "dist": {
-                "type": "path",
-                "url": "packages/platinum-place/dgii-xml-signer",
-                "reference": "3609a5035e3a48b7ad776158062724d6675e09b4"
-            },
-            "require": {
-                "ext-dom": "*",
-                "ext-openssl": "*",
-                "ext-simplexml": "*",
-                "selective/xmldsig": "^3.1"
-            },
-            "type": "library",
-            "extra": {
-                "laravel": {
-                    "providers": [
-                        "PlatinumPlace\\DgiiXmlSigner\\Infrastructure\\Providers\\AppServiceProvider"
-                    ]
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "PlatinumPlace\\DgiiXmlSigner\\": "src/"
-                }
-            },
-            "authors": [
-                {
-                    "name": "warly",
-                    "email": "warlyn200@gmail.com"
-                }
-            ],
-            "transport-options": {
-                "relative": true
-            }
         },
         {
             "name": "psr/cache",

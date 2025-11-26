@@ -4,7 +4,7 @@ namespace PlatinumPlace\DgiiXmlSigner\Application\Services;
 
 use PlatinumPlace\DgiiXmlSigner\Application\Contracts\SignManagerInterface;
 use PlatinumPlace\DgiiXmlSigner\Application\DTOs\AnecfDTO;
-use PlatinumPlace\DgiiXmlSigner\Application\DTOs\SignXmlDTO;
+use PlatinumPlace\DgiiXmlSigner\Application\DTOs\CertificateSignerDTO;
 use PlatinumPlace\DgiiXmlSigner\Application\UseCases\GenerateAnecfXmlUseCase;
 use PlatinumPlace\DgiiXmlSigner\Application\UseCases\SignXmlUseCase;
 use Throwable;
@@ -24,18 +24,18 @@ class SignManagerService implements SignManagerInterface
     /**
      * @throws Throwable
      */
-    public function signXml(SignXmlDTO $signXmlDTO, string $xmlContent): string
+    public function signXml(CertificateSignerDTO $certificateSignerDTO, string $xmlContent): string
     {
-        return $this->signXmlUseCase->execute($signXmlDTO, $xmlContent);
+        return $this->signXmlUseCase->execute($certificateSignerDTO, $xmlContent);
     }
 
     /**
      * @throws Throwable
      */
-    public function signAnecf(AnecfDTO $anecfDTO, SignXmlDTO $signXmlDTO): string
+    public function signAnecf(AnecfDTO $anecfDTO, CertificateSignerDTO $certificateSignerDTO): string
     {
         $xmlContent = $this->generateAnecfXmlUseCase->execute($anecfDTO);
 
-        return $this->signXmlUseCase->execute($signXmlDTO, $xmlContent);
+        return $this->signXmlUseCase->execute($certificateSignerDTO, $xmlContent);
     }
 }

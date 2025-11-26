@@ -15,7 +15,7 @@ use PlatinumPlace\DgiiXmlSigner\Application\DTOs\AnecfDTO;
 use PlatinumPlace\DgiiXmlSigner\Application\DTOs\CancellationDTO;
 use PlatinumPlace\DgiiXmlSigner\Application\DTOs\SenderProfileDTO;
 use PlatinumPlace\DgiiXmlSigner\Application\DTOs\SequenceRangeDTO;
-use PlatinumPlace\DgiiXmlSigner\Application\DTOs\SignXmlDTO;
+use PlatinumPlace\DgiiXmlSigner\Application\DTOs\CertificateSignerDTO;
 
 class CancelSequenceNumberController extends Controller
 {
@@ -61,7 +61,7 @@ class CancelSequenceNumberController extends Controller
             $cancellationCollection
         );
 
-        $signedXmlDTO = new SignXmlDTO($cert->content, $cert->password);
+        $signedXmlDTO = new CertificateSignerDTO($cert->content, $cert->password);
 
         $signedXml = $this->signManager->signAnecf($anecfDTO, $signedXmlDTO);
 

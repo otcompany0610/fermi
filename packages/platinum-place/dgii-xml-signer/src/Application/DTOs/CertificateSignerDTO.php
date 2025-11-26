@@ -2,7 +2,7 @@
 
 namespace PlatinumPlace\DgiiXmlSigner\Application\DTOs;
 
-readonly class SignXmlDTO
+readonly class CertificateSignerDTO
 {
     /**
      * Create a new class instance.
