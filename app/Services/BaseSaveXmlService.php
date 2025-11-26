@@ -2,8 +2,8 @@
 
 namespace App\Services;
 
-use App\Helpers\SignManager;
 use App\Models\Company;
+use Helpers\SignManager;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 

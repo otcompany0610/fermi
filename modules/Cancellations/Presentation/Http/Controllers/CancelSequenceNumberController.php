@@ -7,46 +7,66 @@ use App\Models\Company;
 use App\Repositories\CertRepository;
 use DGII\Signer\DGIISigner;
 use Illuminate\Http\Request;
+use Modules\Cancellations\Presentation\Http\Requests\CancelSequenceNumberRequest;
+use PlatinumPlace\DgiiXmlSigner\Application\Collections\CancellationCollection;
+use PlatinumPlace\DgiiXmlSigner\Application\Collections\SequenceRangeCollection;
+use PlatinumPlace\DgiiXmlSigner\Application\Contracts\SignManagerInterface;
+use PlatinumPlace\DgiiXmlSigner\Application\DTOs\AnecfDTO;
+use PlatinumPlace\DgiiXmlSigner\Application\DTOs\CancellationDTO;
+use PlatinumPlace\DgiiXmlSigner\Application\DTOs\SequenceRangeDTO;
+use PlatinumPlace\DgiiXmlSigner\Application\UseCases\GenerateAnecfXmlUseCase;
+use PlatinumPlace\DgiiXmlSigner\Application\DTOs\SignXmlDTO;
 
 class CancelSequenceNumberController extends Controller
 {
+    public function __construct(protected SignManagerInterface $signManager){}
+
     /**
      * Handle the incoming request.
      */
-    public function __invoke(Request $request, string $tenant)
+    public function __invoke(CancelSequenceNumberRequest $request, string $tenant)
     {
-        $data = $request->all();
-
         $company = Company::find($tenant);
+        $cert = app(CertRepository::class)->getCert($tenant);
 
-        $xml = [
-            'RncEmisor' => $company->identification,
-            'CantidadeNCFAnulados' => collect($data['cancellations'])->sum('quantity'),
-        ];
+        $cancellationCollection = new CancellationCollection();
+        $sequenceRangeCollection = new SequenceRangeCollection();
 
-        foreach ($data['cancellations'] as $key => $cancellation) {
-            $item = [
-                'NoLinea' => $key + 1,
-                'TipoeCF' => $cancellation['type'],
-                'CantidadeNCFAnulados' => $cancellation['quantity'],
-            ];
-
-            foreach ($cancellation['sequence_ranges'] as $range) {
-                $item['TablaRangoSecuenciasAnuladaseNCF'][] = [
-                    'SecuenciaeNCFDesde' => $range['from'],
-                    'SecuenciaeNCFHasta' => $range['to'],
-                ];
+        foreach ($request->cancellations as $cancellation) {
+            foreach ($cancellation['sequence_ranges'] as $sequenceRange) {
+                $sequenceRangeCollection->add(
+                    new SequenceRangeDTO(
+                        $sequenceRange['from'],
+                        $sequenceRange['to'],
+                    )
+                );
             }
 
-            $xml['DetalleAnulacion'][] = $item;
+            $cancellationCollection->add(
+                new CancellationDTO(
+                    $cancellation['type'],
+                    $cancellation['quantity'],
+                    $sequenceRangeCollection,
+                )
+            );
         }
 
-        $xmlContent = view('dgii-xml-signer::anecf', $xml)->render();
+        $anecfDTO = new AnecfDTO(
+            $company->identification,
+            $cancellationCollection
+        );
 
-        $cert = app(CertRepository::class)->getCert($tenant);
-        $signedXml = DGIISigner::sing($cert->content, $cert->password, $xmlContent);
+        $signedXml = $this->signManager->signAnecf(
+            $anecfDTO,
+            new SignXmlDTO(
+                $cert->content,
+                $cert->password,
+            )
+        );
 
-        $xmlPath = 'companies/'.$tenant.'/xmls/cancellations/'.now()->timestamp.'.xml';
+        dd($signedXml);
+
+        $xmlPath = 'companies/' . $tenant . '/cancellations/' . now()->timestamp . '.xml';
         \Storage::put($xmlPath, $signedXml);
 
         return response()->json(['xml' => $signedXml]);
