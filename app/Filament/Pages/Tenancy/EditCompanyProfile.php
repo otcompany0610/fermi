@@ -6,11 +6,11 @@ use DGII\API\Env;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\Fieldset;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Form;
 use Filament\Pages\Tenancy\EditTenantProfile;
-use Filament\Forms\Components\FileUpload;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class EditCompanyProfile extends EditTenantProfile
@@ -28,10 +28,10 @@ class EditCompanyProfile extends EditTenantProfile
                     ->image()
                     ->disk('local')
                     ->directory(function () {
-                        return 'companies/' . Filament::getTenant()->id . '/logos';
+                        return 'companies/'.Filament::getTenant()->id.'/logos';
                     })
                     ->getUploadedFileNameForStorageUsing(function (TemporaryUploadedFile $file) {
-                        return (string)str($file->getClientOriginalName())->prepend(date('YmdHis') . '-');
+                        return (string) str($file->getClientOriginalName())->prepend(date('YmdHis').'-');
                     })
                     ->columnSpanFull(),
                 TextInput::make('name')

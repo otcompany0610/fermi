@@ -5,7 +5,6 @@ namespace PlatinumPlace\DgiiXmlSigner\Application\Collections;
 use Application\DTOs\DiscountDTO;
 use Illuminate\Support\Collection;
 use InvalidArgumentException;
-use PlatinumPlace\DgiiXmlSigner\Application\DTOs\CancellationDTO;
 use PlatinumPlace\DgiiXmlSigner\Application\DTOs\SequenceRangeDTO;
 
 /**

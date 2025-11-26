@@ -13,8 +13,7 @@ readonly class CancellationDTO
         public string $type,
         public float $quantity,
         public SequenceRangeCollection $sequenceRanges,
-    )
-    {
+    ) {
         //
     }
 }

@@ -18,7 +18,7 @@ class Company extends Model implements HasCurrentTenantLabel
 
     protected $fillable = [
         'name', 'identification', 'corporate_name', 'address',
-        'dgii_env', 'auto_send_dgii','logo',
+        'dgii_env', 'auto_send_dgii', 'logo',
     ];
 
     protected $casts = [

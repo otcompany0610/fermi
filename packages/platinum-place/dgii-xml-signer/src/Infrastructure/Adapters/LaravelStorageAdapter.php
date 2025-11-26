@@ -1,11 +1,11 @@
 <?php
 
-namespace PlatinumPlace\DgiiXmlSigner\Infrastructure\Services;
+namespace PlatinumPlace\DgiiXmlSigner\Infrastructure\Adapters;
 
 use Illuminate\Support\Facades\Storage;
 use PlatinumPlace\DgiiXmlSigner\Application\Contracts\FileStorageInterface;
 
-class StorageFacadeAdapter implements FileStorageInterface
+class LaravelStorageAdapter implements FileStorageInterface
 {
     /**
      * Create a new class instance.

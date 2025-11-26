@@ -2,12 +2,9 @@
 
 namespace PlatinumPlace\DgiiXmlSigner\Application\Services;
 
-use App\Repositories\CertRepository;
-use DGII\Signer\DGIISigner;
-use PlatinumPlace\DgiiXmlSigner\Application\Contracts\XmlSignerInterface;
+use PlatinumPlace\DgiiXmlSigner\Application\Contracts\SignManagerInterface;
 use PlatinumPlace\DgiiXmlSigner\Application\DTOs\AnecfDTO;
 use PlatinumPlace\DgiiXmlSigner\Application\DTOs\SignXmlDTO;
-use PlatinumPlace\DgiiXmlSigner\Application\Contracts\SignManagerInterface;
 use PlatinumPlace\DgiiXmlSigner\Application\UseCases\GenerateAnecfXmlUseCase;
 use PlatinumPlace\DgiiXmlSigner\Application\UseCases\SignXmlUseCase;
 use Throwable;
@@ -19,9 +16,8 @@ class SignManagerService implements SignManagerInterface
      */
     public function __construct(
         protected GenerateAnecfXmlUseCase $generateAnecfXmlUseCase,
-        protected SignXmlUseCase          $signXmlUseCase,
-    )
-    {
+        protected SignXmlUseCase $signXmlUseCase,
+    ) {
         //
     }
 

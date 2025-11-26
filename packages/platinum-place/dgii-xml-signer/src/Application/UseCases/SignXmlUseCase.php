@@ -2,10 +2,7 @@
 
 namespace PlatinumPlace\DgiiXmlSigner\Application\UseCases;
 
-use App\Repositories\CertRepository;
-use DGII\Signer\DGIISigner;
 use PlatinumPlace\DgiiXmlSigner\Application\Contracts\XmlSignerInterface;
-use PlatinumPlace\DgiiXmlSigner\Application\DTOs\AnecfDTO;
 use PlatinumPlace\DgiiXmlSigner\Application\DTOs\SignXmlDTO;
 
 class SignXmlUseCase

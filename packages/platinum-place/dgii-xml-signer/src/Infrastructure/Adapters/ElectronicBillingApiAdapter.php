@@ -2,12 +2,12 @@
 
 namespace PlatinumPlace\DgiiXmlSigner\Infrastructure\Adapters;
 
-use DGII\API\Env;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use PlatinumPlace\DgiiXmlSigner\Application\Contracts\ElectronicBillingApiInterface;
+use PlatinumPlace\DgiiXmlSigner\Application\Responses\SendAuthSeedResponse;
 
 class ElectronicBillingApiAdapter implements ElectronicBillingApiInterface
 {
@@ -25,7 +25,7 @@ class ElectronicBillingApiAdapter implements ElectronicBillingApiInterface
      */
     public function fetchAuthSeed(string $env): string
     {
-        $url = config('dgii-xml-signer.domains.ecf') . '/' . $env . '/autenticacion/api/autenticacion/semilla';
+        $url = config('dgii-xml-signer.domains.ecf').'/'.$env.'/autenticacion/api/autenticacion/semilla';
 
         return Http::get($url)
             ->throw()
@@ -36,16 +36,18 @@ class ElectronicBillingApiAdapter implements ElectronicBillingApiInterface
      * @throws RequestException
      * @throws ConnectionException
      */
-    public function sendAuthSeed(string $env, string $xmlPath): array
+    public function sendAuthSeed(string $env, string $xmlPath): SendAuthSeedResponse
     {
-        $url = config('dgii-xml-signer.domains.ecf') . '/' . $env . '/autenticacion/api/autenticacion/validarsemilla';
+        $url = config('dgii-xml-signer.domains.ecf').'/'.$env.'/autenticacion/api/autenticacion/validarsemilla';
 
         $contents = fopen(Storage::path($xmlPath), 'rb');
 
-        return Http::attach('xml', $contents)
+        $response = Http::attach('xml', $contents)
             ->post($url)
             ->throw()
             ->json();
+
+        return new SendAuthSeedResponse($response['token'], $response['expira'], $response['expedido']);
     }
 
     /**
@@ -54,7 +56,7 @@ class ElectronicBillingApiAdapter implements ElectronicBillingApiInterface
      */
     public function sendEcf(string $env, string $token, string $xmlPath): array
     {
-        $url = config('dgii-xml-signer.domains.ecf') . '/' . $env . '/recepcion/api/facturaselectronicas';
+        $url = config('dgii-xml-signer.domains.ecf').'/'.$env.'/recepcion/api/facturaselectronicas';
 
         $contents = fopen(Storage::path($xmlPath), 'rb');
 
@@ -71,7 +73,7 @@ class ElectronicBillingApiAdapter implements ElectronicBillingApiInterface
      */
     public function searchByTrackid(string $env, string $token, string $trackId): array
     {
-        $url = config('dgii-xml-signer.domains.ecf') . '/' . $env . '/consultaresultado/api/consultas/estado';
+        $url = config('dgii-xml-signer.domains.ecf').'/'.$env.'/consultaresultado/api/consultas/estado';
 
         return Http::withToken($token)
             ->get($url, ['trackid' => $trackId])
@@ -85,7 +87,7 @@ class ElectronicBillingApiAdapter implements ElectronicBillingApiInterface
      */
     public function searchTrackIdList(string $env, string $token, string $senderIdentification, string $sequenceNumber): array
     {
-        $url = config('dgii-xml-signer.domains.ecf') . '/' . $env . '/consultatrackids/api/trackids/consulta';
+        $url = config('dgii-xml-signer.domains.ecf').'/'.$env.'/consultatrackids/api/trackids/consulta';
 
         return Http::withToken($token)
             ->get($url, [
@@ -127,7 +129,7 @@ class ElectronicBillingApiAdapter implements ElectronicBillingApiInterface
      */
     public function sendRfce(string $env, string $token, string $xmlPath): array
     {
-        $url = config('dgii-xml-signer.domains.fc') . '/' . $env . '/recepcionfc/api/recepcion/ecf';
+        $url = config('dgii-xml-signer.domains.fc').'/'.$env.'/recepcionfc/api/recepcion/ecf';
 
         $contents = fopen(Storage::path($xmlPath), 'rb');
 
@@ -163,7 +165,7 @@ class ElectronicBillingApiAdapter implements ElectronicBillingApiInterface
      */
     public function sendAcecf(string $env, string $token, string $xmlPath): array
     {
-        $url = config('dgii-xml-signer.domains.ecf') . '/' . $env . '/aprobacioncomercial/api/aprobacioncomercial';
+        $url = config('dgii-xml-signer.domains.ecf').'/'.$env.'/aprobacioncomercial/api/aprobacioncomercial';
 
         $contents = fopen(Storage::path($xmlPath), 'rb');
 

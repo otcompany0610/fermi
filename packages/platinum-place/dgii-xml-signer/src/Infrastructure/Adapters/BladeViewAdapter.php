@@ -1,6 +1,6 @@
 <?php
 
-namespace PlatinumPlace\DgiiXmlSigner\Infrastructure\Services;
+namespace PlatinumPlace\DgiiXmlSigner\Infrastructure\Adapters;
 
 use PlatinumPlace\DgiiXmlSigner\Application\Contracts\ViewRendererInterface;
 

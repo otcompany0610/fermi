@@ -12,8 +12,7 @@ readonly class AnecfDTO
     public function __construct(
         public string $senderIdentification,
         public CancellationCollection $cancellations,
-    )
-    {
+    ) {
         //
     }
 }

@@ -2,12 +2,9 @@
 
 namespace PlatinumPlace\DgiiXmlSigner\Application\UseCases;
 
-use App\Repositories\CertRepository;
-use DGII\Signer\DGIISigner;
+use PlatinumPlace\DgiiXmlSigner\Application\Assemblers\AnecfXmlAssembler;
 use PlatinumPlace\DgiiXmlSigner\Application\Contracts\ViewRendererInterface;
 use PlatinumPlace\DgiiXmlSigner\Application\DTOs\AnecfDTO;
-use PlatinumPlace\DgiiXmlSigner\Application\DTOs\SignXmlDTO;
-use PlatinumPlace\DgiiXmlSigner\Application\Assemblers\AnecfXmlAssembler;
 
 class GenerateAnecfXmlUseCase
 {
@@ -15,10 +12,9 @@ class GenerateAnecfXmlUseCase
      * Create a new class instance.
      */
     public function __construct(
-        protected AnecfXmlAssembler    $anecfXmlAssembler,
+        protected AnecfXmlAssembler $anecfXmlAssembler,
         protected ViewRendererInterface $xmlRenderer
-    )
-    {
+    ) {
         //
     }
 

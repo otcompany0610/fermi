@@ -110,7 +110,7 @@ class InvoiceController extends Controller
         $logoBase64 = null;
 
         if ($model->company->logo) {
-            $path = storage_path('app/private/' . $model->company->logo);
+            $path = storage_path('app/private/'.$model->company->logo);
 
             if (file_exists($path)) {
                 $logoBase64 = base64_encode(file_get_contents($path));
@@ -139,17 +139,17 @@ class InvoiceController extends Controller
         return new FileConnectorResource($models->last());
     }
 
-//    public function import(Request $request, string $tenant)
-//    {
-//        $file = $request->file('invoices');
-//
-//        $filename = $file->getClientOriginalName();
-//        $path = $file->storeAs('invoices', $filename);
-//
-//        Excel::import(new InvoicesImport($tenant), Storage::path($path));
-//
-//        return response()->noContent();
-//    }
+    //    public function import(Request $request, string $tenant)
+    //    {
+    //        $file = $request->file('invoices');
+    //
+    //        $filename = $file->getClientOriginalName();
+    //        $path = $file->storeAs('invoices', $filename);
+    //
+    //        Excel::import(new InvoicesImport($tenant), Storage::path($path));
+    //
+    //        return response()->noContent();
+    //    }
 
     public function invoiceXml(string $tenant, string $id)
     {

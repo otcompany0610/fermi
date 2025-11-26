@@ -4,8 +4,7 @@ namespace PlatinumPlace\DgiiXmlSigner\Application\Contracts;
 
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Storage;
+use PlatinumPlace\DgiiXmlSigner\Application\Responses\SendAuthSeedResponse;
 
 interface ElectronicBillingApiInterface
 {
@@ -19,7 +18,7 @@ interface ElectronicBillingApiInterface
      * @throws RequestException
      * @throws ConnectionException
      */
-    public function sendAuthSeed(string $env, string $xmlPath): array;
+    public function sendAuthSeed(string $env, string $xmlPath): SendAuthSeedResponse;
 
     /**
      * @throws RequestException
