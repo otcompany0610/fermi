@@ -8,6 +8,8 @@ return [
     ],
 
     'rules' => [
-        'fc_limit' => 250000,
+        'fc' => [
+            'limit' => 250000
+        ]
     ],
 ];

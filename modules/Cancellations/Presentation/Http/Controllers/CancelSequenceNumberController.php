@@ -14,12 +14,17 @@ use PlatinumPlace\DgiiXmlSigner\Application\Contracts\SignManagerInterface;
 use PlatinumPlace\DgiiXmlSigner\Application\DTOs\AnecfDTO;
 use PlatinumPlace\DgiiXmlSigner\Application\DTOs\CancellationDTO;
 use PlatinumPlace\DgiiXmlSigner\Application\DTOs\SequenceRangeDTO;
+use PlatinumPlace\DgiiXmlSigner\Application\Services\DgiiApiService;
 use PlatinumPlace\DgiiXmlSigner\Application\UseCases\GenerateAnecfXmlUseCase;
 use PlatinumPlace\DgiiXmlSigner\Application\DTOs\SignXmlDTO;
 
 class CancelSequenceNumberController extends Controller
 {
-    public function __construct(protected SignManagerInterface $signManager){}
+    public function __construct(
+        protected SignManagerInterface $signManager,
+    )
+    {
+    }
 
     /**
      * Handle the incoming request.
@@ -56,13 +61,12 @@ class CancelSequenceNumberController extends Controller
             $cancellationCollection
         );
 
-        $signedXml = $this->signManager->signAnecf(
-            $anecfDTO,
-            new SignXmlDTO(
-                $cert->content,
-                $cert->password,
-            )
-        );
+        $signedXmlDTO = new SignXmlDTO($cert->content, $cert->password);
+
+        $signedXml = $this->signManager->signAnecf($anecfDTO, $signedXmlDTO);
+
+        $xmlPath = 'companies/' . $tenant . '/dgii-tokens/' . \Str::uuid() . '.xml';
+        app(DgiiApiService::class)->fetchAccessToken($company->dgii_env->name, $xmlPath, $signedXmlDTO);
 
         dd($signedXml);
 

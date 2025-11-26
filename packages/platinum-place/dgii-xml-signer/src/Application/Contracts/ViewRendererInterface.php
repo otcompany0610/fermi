@@ -2,7 +2,7 @@
 
 namespace PlatinumPlace\DgiiXmlSigner\Application\Contracts;
 
-interface XmlRendererInterface
+interface ViewRendererInterface
 {
     public function render(string $view, array $data): string;
 }

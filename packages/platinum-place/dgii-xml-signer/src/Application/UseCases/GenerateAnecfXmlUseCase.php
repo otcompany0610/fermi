@@ -4,7 +4,7 @@ namespace PlatinumPlace\DgiiXmlSigner\Application\UseCases;
 
 use App\Repositories\CertRepository;
 use DGII\Signer\DGIISigner;
-use PlatinumPlace\DgiiXmlSigner\Application\Contracts\XmlRendererInterface;
+use PlatinumPlace\DgiiXmlSigner\Application\Contracts\ViewRendererInterface;
 use PlatinumPlace\DgiiXmlSigner\Application\DTOs\AnecfDTO;
 use PlatinumPlace\DgiiXmlSigner\Application\DTOs\SignXmlDTO;
 use PlatinumPlace\DgiiXmlSigner\Application\Assemblers\AnecfXmlAssembler;
@@ -16,7 +16,7 @@ class GenerateAnecfXmlUseCase
      */
     public function __construct(
         protected AnecfXmlAssembler    $anecfXmlAssembler,
-        protected XmlRendererInterface $xmlRenderer
+        protected ViewRendererInterface $xmlRenderer
     )
     {
         //

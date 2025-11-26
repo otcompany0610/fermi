@@ -10,6 +10,7 @@ use PlatinumPlace\DgiiXmlSigner\Application\DTOs\SignXmlDTO;
 use PlatinumPlace\DgiiXmlSigner\Application\Contracts\SignManagerInterface;
 use PlatinumPlace\DgiiXmlSigner\Application\UseCases\GenerateAnecfXmlUseCase;
 use PlatinumPlace\DgiiXmlSigner\Application\UseCases\SignXmlUseCase;
+use Throwable;
 
 class SignManagerService implements SignManagerInterface
 {
@@ -25,7 +26,15 @@ class SignManagerService implements SignManagerInterface
     }
 
     /**
-     * @throws \Throwable
+     * @throws Throwable
+     */
+    public function signXml(SignXmlDTO $signXmlDTO, string $xmlContent): string
+    {
+        return $this->signXmlUseCase->execute($signXmlDTO, $xmlContent);
+    }
+
+    /**
+     * @throws Throwable
      */
     public function signAnecf(AnecfDTO $anecfDTO, SignXmlDTO $signXmlDTO): string
     {

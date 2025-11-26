@@ -4,7 +4,7 @@ namespace PlatinumPlace\DgiiXmlSigner\Application\Assemblers;
 
 use App\Repositories\CertRepository;
 use DGII\Signer\DGIISigner;
-use PlatinumPlace\DgiiXmlSigner\Application\Contracts\XmlRendererInterface;
+use PlatinumPlace\DgiiXmlSigner\Application\Contracts\ViewRendererInterface;
 use PlatinumPlace\DgiiXmlSigner\Application\DTOs\AnecfDTO;
 use PlatinumPlace\DgiiXmlSigner\Application\DTOs\SignXmlDTO;
 
