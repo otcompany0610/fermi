@@ -37,6 +37,7 @@ class StoreInvoiceRequest extends FormRequest
     {
         $rules = [
             'sequence_number' => ['required', 'string', 'size:13', new SequenceConsumedRule($this->tenant), new ValidateDuplicateRule($this->tenant)],
+            'observations' => ['nullable', 'string'],
             'total_amount' => ['required', 'numeric', 'min:0'],
             'date_release' => ['required', 'date'],
             'lines' => ['array', 'required', 'max:200'],
