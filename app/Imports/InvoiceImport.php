@@ -4,9 +4,10 @@ namespace App\Imports;
 
 use App\Repositories\InvoiceRepository;
 use Maatwebsite\Excel\Concerns\ToModel;
+use Maatwebsite\Excel\Concerns\WithCalculatedFormulas;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 
-class InvoiceImport implements ToModel, WithHeadingRow
+class InvoiceImport implements ToModel, WithHeadingRow,WithCalculatedFormulas
 {
     public function __construct(protected string $tenant) {}
 
@@ -21,10 +22,10 @@ class InvoiceImport implements ToModel, WithHeadingRow
             'total_amount_taxed_1' => $row['base'],
             'company_id' => $this->tenant,
             'sequence_number' => $row['ncf'],
-            'date_release' => \Carbon\Carbon::createFromFormat('d/m/Y', $row['fecha'])->format('d-m-Y'),
-            'sequence_due_date' => '31-12-2026',
+            'date_release' => date('d-m-Y'),
+            'sequence_due_date' => '31-12-2025',
             'payment_type' => 2,
-            'payment_deadline' => \Carbon\Carbon::createFromFormat('d/m/Y', $row['fecha'])->addDays(30)->format('d-m-Y'),
+            'payment_deadline' => date('d-m-Y', strtotime('+30 days')),
             'buyer_corporate_name' => $row['nombre_cliente'],
             'buyer_identification' => $row['rnc_del_cliente'],
             'total_amount_taxed' => $row['base'],
