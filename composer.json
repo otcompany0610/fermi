@@ -10,6 +10,7 @@
         "ext-dom": "*",
         "ext-openssl": "*",
         "ext-simplexml": "*",
+        "selective/xmldsig": "^3.1",
         "barryvdh/laravel-dompdf": "^3.1",
         "dgii/api": "dev-main",
         "dgii/xml-manager": "dev-main",

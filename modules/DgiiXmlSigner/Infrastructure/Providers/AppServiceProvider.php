@@ -28,5 +28,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadMigrationsFrom(__DIR__.'/../Persistence/Migrations');
+        $this->loadViewsFrom(__DIR__.'/../../Presentation/Views', 'dgii-xml-signer');
+        $this->mergeConfigFrom(__DIR__.'/../Config/dgii.php', 'dgii-xml-signer');
     }
 }

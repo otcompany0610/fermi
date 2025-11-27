@@ -1,0 +1,15 @@
+{
+    "name": "platinum-place/dgii-xml-signer",
+    "authors": [
+        {
+            "name": "warly",
+            "email": "warlyn200@gmail.com"
+        }
+    ],
+    "require": {
+        "ext-dom": "*",
+        "ext-openssl": "*",
+        "ext-simplexml": "*",
+        "selective/xmldsig": "^3.1"
+    }
+}

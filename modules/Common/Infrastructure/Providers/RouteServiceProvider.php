@@ -16,7 +16,7 @@ class RouteServiceProvider extends ServiceProvider
             'middleware' => 'api',
             'prefix' => 'api',
         ], function () {
-            $this->loadRoutesFrom(__DIR__ . '/../../Presentation/Routes/api.php');
+            $this->loadRoutesFrom(__DIR__.'/../../Presentation/Routes/api.php');
         });
     }
 

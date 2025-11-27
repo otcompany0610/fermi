@@ -3,11 +3,19 @@
 namespace Modules\Common\Infrastructure\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use Modules\Common\Application\Contracts\CacheManagerInterface;
+use Modules\Common\Infrastructure\Adapters\BladeViewAdapter;
+use Modules\Common\Infrastructure\Adapters\CacheAdapter;
+use Modules\Common\Infrastructure\Adapters\StorageAdapter;
+use Modules\Common\Application\Contracts\FileStorageInterface;
+use Modules\Common\Application\Contracts\ViewRendererInterface;
 
 class ContractServiceProvider extends ServiceProvider
 {
     protected array $contracts = [
-        //
+        ViewRendererInterface::class => BladeViewAdapter::class,
+        FileStorageInterface::class => StorageAdapter::class,
+        CacheManagerInterface::class => CacheAdapter::class,
     ];
 
     /**

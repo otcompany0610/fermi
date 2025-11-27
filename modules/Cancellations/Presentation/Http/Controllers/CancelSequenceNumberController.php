@@ -7,24 +7,22 @@ use App\Models\Company;
 use App\Repositories\CertRepository;
 use Illuminate\Http\Request;
 use Modules\Cancellations\Presentation\Http\Requests\CancelSequenceNumberRequest;
-use PlatinumPlace\DgiiXmlSigner\Application\Collections\CancellationCollection;
-use PlatinumPlace\DgiiXmlSigner\Application\Collections\SequenceRangeCollection;
-use PlatinumPlace\DgiiXmlSigner\Application\Contracts\DgiiApiInterface;
-use PlatinumPlace\DgiiXmlSigner\Application\Contracts\SignManagerInterface;
-use PlatinumPlace\DgiiXmlSigner\Application\DTOs\AnecfDTO;
-use PlatinumPlace\DgiiXmlSigner\Application\DTOs\CancellationDTO;
-use PlatinumPlace\DgiiXmlSigner\Application\DTOs\SenderProfileDTO;
-use PlatinumPlace\DgiiXmlSigner\Application\DTOs\SequenceRangeDTO;
-use PlatinumPlace\DgiiXmlSigner\Application\DTOs\CertificateSignerDTO;
+use Modules\DgiiXmlSigner\Application\Collections\CancellationCollection;
+use Modules\DgiiXmlSigner\Application\Collections\SequenceRangeCollection;
+use Modules\DgiiXmlSigner\Application\Contracts\DgiiApiInterface;
+use Modules\DgiiXmlSigner\Application\Contracts\SignManagerInterface;
+use Modules\DgiiXmlSigner\Application\DTOs\AnecfDTO;
+use Modules\DgiiXmlSigner\Application\DTOs\CancellationDTO;
+use Modules\DgiiXmlSigner\Application\DTOs\CertificateSignerDTO;
+use Modules\DgiiXmlSigner\Application\DTOs\SenderProfileDTO;
+use Modules\DgiiXmlSigner\Application\DTOs\SequenceRangeDTO;
 
 class CancelSequenceNumberController extends Controller
 {
     public function __construct(
         protected SignManagerInterface $signManager,
-        protected DgiiApiInterface     $dgiiApi,
-    )
-    {
-    }
+        protected DgiiApiInterface $dgiiApi,
+    ) {}
 
     /**
      * Handle the incoming request.
