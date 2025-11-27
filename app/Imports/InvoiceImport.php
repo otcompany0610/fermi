@@ -23,7 +23,7 @@ class InvoiceImport implements ToModel, WithHeadingRow,WithCalculatedFormulas
             'company_id' => $this->tenant,
             'sequence_number' => $row['ncf'],
             'date_release' => date('d-m-Y'),
-            'sequence_due_date' => '31-12-2025',
+            'sequence_due_date' => '31-12-2026',
             'payment_type' => 2,
             'payment_deadline' => date('d-m-Y', strtotime('+30 days')),
             'buyer_corporate_name' => $row['nombre_cliente'],
