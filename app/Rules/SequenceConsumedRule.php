@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\SentXml\Presentation\Rules;
+namespace App\Rules;
 
 use App\Repositories\XmlRepository;
 use Closure;

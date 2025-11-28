@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\SentXml\Presentation\Rules;
+namespace App\Rules;
 
 use App\Enums\Status;
 use App\Models\Xml;

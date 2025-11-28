@@ -14,9 +14,9 @@ use App\Http\Requests\Company\Invoice\FiscalInvoiceRequest;
 use App\Http\Requests\Company\Invoice\MinorExpenseRequest;
 use App\Http\Requests\Company\Invoice\ResumeConsumeInvoiceRequest;
 use App\Http\Requests\Company\Invoice\SpecialRegimeRequest;
+use App\Rules\SequenceConsumedRule;
+use App\Rules\ValidateDuplicateRule;
 use Illuminate\Foundation\Http\FormRequest;
-use Modules\SentXml\Presentation\Rules\SequenceConsumedRule;
-use Modules\SentXml\Presentation\Rules\ValidateDuplicateRule;
 
 class StoreInvoiceRequest extends FormRequest
 {
