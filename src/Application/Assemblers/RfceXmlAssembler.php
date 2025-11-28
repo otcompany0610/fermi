@@ -111,6 +111,6 @@ class RfceXmlAssembler
             $data['Totales']['TotalITBIS3'] = 0.00;
         }
 
-        return view('dgii::rfce_32', $data)->render();
+        return view('dgii.rfce_32', $data)->render();
     }
 }

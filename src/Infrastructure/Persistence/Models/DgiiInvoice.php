@@ -3,8 +3,8 @@
 namespace Infrastructure\Persistence\Models;
 
 use App\Models\BaseModel;
-use App\Models\Cert;
 use App\Models\Company;
+use App\Models\Company\Cert;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;

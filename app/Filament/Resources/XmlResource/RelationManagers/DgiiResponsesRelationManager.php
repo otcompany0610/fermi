@@ -2,13 +2,13 @@
 
 namespace App\Filament\Resources\XmlResource\RelationManagers;
 
+use App\Enums\Env;
+use App\Enums\Status;
 use App\Enums\XmlType;
 use App\Http\Controllers\DgiiResponseController;
 use App\Models\DgiiResponse;
 use App\Repositories\XmlRepository;
 use App\Services\FilamentService;
-use DGII\API\Env;
-use DGII\API\Status;
 use Filament\Facades\Filament;
 use Filament\Infolists\Components\KeyValueEntry;
 use Filament\Resources\RelationManagers\RelationManager;

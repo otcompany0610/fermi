@@ -3,13 +3,9 @@
 namespace App\Observers;
 
 use App\Enums\XmlType;
-use App\Jobs\SendToDGII;
+use App\Facades\DGIIXMLManager;
 use App\Models\Xml;
 use App\Services\DGIIAPIService;
-use App\Services\XmlContentService;
-use DGII\API\Env;
-use DGII\API\Status;
-use DGII\XML\DGIIXMLManager;
 use Illuminate\Support\Facades\Storage;
 
 class XmlObserver

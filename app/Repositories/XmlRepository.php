@@ -2,13 +2,13 @@
 
 namespace App\Repositories;
 
+use App\Enums\Env;
+use App\Enums\Status;
 use App\Enums\XmlType;
+use App\Facades\DGIISigner;
+use App\Facades\DGIIXMLManager;
 use App\Jobs\SendToDGII;
 use App\Models\Xml;
-use DGII\API\Env;
-use DGII\API\Status;
-use DGII\Signer\DGIISigner;
-use DGII\XML\DGIIXMLManager;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;

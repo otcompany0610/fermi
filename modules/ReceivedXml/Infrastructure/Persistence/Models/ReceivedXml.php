@@ -3,9 +3,9 @@
 namespace Modules\ReceivedXml\Infrastructure\Persistence\Models;
 
 use App\Models\BaseModel;
+use App\Models\Customer;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Modules\Customers\Infrastructure\Persistence\Models\Customer;
 use Modules\ReceivedXml\Infrastructure\Persistence\Observers\ReceivedXmlObserver;
 
 #[ObservedBy([ReceivedXmlObserver::class])]

@@ -2,7 +2,7 @@
 
 namespace App\Http\Resources;
 
-use DGII\API\Status;
+use App\Enums\Status;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 

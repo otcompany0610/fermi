@@ -2,10 +2,10 @@
 
 namespace App\Repositories;
 
+use App\Enums\Status;
 use App\Enums\XmlType;
 use App\Models\DgiiResponse;
 use App\Services\DGIIAPIService;
-use DGII\API\Status;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;

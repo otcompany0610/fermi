@@ -2,8 +2,8 @@
 
 namespace App\Jobs;
 
+use App\Enums\Status;
 use App\Models\DgiiResponse;
-use DGII\API\Status;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 

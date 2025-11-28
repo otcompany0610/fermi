@@ -2,7 +2,8 @@
 
 namespace App\Models;
 
-use DGII\API\Env;
+use App\Enums\Env;
+use App\Models\Company\Cert;
 use Filament\Models\Contracts\HasCurrentTenantLabel;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;

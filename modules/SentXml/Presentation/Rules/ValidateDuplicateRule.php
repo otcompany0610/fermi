@@ -2,9 +2,9 @@
 
 namespace Modules\SentXml\Presentation\Rules;
 
+use App\Enums\Status;
 use App\Models\Xml;
 use Closure;
-use DGII\API\Status;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Database\Eloquent\Builder;
 

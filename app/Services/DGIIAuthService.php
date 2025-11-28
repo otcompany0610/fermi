@@ -2,13 +2,13 @@
 
 namespace App\Services;
 
+use App\Enums\Env;
+use App\Enums\Status;
 use App\Enums\XmlType;
+use App\Facades\DGIIClient;
 use App\Models\DgiiToken;
 use App\Models\Xml;
 use App\Repositories\XmlRepository;
-use DGII\API\DGIIClient;
-use DGII\API\Env;
-use DGII\API\Status;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Str;
 use Throwable;

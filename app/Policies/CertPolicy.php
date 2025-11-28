@@ -4,7 +4,7 @@ namespace App\Policies;
 
 use App\Enums\Action;
 use App\Enums\Model;
-use App\Models\Cert;
+use App\Models\Company\Cert;
 use App\Models\User;
 
 class CertPolicy

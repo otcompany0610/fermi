@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\XmlType;
+use App\Models\Company\Cert;
 use App\Observers\XmlObserver;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Model;

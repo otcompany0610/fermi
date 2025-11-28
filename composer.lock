@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "92504f07646e3abea0c12bf31fd539fa",
+    "content-hash": "95b15d4cc5f330cb28238b37a5370614",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -1126,83 +1126,6 @@
                 "source": "https://github.com/dflydev/dflydev-dot-access-data/tree/v3.0.3"
             },
             "time": "2024-07-08T12:26:09+00:00"
-        },
-        {
-            "name": "dgii/api",
-            "version": "dev-main",
-            "dist": {
-                "type": "path",
-                "url": "packages/dgii/api",
-                "reference": "4dc8ce35c7c10bc048e3dca89cca379ce60f2397"
-            },
-            "type": "library",
-            "extra": {
-                "laravel": {
-                    "providers": [
-                        "DGII\\API\\ServiceProvider"
-                    ]
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "DGII\\API\\": "src/"
-                }
-            },
-            "transport-options": {
-                "relative": true
-            }
-        },
-        {
-            "name": "dgii/xml-manager",
-            "version": "dev-main",
-            "dist": {
-                "type": "path",
-                "url": "packages/dgii/xml-manager",
-                "reference": "ad3f569d8ad692a2aa6ff0d715e19de324a62956"
-            },
-            "require": {
-                "ext-libxml": "*",
-                "ext-simplexml": "*"
-            },
-            "type": "library",
-            "extra": {
-                "laravel": {
-                    "providers": [
-                        "DGII\\XML\\ServiceProvider"
-                    ]
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "DGII\\XML\\": "src/"
-                }
-            },
-            "transport-options": {
-                "relative": true
-            }
-        },
-        {
-            "name": "dgii/xml-signer",
-            "version": "dev-main",
-            "dist": {
-                "type": "path",
-                "url": "packages/dgii/xml-signer",
-                "reference": "22e9ab3c8e04b2d99979c1410dee625f72c101e8"
-            },
-            "require": {
-                "ext-dom": "*",
-                "ext-openssl": "*",
-                "selective/xmldsig": "^3.1"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "DGII\\Signer\\": "src/"
-                }
-            },
-            "transport-options": {
-                "relative": true
-            }
         },
         {
             "name": "doctrine/dbal",
@@ -14018,11 +13941,7 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {
-        "dgii/api": 20,
-        "dgii/xml-manager": 20,
-        "dgii/xml-signer": 20
-    },
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {

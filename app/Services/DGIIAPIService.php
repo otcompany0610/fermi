@@ -2,8 +2,8 @@
 
 namespace App\Services;
 
-use DGII\API\DGIIClient;
-use DGII\API\Env;
+use App\Enums\Env;
+use App\Facades\DGIIClient;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Throwable;

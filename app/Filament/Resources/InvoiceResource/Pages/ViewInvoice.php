@@ -2,11 +2,11 @@
 
 namespace App\Filament\Resources\InvoiceResource\Pages;
 
+use App\Enums\Env;
+use App\Enums\Status;
 use App\Filament\Resources\InvoiceResource;
 use App\Http\Controllers\DgiiResponseController;
 use App\Services\FilamentService;
-use DGII\API\Env;
-use DGII\API\Status;
 use Filament\Actions;
 use Filament\Facades\Filament;
 use Filament\Infolists;

@@ -2,10 +2,10 @@
 
 namespace Modules\Customers\Infrastructure\Persistence\Repositories;
 
+use App\Models\Customer;
 use Modules\Customers\Domain\Entities\CustomerEntity;
 use Modules\Customers\Domain\Enums\CustomerTypeEnum;
 use Modules\Customers\Domain\Repositories\CustomerRepositoryInterface;
-use Modules\Customers\Infrastructure\Persistence\Models\Customer;
 
 class CustomerRepository implements CustomerRepositoryInterface
 {

@@ -14,9 +14,6 @@ Route::middleware([
 ])
     ->prefix('company/{tenant}')
     ->group(function () {
-        Route::post('certs/update-cert', [CertController::class, 'updateCert']);
-        Route::get('certs/check-cert-status', [CertController::class, 'checkCertStatus']);
-
         Route::get('invoices', [InvoiceController::class, 'index']);
         Route::post('invoices', [InvoiceController::class, 'store'])
             ->middleware('throttle:100,1');

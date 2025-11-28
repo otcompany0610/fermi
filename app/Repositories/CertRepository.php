@@ -2,7 +2,7 @@
 
 namespace App\Repositories;
 
-use App\Models\Cert;
+use App\Models\Company\Cert;
 use Http\Discovery\Exception\NotFoundException;
 
 class CertRepository extends BaseRepository

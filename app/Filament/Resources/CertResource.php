@@ -3,7 +3,8 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\CertResource\Pages;
-use App\Models\Cert;
+use App\Models\Company\Cert;
+use App\Services\SignManagerService;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Forms\Get;
@@ -46,7 +47,7 @@ class CertResource extends Resource
                         return 'certs';
                     })
                     ->getUploadedFileNameForStorageUsing(function (TemporaryUploadedFile $file) {
-                        return (string) str($file->getClientOriginalName())->prepend(date('YmdHis').'-');
+                        return (string)str($file->getClientOriginalName())->prepend(date('YmdHis') . '-');
                     })
                     ->visibleOn('create'),
                 Forms\Components\TextInput::make('password')
@@ -59,7 +60,7 @@ class CertResource extends Resource
                             return static function (string $attribute, $value, \Closure $fail) use ($get) {
                                 $files = $get('cert_path');
                                 $cert = reset($files)->get();
-                                if (! openssl_pkcs12_read($cert, $certs, $value)) {
+                                if (!app(SignManagerService::class)->verifyP12($cert, $value)) {
                                     $fail(__('validation.current_password'));
                                 }
                             };

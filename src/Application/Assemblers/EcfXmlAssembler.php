@@ -204,16 +204,16 @@ class EcfXmlAssembler
         }
 
         return match ($type) {
-            31 => view('dgii::ecf.ecf_31', $data)->render(),
-            32 => view('dgii::ecf.ecf_32', $data)->render(),
-            33 => view('dgii::ecf.ecf_33', $data)->render(),
-            34 => view('dgii::ecf.ecf_34', $data)->render(),
-            41 => view('dgii::ecf.ecf_41', $data)->render(),
-            43 => view('dgii::ecf.ecf_43', $data)->render(),
-            44 => view('dgii::ecf.ecf_44', $data)->render(),
-            45 => view('dgii::ecf.ecf_45', $data)->render(),
-            46 => view('dgii::ecf.ecf_46', $data)->render(),
-            47 => view('dgii::ecf.ecf_47', $data)->render(),
+            31 => view('dgii.ecf.ecf_31', $data)->render(),
+            32 => view('dgii.ecf.ecf_32', $data)->render(),
+            33 => view('dgii.ecf.ecf_33', $data)->render(),
+            34 => view('dgii.ecf.ecf_34', $data)->render(),
+            41 => view('dgii.ecf.ecf_41', $data)->render(),
+            43 => view('dgii.ecf.ecf_43', $data)->render(),
+            44 => view('dgii.ecf.ecf_44', $data)->render(),
+            45 => view('dgii.ecf.ecf_45', $data)->render(),
+            46 => view('dgii.ecf.ecf_46', $data)->render(),
+            47 => view('dgii.ecf.ecf_47', $data)->render(),
         };
     }
 }

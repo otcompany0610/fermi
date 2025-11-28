@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Status;
 use App\Enums\XmlType;
+use App\Facades\DGIIClient;
 use App\Models\Xml;
 use App\Repositories\XmlRepository;
-use DGII\API\DGIIClient;
-use DGII\API\Status;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Request;
