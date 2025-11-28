@@ -7,7 +7,7 @@ use App\Enums\TaxType;
 use App\Models\Invoice;
 use Illuminate\Database\Eloquent\Model;
 
-class MapDGIIInvoiceFromRequest
+class BuildInvoiceRequestUseCase
 {
     public function map(Invoice|Model $invoice, ?array $requestData = []): array
     {
