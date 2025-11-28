@@ -17,7 +17,7 @@ class SaveMinorExpenseXmlService
     public function execute(Company|string $company, MinorExpense $document): string
     {
         $xmlData = $this->mapper->map($document);
-        $xmlString = view('xml.ecf.ecf_43', $xmlData)->render();
+        $xmlString = view('dgii.ecf.ecf_43', $xmlData)->render();
 
         return $this->baseService->execute($company, $xmlString);
     }

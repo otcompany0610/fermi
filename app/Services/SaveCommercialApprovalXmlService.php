@@ -17,7 +17,7 @@ class SaveCommercialApprovalXmlService
     public function execute(Company|string $company, CommercialApproval $document): string
     {
         $xmlData = $this->mapper->map($document);
-        $xmlString = view('xml.acecf', $xmlData)->render();
+        $xmlString = view('dgii.acecf', $xmlData)->render();
 
         return $this->baseService->execute($company, $xmlString);
     }

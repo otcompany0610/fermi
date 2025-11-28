@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Gateways\DGIIGateway;
+use App\Services\Api\DgiiService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Storage;
 
@@ -11,7 +12,7 @@ class XmlContentService
     /**
      * Create a new class instance.
      */
-    public function __construct(protected DGIIGateway $dgiiApi)
+    public function __construct(protected DgiiService $dgiiApi)
     {
         //
     }
