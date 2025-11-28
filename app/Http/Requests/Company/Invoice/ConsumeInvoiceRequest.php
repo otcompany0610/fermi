@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\SentXml\Presentation\Http\Requests\Invoice;
+namespace App\Http\Requests\Company\Invoice;
 
 use App\Enums\InvoiceLineType;
 use App\Enums\PaymentType;
@@ -8,7 +8,7 @@ use App\Enums\TaxType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class ResumeConsumeInvoiceRequest extends FormRequest
+class ConsumeInvoiceRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -29,6 +29,11 @@ class ResumeConsumeInvoiceRequest extends FormRequest
             'sequence_due_date' => ['required', 'date_format:d-m-Y,Y-m-d', 'after:date_release', 'max:10'],
 
             'payment_type' => ['required', Rule::enum(PaymentType::class)],
+            'payment_deadline' => ['required_if:payment_type,'.PaymentType::credit->value, 'date_format:d-m-Y,Y-m-d'],
+
+            'buyer_identification' => ['required', 'string', 'min:9', 'max:11'],
+            'buyer_is_foreigner' => ['nullable', 'boolean'],
+            'buyer_corporate_name' => ['required', 'string', 'max:150'],
 
             'total_amount_taxed' => ['required', 'numeric', 'min:0'],
             'total_taxes' => ['required', 'numeric', 'min:0'],

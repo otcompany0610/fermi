@@ -2,8 +2,8 @@
 
 namespace Modules\SentXml\Application\Assemblers;
 
+use App\Http\Requests\Company\StoreInvoiceRequest;
 use Modules\SentXml\Application\DTOs\CompanyDTO;
-use Modules\SentXml\Presentation\Http\Requests\StoreInvoiceRequest;
 
 class SentXmlAssembler
 {

@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\SentXml\Presentation\Http\Requests\Invoice;
+namespace App\Http\Requests\Company\Invoice;
 
 use App\Enums\InvoiceLineType;
 use App\Enums\PaymentType;
@@ -8,7 +8,7 @@ use App\Enums\TaxType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class ElectronicExportsRequest extends FormRequest
+class ElectronicGovernmentRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -32,10 +32,11 @@ class ElectronicExportsRequest extends FormRequest
             'payment_deadline' => ['required_if:payment_type,'.PaymentType::credit->value, 'date_format:d-m-Y,Y-m-d'],
 
             'buyer_identification' => ['required', 'string', 'min:9', 'max:11'],
-            'buyer_is_foreigner' => ['nullable', 'boolean'],
+            'buyer_is_foreigner' => ['nullable', 'declined_if:buyer_is_foreigner,true'],
             'buyer_corporate_name' => ['required', 'string', 'max:150'],
 
             'total_amount_taxed' => ['required', 'numeric', 'min:0'],
+            'total_taxes' => ['required', 'numeric', 'min:0'],
             'total_amount' => ['required', 'numeric', 'min:0'],
 
             'total_discounts' => ['nullable', 'numeric', 'min:0'],
@@ -43,9 +44,10 @@ class ElectronicExportsRequest extends FormRequest
 
             'lines.*.name' => ['required', 'string', 'max:80'],
             'lines.*.type' => ['required', Rule::enum(InvoiceLineType::class)],
-            'lines.*.tax_type' => ['required', 'in:'.TaxType::itbis0->value],
+            'lines.*.tax_type' => ['required', Rule::enum(TaxType::class)],
             'lines.*.unit_price' => ['required', 'numeric', 'min:0'],
             'lines.*.amount_taxed' => ['required', 'numeric', 'min:0'],
+            'lines.*.taxes' => ['required', 'numeric', 'min:0'],
             'lines.*.amount' => ['required', 'numeric', 'min:0'],
             'lines.*.quantity' => ['required', 'integer', 'min:1'],
 

@@ -1,20 +1,20 @@
 <?php
 
-namespace Modules\SentXml\Presentation\Http\Requests;
+namespace App\Http\Requests\Company;
 
 use App\Enums\InvoiceType;
+use App\Http\Requests\Company\Invoice\ConsumeInvoiceRequest;
+use App\Http\Requests\Company\Invoice\CreditNoteRequest;
+use App\Http\Requests\Company\Invoice\DebitNoteRequest;
+use App\Http\Requests\Company\Invoice\ElectronicExportsRequest;
+use App\Http\Requests\Company\Invoice\ElectronicForeignPaymentsRequest;
+use App\Http\Requests\Company\Invoice\ElectronicGovernmentRequest;
+use App\Http\Requests\Company\Invoice\ElectronicPurchasesRequest;
+use App\Http\Requests\Company\Invoice\FiscalInvoiceRequest;
+use App\Http\Requests\Company\Invoice\MinorExpenseRequest;
+use App\Http\Requests\Company\Invoice\ResumeConsumeInvoiceRequest;
+use App\Http\Requests\Company\Invoice\SpecialRegimeRequest;
 use Illuminate\Foundation\Http\FormRequest;
-use Modules\SentXml\Presentation\Http\Requests\Invoice\ConsumeInvoiceRequest;
-use Modules\SentXml\Presentation\Http\Requests\Invoice\CreditNoteRequest;
-use Modules\SentXml\Presentation\Http\Requests\Invoice\DebitNoteRequest;
-use Modules\SentXml\Presentation\Http\Requests\Invoice\ElectronicExportsRequest;
-use Modules\SentXml\Presentation\Http\Requests\Invoice\ElectronicForeignPaymentsRequest;
-use Modules\SentXml\Presentation\Http\Requests\Invoice\ElectronicGovernmentRequest;
-use Modules\SentXml\Presentation\Http\Requests\Invoice\ElectronicPurchasesRequest;
-use Modules\SentXml\Presentation\Http\Requests\Invoice\FiscalInvoiceRequest;
-use Modules\SentXml\Presentation\Http\Requests\Invoice\MinorExpenseRequest;
-use Modules\SentXml\Presentation\Http\Requests\Invoice\ResumeConsumeInvoiceRequest;
-use Modules\SentXml\Presentation\Http\Requests\Invoice\SpecialRegimeRequest;
 use Modules\SentXml\Presentation\Rules\SequenceConsumedRule;
 use Modules\SentXml\Presentation\Rules\ValidateDuplicateRule;
 

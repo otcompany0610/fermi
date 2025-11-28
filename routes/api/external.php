@@ -14,7 +14,6 @@ Route::middleware([
 ])
     ->prefix('company/{tenant}')
     ->group(function () {
-        Route::get('invoices', [InvoiceController::class, 'index']);
         Route::post('invoices', [InvoiceController::class, 'store'])
             ->middleware('throttle:100,1');
         Route::get('invoices/{id}', [InvoiceController::class, 'show']);

@@ -1,13 +1,13 @@
 <?php
 
-namespace App\DTOs;
+namespace App\Actions\Company;
 
 use App\Enums\InvoiceType;
 use App\Enums\TaxType;
 use App\Models\Invoice;
 use Illuminate\Database\Eloquent\Model;
 
-class InvoiceArrayMapper
+class MapDGIIInvoiceFromRequest
 {
     public function map(Invoice|Model $invoice, ?array $requestData = []): array
     {

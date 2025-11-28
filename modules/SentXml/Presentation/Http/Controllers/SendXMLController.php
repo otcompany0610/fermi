@@ -3,11 +3,10 @@
 namespace Modules\SentXml\Presentation\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Company\StoreInvoiceRequest;
 use App\Models\Company;
-use Illuminate\Http\Request;
 use Modules\SentXml\Application\Assemblers\SentXmlAssembler;
 use Modules\SentXml\Application\DTOs\CompanyDTO;
-use Modules\SentXml\Presentation\Http\Requests\StoreInvoiceRequest;
 
 class SendXMLController extends Controller
 {

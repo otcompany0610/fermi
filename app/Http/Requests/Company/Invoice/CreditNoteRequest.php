@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\SentXml\Presentation\Http\Requests\Invoice;
+namespace App\Http\Requests\Company\Invoice;
 
 use App\Enums\InvoiceLineType;
 use App\Enums\ModificationCode;
@@ -10,7 +10,7 @@ use App\Enums\TaxType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class DebitNoteRequest extends FormRequest
+class CreditNoteRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -70,7 +70,7 @@ class DebitNoteRequest extends FormRequest
 
             'modified_sequence_number' => ['required', 'string', 'min:11', 'max:13'],
             'modified_date_release' => ['required', 'date_format:d-m-Y,Y-m-d'],
-            'modification_code' => ['required', Rule::in([ModificationCode::amountCorrection->value, ModificationCode::textCorrection->value, ModificationCode::referencingConsume->value])],
+            'modification_code' => ['required', Rule::enum(ModificationCode::class)],
         ];
     }
 }

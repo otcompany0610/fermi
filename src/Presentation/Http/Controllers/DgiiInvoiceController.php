@@ -3,6 +3,7 @@
 namespace Presentation\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Company\StoreInvoiceRequest;
 use App\Models\Company;
 use App\Repositories\CertRepository;
 use Application\Assemblers\InvoiceAssembler;
@@ -13,7 +14,6 @@ use Application\DTOs\SignedXmlDTO;
 use Application\UseCases\CreateDgiiInvoiceUseCase;
 use Application\UseCases\SignEcfXmlUseCase;
 use Illuminate\Http\Request;
-use Modules\SentXml\Presentation\Http\Requests\StoreInvoiceRequest;
 
 class DgiiInvoiceController extends Controller
 {

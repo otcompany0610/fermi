@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Helpers\SignManager;
 use App\Http\Requests\Company\CheckCertRequest;
 use App\Http\Requests\Company\StoreCertRequest;
+use App\Http\Requests\Company\StoreInvoiceRequest;
 use App\Http\Requests\Company\StoreWhitelistRequest;
 use App\Http\Resources\Company\CertResource;
 use App\Http\Resources\Company\UpdatedCertResource;
@@ -13,7 +13,6 @@ use App\Models\Company;
 use App\Services\SignManagerService;
 use Http\Discovery\Exception\NotFoundException;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 
 class CompanyController extends Controller
 {
@@ -126,5 +125,10 @@ class CompanyController extends Controller
         }
 
         return new UpdatedCertResource($currentCert);
+    }
+
+    public function storeInvoice(StoreInvoiceRequest $request,Company $company)
+    {
+
     }
 }

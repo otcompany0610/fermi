@@ -2,7 +2,7 @@
 
 namespace App\Repositories;
 
-use App\DTOs\InvoiceArrayMapper;
+use App\Actions\Company\MapDGIIInvoiceFromRequest;
 use App\Enums\InvoiceType;
 use App\Enums\XmlType;
 use App\Models\Invoice;
@@ -43,7 +43,7 @@ class InvoiceRepository extends BaseRepository
             'company_id' => $model->company_id,
             'invoice_id' => $model->id,
             'type' => XmlType::ecf,
-            'xml_data' => (new InvoiceArrayMapper)->map($model, $requestData),
+            'xml_data' => (new MapDGIIInvoiceFromRequest)->map($model, $requestData),
         ];
 
         if (isset($requestData['signed_xml_base64'])) {

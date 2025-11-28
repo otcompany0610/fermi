@@ -2,8 +2,8 @@
 
 namespace Application\Assemblers;
 
+use App\Http\Requests\Company\StoreInvoiceRequest;
 use Application\DTOs\InvoiceDTO;
-use Modules\SentXml\Presentation\Http\Requests\StoreInvoiceRequest;
 use Modules\Xml\Infrastructure\Adapters\SimpleXmlAdapter;
 
 class InvoiceAssembler
