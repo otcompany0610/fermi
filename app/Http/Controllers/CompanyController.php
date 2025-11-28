@@ -2,69 +2,129 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\Company\StoreCompanyRequest;
-use App\Http\Requests\Company\UpdateCompanyRequest;
-use App\Http\Resources\CompanyResource;
-use App\Repositories\CompanyRepository;
+use App\Helpers\SignManager;
+use App\Http\Requests\Company\CheckCertRequest;
+use App\Http\Requests\Company\StoreCertRequest;
+use App\Http\Requests\Company\StoreWhitelistRequest;
+use App\Http\Resources\Company\CertResource;
+use App\Http\Resources\Company\UpdatedCertResource;
+use App\Http\Resources\Company\WhitelistResource;
+use App\Models\Company;
+use App\Services\SignManagerService;
+use Http\Discovery\Exception\NotFoundException;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 
 class CompanyController extends Controller
 {
-    public function __construct(protected CompanyRepository $repository) {}
+    public function __construct(
+        protected SignManagerService $signManager
+    )
+    {
+        //
+    }
 
     /**
      * Display a listing of the resource.
      */
-    public function index(string $tenant)
+    public function index()
     {
-        $list = $this->repository->search();
-
-        return CompanyResource::collection($list);
+        //
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreCompanyRequest $request, string $tenant)
+    public function store(Request $request)
     {
-        $model = $this->repository->store($request->validated());
-
-        return new CompanyResource($model);
+        //
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show(Company $company)
     {
-        $model = $this->repository->getById($id);
-
-        return new CompanyResource($model);
+        //
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateCompanyRequest $request, string $id)
+    public function update(Request $request, Company $company)
     {
-        $model = $this->repository->update($id, $request->validated());
-
-        return new CompanyResource($model);
+        //
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Company $company)
     {
-        $this->repository->destroy($id);
-
-        return response()->noContent();
+        //
     }
 
-    public function restore(string $id)
+    public function storeCert(StoreCertRequest $request, Company $company)
     {
-        $model = $this->repository->restore($id);
+        $file = $request->file('cert');
+        $filename = date('YmdHmi') . '-' . $file->getClientOriginalName();
+        $content = $file->getContent();
+        $certPassword = $request->cert_password;
 
-        return new CompanyResource($model);
+        if (!$this->signManager->verifyP12($content, $certPassword)) {
+            throw new NotFoundException(__('validation.current_password'));
+        }
+
+        $path = $file->storeAs('companies/' . $company->id . '/certs', $filename);
+
+        $cert = $company
+            ->certs()
+            ->create([
+                'cert_path' => $path,
+                'password' => $certPassword,
+                'due_date' => $request->due_date,
+            ]);
+
+        return new CertResource($cert);
+    }
+
+    public function storeWhitelist(StoreWhitelistRequest $request, Company $company)
+    {
+        $whitelists = $company->whitelists()->create($request->validated());
+
+        return new WhitelistResource($whitelists);
+    }
+
+    public function checkCertStatus(Request $request, Company $company)
+    {
+        $cert = $company
+            ->certs()
+            ->active()
+            ->firstOrFail();
+
+        return new CertResource($cert);
+    }
+
+    public function updateCert(CheckCertRequest $request, Company $company)
+    {
+        $certs = $company
+            ->certs()
+            ->latest('id')
+            ->take(2)
+            ->get();
+
+        $currentCert = $certs->first();
+        $previousCert = $certs->skip(1)->first();
+        $inputPassword = $request->cert_password;
+
+        if (!$currentCert || !$previousCert) {
+            throw new NotFoundException(__('Not Found'));
+        }
+
+        if ($inputPassword !== $currentCert?->password || $inputPassword !== $previousCert->password) {
+            throw new NotFoundException(__('validation.current_password'));
+        }
+
+        return new UpdatedCertResource($currentCert);
     }
 }
