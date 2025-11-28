@@ -86,6 +86,7 @@ class XmlResource extends Resource
 
                 SelectFilter::make('type')
                     ->translateLabel()
+                    ->multiple()
                     ->options(XmlType::class),
 
                 SelectFilter::make('dgii_env')
