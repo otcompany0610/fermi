@@ -30,6 +30,10 @@ class ResumeConsumeInvoiceRequest extends FormRequest
 
             'payment_type' => ['required', Rule::enum(PaymentType::class)],
 
+            'buyer_identification' => ['required_if:buyer_corporate_name,null', 'string', 'min:9', 'max:11'],
+            'buyer_is_foreigner' => ['nullable', 'boolean'],
+            'buyer_corporate_name' => ['required_if:buyer_identification,null', 'string', 'max:150'],
+
             'total_amount_taxed' => ['required', 'numeric', 'min:0'],
             'total_taxes' => ['required', 'numeric', 'min:0'],
             'total_amount' => ['required', 'numeric', 'min:0'],
