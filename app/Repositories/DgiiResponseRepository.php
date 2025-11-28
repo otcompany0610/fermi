@@ -38,7 +38,7 @@ class DgiiResponseRepository extends BaseRepository
             'track_id' => $response['trackId'] ?? null,
             'status' => Status::from($response['estado'] ?? Status::state1->value),
             'sequence_consumed' => $response['secuenciaUtilizada'] ?? false,
-            'date_received' => $response['fechaRecepcion'] ?? null,
+//            'date_received' => $response['fechaRecepcion'] ?? null,
         ]);
 
         $model->save();
