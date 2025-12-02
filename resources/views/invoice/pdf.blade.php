@@ -216,6 +216,10 @@
         <td style="text-align: right; background-color: #e0e0e0;">{{ number_format($invoice->total_amount_taxed,2) }}</td>
     </tr>
     <tr>
+        <td colspan="4" style="text-align: left;"><b>Subtotal Exento</b></td>
+        <td style="text-align: right; background-color: #e0e0e0;">{{ number_format($invoice->total_exempt,2) }}</td>
+    </tr>
+    <tr>
         <td colspan="4" style="text-align: left;"><b>Total</b></td>
         <td style="text-align: right; background-color: #e0e0e0;">{{ number_format($invoice->total_amount,2) }}</td>
     </tr>
