@@ -2,11 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\CreateXmlAction;
+use App\Enums\InvoiceType;
+use App\Enums\XmlType;
 use App\Http\Requests\Company\CheckCertRequest;
 use App\Http\Requests\Company\StoreCertRequest;
 use App\Http\Requests\Company\StoreInvoiceRequest;
 use App\Http\Requests\Company\StoreWhitelistRequest;
 use App\Http\Resources\Company\CertResource;
+use App\Http\Resources\Company\InvoiceResource;
 use App\Http\Resources\Company\UpdatedCertResource;
 use App\Http\Resources\Company\WhitelistResource;
 use App\Models\Company;
@@ -94,10 +98,7 @@ class CompanyController extends Controller
 
     public function checkCertStatus(Request $request, Company $company)
     {
-        $cert = $company
-            ->certs()
-            ->active()
-            ->firstOrFail();
+        $cert = $company->activeCert;
 
         return new CertResource($cert);
     }
@@ -125,8 +126,28 @@ class CompanyController extends Controller
         return new UpdatedCertResource($currentCert);
     }
 
-    public function storeInvoice(StoreInvoiceRequest $request, Company $company)
+    public function storeInvoice(StoreInvoiceRequest $request, Company $company, CreateXmlAction $createXmlAction)
     {
+        $invoice = $company->invoices()->create($request->validated());
+        $invoice->lines()->createMany($request->lines);
 
+        $data = [
+            'type' => XmlType::ecf,
+        ];
+
+        if (isset($request->signed_xml_base64)) {
+            $data['external_sign'] = true;
+            $xml = $createXmlAction->handle($company, $data, base64_decode($request->signed_xml_base64));
+        } else {
+            $xml = $this->xmlRepository->store($data);
+
+            if ($model->type === InvoiceType::consumeInvoice && $model->total_amount <= config('dgii.rules.fc_limit')) {
+                $data['type'] = XmlType::rfce;
+                $data['xml_data']['CodigoSeguridadeCF'] = $xml->security_code;
+                $xml = $this->xmlRepository->store($data);
+            }
+        }
+
+        return new InvoiceResource($invoice);
     }
 }

@@ -41,7 +41,6 @@ class StoreInvoiceRequest extends FormRequest
             'total_amount' => ['required', 'numeric', 'min:0'],
             'date_release' => ['required', 'date'],
             'lines' => ['array', 'required', 'max:200'],
-            'company_id' => ['required', 'uuid'],
             'signed_xml_base64' => ['nullable', 'string'],
             'total_amount_taxed_1' => ['nullable', 'numeric', 'min:0'],
             'total_amount_taxed_2' => ['nullable', 'numeric', 'min:0'],

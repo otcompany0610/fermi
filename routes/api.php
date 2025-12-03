@@ -20,6 +20,6 @@ Route::middleware(EnsureClientIsResourceOwner::class)->group(function () {
         Route::get('company/{company}/certs/check-cert-status', [CompanyController::class, 'checkCertStatus']);
         Route::post('company/{company}/certs/update-cert', [CompanyController::class, 'updateCert']);
 
-//        Route::post('company/{company}/invoices', [CompanyController::class, 'storeInvoice'])->middleware('throttle:100,1');
+        Route::post('company/{company}/invoices', [CompanyController::class, 'storeInvoice'])->middleware('throttle:100,1');
     });
 });
