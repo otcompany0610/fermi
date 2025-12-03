@@ -181,8 +181,8 @@
     <table class="table">
         <tr>
             <td class="client-info">
-                <b>Razón Social Cliente:</b> {{ $invoice->buyer_identification }} <br>
-                <b>RNC:</b> {{ $invoice->buyer_corporate_name }}
+                <b>Razón Social Cliente:</b> {{ $invoice->buyer_corporate_name }} <br>
+                <b>RNC:</b> {{ $invoice->buyer_identification }}
             </td>
         </tr>
     </table>
