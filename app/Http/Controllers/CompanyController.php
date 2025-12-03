@@ -16,9 +16,7 @@ use Illuminate\Http\Request;
 
 class CompanyController extends Controller
 {
-    public function __construct(
-        protected SignManagerService $signManager
-    )
+    public function __construct()
     {
         //
     }
@@ -63,14 +61,14 @@ class CompanyController extends Controller
         //
     }
 
-    public function storeCert(StoreCertRequest $request, Company $company)
+    public function storeCert(StoreCertRequest $request, Company $company, SignManagerService $signManager)
     {
         $file = $request->file('cert');
         $filename = date('YmdHmi') . '-' . $file->getClientOriginalName();
         $content = $file->getContent();
         $certPassword = $request->cert_password;
 
-        if (!$this->signManager->verifyP12($content, $certPassword)) {
+        if (!$signManager->verifyP12($content, $certPassword)) {
             throw new NotFoundException(__('validation.current_password'));
         }
 
@@ -127,7 +125,7 @@ class CompanyController extends Controller
         return new UpdatedCertResource($currentCert);
     }
 
-    public function storeInvoice(StoreInvoiceRequest $request,Company $company)
+    public function storeInvoice(StoreInvoiceRequest $request, Company $company)
     {
 
     }
