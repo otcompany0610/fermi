@@ -11,15 +11,13 @@ class BuildInvoiceRequestUseCase
 {
     public function map(Invoice|Model $invoice, ?array $requestData = []): array
     {
+        $totalAmountTaxed1 = $requestData['total_amount_taxed_1'] ?? collect($requestData['lines'])->where('tax_type', 1)->sum('amount_taxed');
+        $totalAmountTaxed2 = $requestData['total_amount_taxed_2'] ?? collect($requestData['lines'])->where('tax_type', 2)->sum('amount_taxed');
+        $totalAmountTaxed3 = $requestData['total_amount_taxed_3'] ?? collect($requestData['lines'])->where('tax_type', 3)->sum('amount_taxed');
 
-
-        $totalAmountTaxed1 = !isset($requestData['total_amount_taxed_1']) ? $invoice?->total_amount_taxed1 : $requestData['total_amount_taxed_1'];
-        $totalAmountTaxed2 = !isset($requestData['total_amount_taxed_2']) ? $invoice?->total_amount_taxed2 : $requestData['total_amount_taxed_2'];
-        $totalAmountTaxed3 = !isset($requestData['total_amount_taxed_3']) ? $invoice?->total_amount_taxed3 : $requestData['total_amount_taxed_3'];
-
-        $totalTaxes1 = !isset($requestData['total_taxes_1']) ? $invoice?->total_taxes1 : $requestData['total_taxes_1'];
-        $totalTaxes2 = !isset($requestData['total_taxes_2']) ? $invoice?->total_taxes2 : $requestData['total_taxes_2'];
-        $totalTaxes3 = !isset($requestData['total_taxes_3']) ? 0 : $requestData['total_taxes_3'];
+        $totalTaxes1 = $requestData['total_taxes_1'] ?? collect($requestData['lines'])->where('tax_type', 1)->sum('taxes');
+        $totalTaxes2 = $requestData['total_taxes_2'] ?? collect($requestData['lines'])->where('tax_type', 2)->sum('taxes');
+        $totalTaxes3 = $requestData['total_taxes_3'] ?? collect($requestData['lines'])->where('tax_type', 3)->sum('taxes');
 
         $totalExempt = !isset($requestData['total_exempt']) ? $invoice?->total_exempt : $requestData['total_exempt'];
 
