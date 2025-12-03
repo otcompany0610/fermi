@@ -50,6 +50,7 @@ class StoreInvoiceRequest extends FormRequest
             'total_taxes_1' => ['nullable', 'numeric', 'min:0'],
             'total_taxes_2' => ['nullable', 'numeric', 'min:0'],
             'total_taxes_3' => ['nullable', 'numeric', 'min:0'],
+            'discounts_surcharges' => ['nullable', 'array'],
         ];
 
         $sequenceNumberType = InvoiceType::getTypeFromSequenceNumber($this->get('sequence_number'));
