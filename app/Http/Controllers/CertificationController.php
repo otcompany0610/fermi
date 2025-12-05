@@ -96,6 +96,7 @@ class CertificationController extends Controller
             $status = 0;
         } catch (\Exception $exception) {
             $status = 1;
+            $error = $exception->getMessage();
             $response = ['error' => $exception->getMessage()];
         }
 
@@ -120,10 +121,13 @@ class CertificationController extends Controller
             'RNCEmisor' => (string) $xmlObject->Encabezado->Emisor->RNCEmisor,
             'RNCComprador' => (string) $xmlObject->Encabezado->Comprador->RNCComprador,
             'eNCF' => (string) $xmlObject?->Encabezado?->IdDoc?->eNCF,
+            'MontoTotal' => (string) $xmlObject?->Encabezado?->Totales?->MontoTotal,
+            'FechaEmision' => (string) $xmlObject?->Encabezado?->Emisor?->FechaEmision,
+            'FechaHoraAprobacionComercial' => date('d-m-Y H:i:s'),
             'Estado' => $status,
         ];
 
-        if (! empty($error)) {
+        if (!empty($error)) {
             $xmlData['DetalleMotivoRechazo'] = $error;
         }
 
