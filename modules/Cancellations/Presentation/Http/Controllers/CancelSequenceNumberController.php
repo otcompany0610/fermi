@@ -3,10 +3,9 @@
 namespace Modules\Cancellations\Presentation\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Cancellations\Anecf\StoreAnecfRequest;
 use App\Models\Company;
 use App\Repositories\CertRepository;
-use Illuminate\Http\Request;
-use Modules\Cancellations\Presentation\Http\Requests\CancelSequenceNumberRequest;
 use Modules\DgiiXmlSigner\Application\Collections\CancellationCollection;
 use Modules\DgiiXmlSigner\Application\Collections\SequenceRangeCollection;
 use Modules\DgiiXmlSigner\Application\Contracts\DgiiApiInterface;
@@ -27,7 +26,7 @@ class CancelSequenceNumberController extends Controller
     /**
      * Handle the incoming request.
      */
-    public function __invoke(CancelSequenceNumberRequest $request, string $tenant)
+    public function __invoke(StoreAnecfRequest $request, string $tenant)
     {
         $company = Company::find($tenant);
         $cert = app(CertRepository::class)->getCert($tenant);

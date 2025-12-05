@@ -6,7 +6,6 @@ use App\DTOs\TestSetEcfArrayMapper;
 use App\Enums\InvoiceType;
 use App\Enums\XmlType;
 use App\Repositories\XmlRepository;
-use App\Traits\Imports\FiltersTrait;
 use Exception;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;

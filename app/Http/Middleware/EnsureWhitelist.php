@@ -20,7 +20,8 @@ class EnsureWhitelist
         $ip = $request->ip();
 
         if (
-            ! $company?->whitelists()
+            ! $company
+                ?->whitelists()
                 ->where('ip_address', $ip)
                 ->exists()
         ) {
