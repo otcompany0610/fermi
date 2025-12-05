@@ -28,5 +28,11 @@ class RateLimiterServiceProvider extends ServiceProvider
                 Limit::perMinute(100)->by($request->ip()),
             ];
         });
+
+        RateLimiter::for('external-api', function (object $job) {
+            return $job->user->vipCustomer()
+                ? Limit::none()
+                : Limit::perHour(1)->by($job->user->id);
+        });
     }
 }

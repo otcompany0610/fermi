@@ -5,9 +5,9 @@ namespace Modules\DgiiXmlSigner\Application\Services;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Modules\Common\Application\Contracts\CacheManagerInterface;
+use Modules\Common\Application\Contracts\FileStorageInterface;
 use Modules\DgiiXmlSigner\Application\Contracts\DgiiApiInterface;
 use Modules\DgiiXmlSigner\Application\Contracts\ElectronicBillingApiInterface;
-use Modules\Common\Application\Contracts\FileStorageInterface;
 use Modules\DgiiXmlSigner\Application\Contracts\SignManagerInterface;
 use Modules\DgiiXmlSigner\Application\DTOs\AnecfDTO;
 use Modules\DgiiXmlSigner\Application\DTOs\CertificateSignerDTO;
@@ -21,9 +21,9 @@ class DgiiApiService implements DgiiApiInterface
      */
     public function __construct(
         protected ElectronicBillingApiInterface $electronicBillingApi,
-        protected SignManagerInterface          $signManager,
-        protected FileStorageInterface          $fileStorage,
-        protected CacheManagerInterface         $cacheManager,
+        protected SignManagerInterface $signManager,
+        protected FileStorageInterface $fileStorage,
+        protected CacheManagerInterface $cacheManager,
     ) {
         //
     }
@@ -42,7 +42,7 @@ class DgiiApiService implements DgiiApiInterface
         $xml = $this->electronicBillingApi->fetchAuthSeed($senderProfileDTO->environment);
         $signedXml = $this->signManager->signXml($signXmlDTO, $xml);
 
-        $xmlPath = 'dgii/senders/' . $senderProfileDTO->environment . '/tokens/' . \Str::uuid() . '.xml';
+        $xmlPath = 'dgii/senders/'.$senderProfileDTO->environment.'/tokens/'.\Str::uuid().'.xml';
         $this->fileStorage->saveFile($xmlPath, $signedXml);
 
         $response = $this->electronicBillingApi->sendAuthSeed($senderProfileDTO->environment, $xmlPath);

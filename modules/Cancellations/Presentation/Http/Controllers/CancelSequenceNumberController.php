@@ -73,7 +73,7 @@ class CancelSequenceNumberController extends Controller
 
         dd($token);
 
-        $xmlPath = 'companies/' . $tenant . '/cancellations/' . now()->timestamp . '.xml';
+        $xmlPath = 'companies/'.$tenant.'/cancellations/'.now()->timestamp.'.xml';
         \Storage::put($xmlPath, $signedXml);
 
         return response()->json(['xml' => $signedXml]);

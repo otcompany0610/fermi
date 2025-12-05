@@ -10,7 +10,7 @@ class XMLManager
 {
     public function getECFType(array $data): int
     {
-        return (int)($data['IdDoc']['TipoeCF'] ?? 0);
+        return (int) ($data['IdDoc']['TipoeCF'] ?? 0);
     }
 
     /**
@@ -33,11 +33,11 @@ class XMLManager
             47 => 'ecf_47',
         ];
 
-        if (!isset($views[$tipoECF])) {
+        if (! isset($views[$tipoECF])) {
             throw new \Exception(__('Not Found'));
         }
 
-        return view('dgii.ecf.' . $views[$tipoECF], $data)->render();
+        return view('dgii.ecf.'.$views[$tipoECF], $data)->render();
     }
 
     /**
@@ -68,29 +68,29 @@ class XMLManager
     {
         $xml = simplexml_load_string($xml);
 
-        if (!empty(optional($xml->DetalleAprobacionComercial)->RNCComprador)) {
-            $buyerIdentification = (string)$xml->DetalleAprobacionComercial->RNCComprador;
-            $sequenceNumber = (string)$xml->DetalleAprobacionComercial->eNCF;
+        if (! empty(optional($xml->DetalleAprobacionComercial)->RNCComprador)) {
+            $buyerIdentification = (string) $xml->DetalleAprobacionComercial->RNCComprador;
+            $sequenceNumber = (string) $xml->DetalleAprobacionComercial->eNCF;
 
-            return Str::replace('-', '', $buyerIdentification . $sequenceNumber);
+            return Str::replace('-', '', $buyerIdentification.$sequenceNumber);
         }
 
-        $senderIdentification = (string)optional($xml->Encabezado->Emisor)->RNCEmisor;
-        $sequenceNumber = (string)optional($xml->Encabezado->IdDoc)->eNCF;
+        $senderIdentification = (string) optional($xml->Encabezado->Emisor)->RNCEmisor;
+        $sequenceNumber = (string) optional($xml->Encabezado->IdDoc)->eNCF;
 
-        return Str::replace('-', '', $senderIdentification . $sequenceNumber);
+        return Str::replace('-', '', $senderIdentification.$sequenceNumber);
     }
 
     public function getSecurityCodeFromSignedXML(string $xml): ?string
     {
         $xml = simplexml_load_string($xml);
 
-        if (!empty($xml?->Encabezado?->CodigoSeguridadeCF)) {
-            return (string)$xml?->Encabezado?->CodigoSeguridadeCF;
+        if (! empty($xml?->Encabezado?->CodigoSeguridadeCF)) {
+            return (string) $xml?->Encabezado?->CodigoSeguridadeCF;
         }
 
-        if (!empty($xml?->Signature?->SignatureValue)) {
-            return substr((string)$xml?->Signature?->SignatureValue, 0, 6);
+        if (! empty($xml?->Signature?->SignatureValue)) {
+            return substr((string) $xml?->Signature?->SignatureValue, 0, 6);
         }
 
         return null;
@@ -100,12 +100,12 @@ class XMLManager
     {
         $xml = simplexml_load_string($xml);
 
-        if (!empty($xml?->Encabezado?->IdDoc)) {
-            return (string)$xml?->Encabezado?->IdDoc?->eNCF;
+        if (! empty($xml?->Encabezado?->IdDoc)) {
+            return (string) $xml?->Encabezado?->IdDoc?->eNCF;
         }
 
-        if (!empty($xml?->DetalleAprobacionComercial)) {
-            return (string)$xml?->DetalleAprobacionComercial?->eNCF;
+        if (! empty($xml?->DetalleAprobacionComercial)) {
+            return (string) $xml?->DetalleAprobacionComercial?->eNCF;
         }
 
         return null;
@@ -115,8 +115,8 @@ class XMLManager
     {
         $xml = simplexml_load_string($xml);
 
-        if (!empty($xml?->FechaHoraFirma)) {
-            return (string)$xml?->FechaHoraFirma;
+        if (! empty($xml?->FechaHoraFirma)) {
+            return (string) $xml?->FechaHoraFirma;
         }
 
         return Carbon::now();

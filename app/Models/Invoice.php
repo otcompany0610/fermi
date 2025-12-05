@@ -109,7 +109,7 @@ class Invoice extends Model
 
     public function dgiiStatus(): Attribute
     {
-        return new Attribute(get: fn () => $this->xml?->dgiiResponse?->status->value);
+        return new Attribute(get: fn () => $this->xml?->dgiiResponse?->status?->value);
     }
 
     public function dgiiMessage(): Attribute

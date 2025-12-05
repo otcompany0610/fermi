@@ -17,18 +17,19 @@ class PrepareSignedXmlAction
         //
     }
 
-    public function handle(Company $company, array $xmlData): string
+    /**
+     * @throws \Throwable
+     */
+    public function handle(Company $company, array $xmlData, int $type): string
     {
-        $xmlContent = match (DGIIXMLManager::getECFType($xmlData)) {
-            XmlType::ecf => DGIIXMLManager::generateECFXML($xmlData),
-            XmlType::arecf => DGIIXMLManager::generateARECFXML($xmlData),
-            XmlType::acecf => DGIIXMLManager::generateACECFXML($xmlData),
-            XmlType::rfce => DGIIXMLManager::generateRFCEXML($xmlData),
+        $xmlContent = match ($type) {
+            XmlType::ecf->value => DGIIXMLManager::generateECFXML($xmlData),
+            XmlType::arecf->value => DGIIXMLManager::generateARECFXML($xmlData),
+            XmlType::acecf->value => DGIIXMLManager::generateACECFXML($xmlData),
+            XmlType::rfce->value => DGIIXMLManager::generateRFCEXML($xmlData),
         };
 
         $cert = $company->activeCert;
-
-        $model->cert_id = $cert->id;
 
         return DGIISigner::sing($cert->content, $cert->password, $xmlContent);
     }

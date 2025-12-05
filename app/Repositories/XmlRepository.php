@@ -7,7 +7,7 @@ use App\Enums\Status;
 use App\Enums\XmlType;
 use App\Facades\DGIISigner;
 use App\Facades\DGIIXMLManager;
-use App\Jobs\SendToDGII;
+use App\Jobs\SendInvoiceJob;
 use App\Models\Xml;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -117,7 +117,7 @@ class XmlRepository extends BaseRepository
         ]);
 
         if ($model->company->auto_send_dgii) {
-            SendToDGII::dispatch($dgiiResponse);
+            SendInvoiceJob::dispatch($dgiiResponse);
         }
     }
 

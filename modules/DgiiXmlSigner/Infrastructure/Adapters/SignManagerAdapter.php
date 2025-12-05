@@ -2,8 +2,8 @@
 
 namespace Modules\DgiiXmlSigner\Infrastructure\Adapters;
 
-use Modules\DgiiXmlSigner\Infrastructure\Helpers\SignManager;
 use Modules\DgiiXmlSigner\Application\Contracts\XmlSignerInterface;
+use Modules\DgiiXmlSigner\Infrastructure\Helpers\SignManager;
 
 class SignManagerAdapter implements XmlSignerInterface
 {

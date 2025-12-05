@@ -20,6 +20,6 @@ enum Status: string
 
     public static function pendingStatus(): array
     {
-        return [self::state1, self::state2,self::state6];
+        return [self::state1, self::state2, self::state6];
     }
 }

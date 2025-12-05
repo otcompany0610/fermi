@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Company;
 
 use App\Enums\InvoiceType;
+use App\Enums\Status;
 use App\Http\Requests\Company\Invoice\ConsumeInvoiceRequest;
 use App\Http\Requests\Company\Invoice\CreditNoteRequest;
 use App\Http\Requests\Company\Invoice\DebitNoteRequest;
@@ -14,8 +15,7 @@ use App\Http\Requests\Company\Invoice\FiscalInvoiceRequest;
 use App\Http\Requests\Company\Invoice\MinorExpenseRequest;
 use App\Http\Requests\Company\Invoice\ResumeConsumeInvoiceRequest;
 use App\Http\Requests\Company\Invoice\SpecialRegimeRequest;
-use App\Rules\SequenceConsumedRule;
-use App\Rules\ValidateDuplicateRule;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreInvoiceRequest extends FormRequest
@@ -36,7 +36,37 @@ class StoreInvoiceRequest extends FormRequest
     public function rules(): array
     {
         $rules = [
-            'sequence_number' => ['required', 'string', 'size:13', new SequenceConsumedRule($this->tenant), new ValidateDuplicateRule($this->tenant)],
+            'sequence_number' => [
+                'required', 'string', 'size:13',
+                function ($attribute, $value, $fail) {
+                    if (
+                        $this->company
+                            ->xmls()
+                            ->where('sequence_number', $value)
+                            ->whereHas('dgiiResponses', function (Builder $query) {
+                                $query->where('sequence_consumed', true);
+                            })
+                            ->exists()
+                    ) {
+                        $fail(__('Sequence consumed'));
+                    }
+                },
+                function ($attribute, $value, $fail) {
+                    if (
+                        $this->company
+                            ->xmls()
+                            ->where('sequence_number', $value)
+                            ->whereHas('dgiiResponses', function (Builder $query) {
+                                $query
+                                    ->where('status', Status::state1)
+                                    ->whereNull('track_id');
+                            })
+                            ->exists()
+                    ) {
+                        $fail('En espera de respuesta del servicio.');
+                    }
+                },
+            ],
             'observations' => ['nullable', 'string'],
             'total_amount' => ['required', 'numeric', 'min:0'],
             'date_release' => ['required', 'date'],

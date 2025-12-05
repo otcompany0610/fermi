@@ -22,7 +22,7 @@ class StoreWhitelistRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'ip_address' => 'required', 'ip'
+            'ip_address' => 'required', 'ip',
         ];
     }
 }

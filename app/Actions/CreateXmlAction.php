@@ -2,7 +2,6 @@
 
 namespace App\Actions;
 
-use App\Enums\XmlType;
 use App\Facades\DGIIXMLManager;
 use App\Models\Company;
 use App\Models\Xml;
@@ -22,11 +21,11 @@ class CreateXmlAction
     {
         $xmlName = DGIIXMLManager::generateNameFromXML($signedXml);
 
-        if (!Str::endsWith(Str::lower($xmlName), '.xml')) {
+        if (! Str::endsWith(Str::lower($xmlName), '.xml')) {
             $xmlName .= '.xml';
         }
 
-        $path = 'xmls/' . Str::uuid() . '/' . $xmlName;
+        $path = 'xmls/'.Str::uuid().'/'.$xmlName;
 
         \Storage::put($path, $signedXml);
 
@@ -36,10 +35,10 @@ class CreateXmlAction
             'signature_date' => DGIIXMLManager::getSignatureDateFromSignedXML($signedXml),
             'sequence_number' => DGIIXMLManager::getSequenceNumberFromXML($signedXml),
             'type' => $data['type'],
-            'cert_id' => $data['cert_id'],
+            'cert_id' => $data['cert_id'] ?? null,
             'invoice_id' => $data['invoice_id'],
-            'external_sign' => $data['external_sign'],
-            'dgii_qr_url' => $data['dgii_qr_url'],
+            'external_sign' => $data['external_sign'] ?? false,
+            'dgii_qr_url' => $data['dgii_qr_url'] ?? null,
         ]);
     }
 }

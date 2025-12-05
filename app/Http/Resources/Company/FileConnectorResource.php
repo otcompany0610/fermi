@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Resources;
+namespace App\Http\Resources\Company;
 
 use App\Enums\Status;
 use Illuminate\Http\Request;

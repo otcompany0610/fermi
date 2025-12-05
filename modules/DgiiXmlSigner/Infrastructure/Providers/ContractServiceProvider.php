@@ -3,14 +3,14 @@
 namespace Modules\DgiiXmlSigner\Infrastructure\Providers;
 
 use Illuminate\Support\ServiceProvider;
-use Modules\DgiiXmlSigner\Infrastructure\Adapters\ElectronicBillingApiAdapter;
-use Modules\DgiiXmlSigner\Infrastructure\Adapters\SignManagerAdapter;
 use Modules\DgiiXmlSigner\Application\Contracts\DgiiApiInterface;
 use Modules\DgiiXmlSigner\Application\Contracts\ElectronicBillingApiInterface;
 use Modules\DgiiXmlSigner\Application\Contracts\SignManagerInterface;
 use Modules\DgiiXmlSigner\Application\Contracts\XmlSignerInterface;
 use Modules\DgiiXmlSigner\Application\Services\DgiiApiService;
 use Modules\DgiiXmlSigner\Application\Services\SignManagerService;
+use Modules\DgiiXmlSigner\Infrastructure\Adapters\ElectronicBillingApiAdapter;
+use Modules\DgiiXmlSigner\Infrastructure\Adapters\SignManagerAdapter;
 
 class ContractServiceProvider extends ServiceProvider
 {

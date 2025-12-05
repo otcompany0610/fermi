@@ -5,10 +5,8 @@ namespace App\Models;
 use App\Enums\Env;
 use App\Models\Company\Cert;
 use Filament\Models\Contracts\HasCurrentTenantLabel;
-use Http\Discovery\Exception\NotFoundException;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -41,12 +39,17 @@ class Company extends Model implements HasCurrentTenantLabel
 
     public function activeCert(): Attribute
     {
-        return new Attribute(get: fn() => $this->certs()->active()->firstOrFail());
+        return new Attribute(get: fn () => $this->certs()->active()->firstOrFail());
     }
 
     public function invoices(): HasMany
     {
         return $this->hasMany(Invoice::class);
+    }
+
+    public function xmls(): HasMany
+    {
+        return $this->hasMany(Xml::class);
     }
 
     public function users(): BelongsToMany
