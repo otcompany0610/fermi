@@ -8,12 +8,17 @@ use Throwable;
 
 class XMLManager
 {
+    public function getECFType(array $data): int
+    {
+        return (int) ($data['IdDoc']['TipoeCF'] ?? 0);
+    }
+
     /**
      * @throws Throwable
      */
     public function generateECFXML(array $data): string
     {
-        $tipoECF = (int) ($data['IdDoc']['TipoeCF'] ?? 0);
+        $tipoECF = $this->getECFType($data);
 
         $views = [
             31 => 'ecf_31',
@@ -32,7 +37,7 @@ class XMLManager
             throw new \Exception(__('Not Found'));
         }
 
-        return view('dgii.ecf.' . $views[$tipoECF], $data)->render();
+        return view('dgii.ecf.'.$views[$tipoECF], $data)->render();
     }
 
     /**
@@ -67,13 +72,13 @@ class XMLManager
             $buyerIdentification = (string) $xml->DetalleAprobacionComercial->RNCComprador;
             $sequenceNumber = (string) $xml->DetalleAprobacionComercial->eNCF;
 
-            return Str::replace('-', '', $buyerIdentification . $sequenceNumber);
+            return Str::replace('-', '', $buyerIdentification.$sequenceNumber);
         }
 
         $senderIdentification = (string) optional($xml->Encabezado->Emisor)->RNCEmisor;
         $sequenceNumber = (string) optional($xml->Encabezado->IdDoc)->eNCF;
 
-        return Str::replace('-', '', $senderIdentification . $sequenceNumber);
+        return Str::replace('-', '', $senderIdentification.$sequenceNumber);
     }
 
     public function getSecurityCodeFromSignedXML(string $xml): ?string

@@ -181,8 +181,8 @@
     <table class="table">
         <tr>
             <td class="client-info">
-                <b>Razón Social Cliente:</b> {{ $invoice->buyer_identification }} <br>
-                <b>RNC:</b> {{ $invoice->buyer_corporate_name }}
+                <b>Razón Social Cliente:</b> {{ $invoice->buyer_corporate_name }} <br>
+                <b>RNC:</b> {{ $invoice->buyer_identification }}
             </td>
         </tr>
     </table>
@@ -214,6 +214,10 @@
         <td colspan="3" style="text-align: left;"><b>Subtotal Gravado</b></td>
         <td style="text-align: right;">{{ number_format($invoice->total_taxes,2) }}</td>
         <td style="text-align: right; background-color: #e0e0e0;">{{ number_format($invoice->total_amount_taxed,2) }}</td>
+    </tr>
+    <tr>
+        <td colspan="4" style="text-align: left;"><b>Subtotal Exento</b></td>
+        <td style="text-align: right; background-color: #e0e0e0;">{{ number_format($invoice->total_exempt,2) }}</td>
     </tr>
     <tr>
         <td colspan="4" style="text-align: left;"><b>Total</b></td>

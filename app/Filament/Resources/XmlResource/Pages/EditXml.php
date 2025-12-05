@@ -30,9 +30,8 @@ class EditXml extends EditRecord
                 ->color('gray')
                 ->icon('heroicon-m-document-arrow-down')
                 ->label(__('Download :name', ['name' => __('XML')]))
-                ->url(fn ($record): string => route('filament.company.resources.xmls.download', [
-                    'tenant' => $record->company_id,
-                    'id' => $record->id,
+                ->url(fn ($record): string => route('xmls.download', [
+                    'xml' => $record,
                 ]))
                 ->openUrlInNewTab(),
         ];

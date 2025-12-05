@@ -38,6 +38,6 @@ class RenderXmlService implements DgiiXmlRenderInterface
             throw new \Exception(__('Not Found'));
         }
 
-        return view('dgii-xml-signer::ecf.' . $views[$tipoECF], $data)->render();
+        return view('dgii-xml-signer::ecf.'.$views[$tipoECF], $data)->render();
     }
 }

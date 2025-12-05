@@ -5,11 +5,11 @@ namespace App\Filament\Resources\XmlResource\RelationManagers;
 use App\Enums\Env;
 use App\Enums\Status;
 use App\Enums\XmlType;
-use App\Http\Controllers\DgiiResponseController;
+use App\Jobs\SendInvoiceJob;
+use App\Jobs\SendToDGII;
+use App\Jobs\ValidateInDGII;
 use App\Models\DgiiResponse;
-use App\Repositories\XmlRepository;
 use App\Services\FilamentService;
-use Filament\Facades\Filament;
 use Filament\Infolists\Components\KeyValueEntry;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Support\Enums\ActionSize;
@@ -80,7 +80,14 @@ class DgiiResponsesRelationManager extends RelationManager
                     ->requiresConfirmation()
                     ->action(function () {
                         app(FilamentService::class)->showProcessNotification(function () {
-                            app(XmlRepository::class)->createDgiiResponse($this->ownerRecord);
+                            $dgiiResponse = $this->ownerRecord->dgiiResponse()->create([
+                                'status' => Status::state1,
+                                'env' => $model->company->dgii_env ?? Env::testecf,
+                            ]);
+
+                            if ($this->ownerRecord->company->auto_send_dgii) {
+                                SendInvoiceJob::dispatch($dgiiResponse);
+                            }
                         });
                     }),
             ])
@@ -108,7 +115,7 @@ class DgiiResponsesRelationManager extends RelationManager
                         })
                         ->action(function (DgiiResponse $record): void {
                             app(FilamentService::class)->showProcessNotification(function () use ($record) {
-                                app(DgiiResponseController::class)->sendDgii(Filament::getTenant()->id, $record->id);
+                                SendToDGII::dispatch($record);
                             });
                         }),
                     Tables\Actions\Action::make('validate_dgii')
@@ -121,7 +128,7 @@ class DgiiResponsesRelationManager extends RelationManager
                         })
                         ->action(function (DgiiResponse $record): void {
                             app(FilamentService::class)->showProcessNotification(function () use ($record) {
-                                app(DgiiResponseController::class)->validateDgii(Filament::getTenant()->id, $record->id);
+                                ValidateInDGII::dispatch($record);
                             });
                         }),
                     Tables\Actions\DeleteAction::make(),

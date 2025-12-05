@@ -2,7 +2,6 @@
 
 namespace App\Http\Middleware;
 
-use App\Models\Whitelist;
 use Closure;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\Request;
@@ -17,11 +16,14 @@ class EnsureWhitelist
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $tenant = $request->route('tenant');
-
+        $company = $request->route('company');
         $ip = $request->ip();
 
-        if (! Whitelist::where('ip_address', $ip)->where('company_id', $tenant)->exists()) {
+        if (
+            ! $company?->whitelists()
+                ->where('ip_address', $ip)
+                ->exists()
+        ) {
             throw new AuthorizationException(__('IP').' '.$ip.' '.__('Unauthorized'));
         }
 

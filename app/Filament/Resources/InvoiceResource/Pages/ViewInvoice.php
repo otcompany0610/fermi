@@ -5,10 +5,10 @@ namespace App\Filament\Resources\InvoiceResource\Pages;
 use App\Enums\Env;
 use App\Enums\Status;
 use App\Filament\Resources\InvoiceResource;
-use App\Http\Controllers\DgiiResponseController;
+use App\Jobs\SendToDGII;
+use App\Jobs\ValidateInDGII;
 use App\Services\FilamentService;
 use Filament\Actions;
-use Filament\Facades\Filament;
 use Filament\Infolists;
 use Filament\Infolists\Infolist;
 use Filament\Resources\Pages\ViewRecord;
@@ -25,9 +25,8 @@ class ViewInvoice extends ViewRecord
                 Actions\Action::make('download_pdf')
                     ->icon('heroicon-m-arrow-down-on-square')
                     ->label(__('Download :name', ['name' => __('PDF')]))
-                    ->url(fn ($record): string => route('filament.company.resources.invoices.download', [
-                        'tenant' => $record->company_id,
-                        'id' => $record->id,
+                    ->url(fn ($record): string => route('invoices.download', [
+                        'invoice' => $record,
                     ]))
                     ->openUrlInNewTab(),
                 Actions\Action::make('xml')
@@ -55,7 +54,7 @@ class ViewInvoice extends ViewRecord
                     })
                     ->action(function ($record): void {
                         app(FilamentService::class)->showProcessNotification(function () use ($record) {
-                            app(DgiiResponseController::class)->sendDgii(Filament::getTenant()->id, $record->xml->dgiiResponse->id);
+                            SendToDGII::dispatch($record);
                         });
                     }),
                 Actions\Action::make('validate_dgii')
@@ -68,7 +67,7 @@ class ViewInvoice extends ViewRecord
                     })
                     ->action(function ($record): void {
                         app(FilamentService::class)->showProcessNotification(function () use ($record) {
-                            app(DgiiResponseController::class)->validateDgii(Filament::getTenant()->id, $record->xml->dgiiResponse->id);
+                            ValidateInDGII::dispatch($record);
                         });
                     }),
             ])

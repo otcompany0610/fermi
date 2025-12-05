@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\Status;
 use App\Enums\XmlType;
 use App\Facades\DGIIClient;
+use App\Models\Company;
 use App\Models\Xml;
 use App\Repositories\XmlRepository;
 use Illuminate\Http\Client\ConnectionException;
@@ -18,10 +19,10 @@ class CertificationController extends Controller
      * @throws RequestException
      * @throws ConnectionException
      */
-    public function authSeed(string $tenant)
+    public function authSeed(Company $company)
     {
         $record = new Xml([
-            'company_id' => $tenant,
+            'company_id' => $company->id,
             'type' => XmlType::generic,
         ]);
 
@@ -47,10 +48,10 @@ class CertificationController extends Controller
      * @throws RequestException
      * @throws ConnectionException
      */
-    public function validateAuthSeed(Request $request, string $tenant)
+    public function validateAuthSeed(Request $request, Company $company)
     {
         $record = new Xml([
-            'company_id' => $tenant,
+            'company_id' => $company->id,
             'type' => XmlType::generic,
         ]);
 
@@ -74,10 +75,10 @@ class CertificationController extends Controller
         return response()->json($response);
     }
 
-    public function validateECF(Request $request, string $tenant)
+    public function validateECF(Request $request, Company $company)
     {
         $record = new Xml([
-            'company_id' => $tenant,
+            'company_id' => $company->id,
             'type' => XmlType::ecf,
         ]);
 
@@ -88,7 +89,7 @@ class CertificationController extends Controller
 
         app(XmlRepository::class)->storageXML($record, $xmlContent, $filename);
 
-        $record->save();
+        $record->saveQuietly();
 
         try {
             $token = $request->bearerToken();
@@ -113,8 +114,8 @@ class CertificationController extends Controller
         $xmlObject = simplexml_load_string($xmlContent);
 
         $record = new Xml([
-            'company_id' => $tenant,
-            'type' => XmlType::arecf,
+            'company_id' => $company->id,
+            'type' => XmlType::acecf,
         ]);
 
         $xmlData = [
@@ -140,11 +141,11 @@ class CertificationController extends Controller
         }, $filename, ['Content-Type' => 'application/xml']);
     }
 
-    public function validateARECF(Request $request, string $tenant)
+    public function validateARECF(Request $request, Company $company)
     {
         $record = new Xml([
-            'company_id' => $tenant,
-            'type' => XmlType::acecf,
+            'company_id' => $company->id,
+            'type' => XmlType::arecf,
         ]);
 
         $file = $request->file('xml');
