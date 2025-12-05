@@ -1,10 +1,10 @@
 <?php
 
-namespace Modules\Cancellations\Presentation\Http\Requests;
+namespace App\Http\Requests\Cancellations\Anecf;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class CancelSequenceNumberRequest extends FormRequest
+class StoreAnecfRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.

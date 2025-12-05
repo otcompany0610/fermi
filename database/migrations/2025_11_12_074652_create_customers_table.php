@@ -20,8 +20,6 @@ return new class extends Migration
             $table->foreignId('updated_by')->nullable()->constrained('users');
             $table->foreignId('deleted_by')->nullable()->constrained('users');
 
-            $table->foreignId('customer_type_id')->constrained('customer_types');
-
             $table->string('name');
             $table->string('identification')->unique();
             $table->string('address')->nullable();

@@ -11,12 +11,7 @@ class Customer extends BaseModel
 {
     protected $fillable = [
         'identification', 'name', 'address',
-        'is_foreign', 'customer_type_id',
+        'is_foreign',
         'created_by', 'updated_by', 'deleted_by',
     ];
-
-    public function customerType(): BelongsTo
-    {
-        return $this->belongsTo(CustomerType::class);
-    }
 }

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Traits\Imports;
+namespace App\Imports;
 
 use Illuminate\Support\Collection;
 

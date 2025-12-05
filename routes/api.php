@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Cancellations\AnecfController;
 use App\Http\Controllers\CertificationController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Middleware\AuthenticateWithBasicAuth;
@@ -19,6 +20,13 @@ Route::middleware(EnsureClientIsResourceOwner::class)->group(function () {
         Route::get('company/{company}/invoices/{id}', [CompanyController::class, 'showInvoice']);
         Route::get('company/{company}/invoices/sequence-number/{sequenceNumber}', [CompanyController::class, 'searchInvoice']);
         Route::get('company/{company}/invoices/{id}/xml', [CompanyController::class, 'downloadInvoiceXml']);
+
+        /**
+         * cancellations
+         */
+        Route::prefix('company/{company}/cancellations/')->group(function () {
+            Route::post('anecf', [AnecfController::class, 'store']);
+        });
     });
 });
 
