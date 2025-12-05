@@ -157,7 +157,8 @@ class CompanyController extends Controller
             $signedXml = $prepareSignedXmlAction->handle($company, $invoice, 2);
             $xml = $createXmlAction->handle($company, $data, $signedXml);
 
-            if ($xml->type === InvoiceType::consumeInvoice && $xml->total_amount <= config('dgii.rules.fc_limit')) {
+
+            if ($model->type === InvoiceType::consumeInvoice && $xml->total_amount <= config('dgii.rules.fc_limit')) {
                 $data['type'] = XmlType::rfce;
                 $invoice['CodigoSeguridadeCF'] = $xml->security_code;
                 $signedXml = $prepareSignedXmlAction->handle($company, $invoice, 4);

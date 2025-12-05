@@ -119,11 +119,11 @@ class CertificationController extends Controller
         ]);
 
         $xmlData = [
-            'RNCEmisor' => (string) $xmlObject->Encabezado->Emisor->RNCEmisor,
-            'RNCComprador' => (string) $xmlObject->Encabezado->Comprador->RNCComprador,
-            'eNCF' => (string) $xmlObject?->Encabezado?->IdDoc?->eNCF,
-            'MontoTotal' => (string) $xmlObject?->Encabezado?->Totales?->MontoTotal,
-            'FechaEmision' => (string) $xmlObject?->Encabezado?->Emisor?->FechaEmision,
+            'RNCEmisor' => (string)$xmlObject->Encabezado->Emisor->RNCEmisor,
+            'RNCComprador' => (string)$xmlObject->Encabezado->Comprador->RNCComprador,
+            'eNCF' => (string)$xmlObject?->Encabezado?->IdDoc?->eNCF,
+            'MontoTotal' => (string)$xmlObject?->Encabezado?->Totales?->MontoTotal,
+            'FechaEmision' => (string)$xmlObject?->Encabezado?->Emisor?->FechaEmision,
             'FechaHoraAprobacionComercial' => date('d-m-Y H:i:s'),
             'Estado' => $status,
         ];
